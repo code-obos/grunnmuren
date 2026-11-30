@@ -1,0 +1,244 @@
+/*
+ * Motion for the example page. Layout and colours are Tailwind classes with Grunnmuren's tokens
+ * in example-page.tsx. Everything here only applies with .motion, which useMotion sets when
+ * JavaScript runs and the reader hasn't asked for reduced motion.
+ */
+
+.motion {
+  --ease-out: cubic-bezier(0.16, 0.84, 0.3, 1);
+  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes hero-open {
+  from {
+    clip-path: inset(48% 0 48% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes pulse-out {
+  from {
+    transform: scale(0.3);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.motion .pop {
+  animation: pop 0.7s var(--ease-out) 0.7s both;
+}
+
+/* The hero picture opens from a thin strip, then zooms and drifts a little as you scroll. Only the picture, not the icons in the buttons */
+.motion .hero-wrap :is(img, video, .ph-wrap > svg) {
+  animation: hero-open 1.6s var(--ease-io) 0.1s both;
+  transform: translate3d(0, var(--hy, 0), 0) scale(var(--hs, 1));
+  transform-origin: 50% 100%;
+}
+
+/* Keeps the zoomed picture inside its own slide, so the next slide doesn't peek in */
+.motion .hero-wrap [data-slot='media'] {
+  overflow: clip;
+}
+
+.motion .fade {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s var(--ease-out) var(--d, 0ms),
+    transform 1s var(--ease-out) var(--d, 0ms);
+}
+
+.motion .fakta-boks {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    transform 1.1s var(--ease-out),
+    opacity 0.6s;
+}
+
+.motion .fakta:nth-child(2) {
+  --d: 80ms;
+}
+.motion .fakta:nth-child(3) {
+  --d: 160ms;
+}
+.motion .fakta:nth-child(4) {
+  --d: 240ms;
+}
+.motion .fakta:nth-child(5) {
+  --d: 320ms;
+}
+.motion .fakta:nth-child(6) {
+  --d: 400ms;
+}
+
+/* The pictures open from a thin strip */
+.motion .curtain > .ph-wrap {
+  clip-path: inset(47% 0 47% 0 round var(--gm-radius-md));
+  transition: clip-path 1.3s var(--ease-io);
+}
+.motion .curtain img {
+  transform: scale(1.25);
+  transition: transform 1.8s var(--ease-io);
+}
+.motion .tre-1 .curtain > .ph-wrap {
+  transition-delay: 0.12s;
+}
+.motion .tre-2 .curtain > .ph-wrap {
+  transition-delay: 0.24s;
+}
+
+[data-speed] {
+  will-change: transform;
+}
+
+.motion .slide {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition:
+    opacity 0.6s var(--ease-out) var(--d, 0ms),
+    transform 0.9s var(--ease-out) var(--d, 0ms);
+}
+
+/* The map rolls down, the roads draw themselves, and the pin drops in */
+.motion .kart-wrap .kart {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.2s var(--ease-io);
+}
+.motion .k-draw {
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  transition: stroke-dashoffset 2.2s var(--ease-io) 0.5s;
+}
+.motion .k-tbane {
+  opacity: 0;
+  transition: opacity 0.8s 1.6s;
+}
+.motion :is(.k-label, .k-stasjon) {
+  opacity: 0;
+  transition: opacity 0.8s 1.8s;
+}
+.motion .k-nal {
+  opacity: 0;
+  transform: translate(0, -60px);
+  transition:
+    transform 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 2s,
+    opacity 0.2s 2s;
+}
+
+.motion .historie .wipe {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.3s var(--ease-io);
+}
+.motion .historie.right .wipe {
+  clip-path: inset(0 0 0 100%);
+}
+.motion .historie .wipe svg {
+  transform: scale(1.15);
+  transition: transform 1.8s var(--ease-io);
+}
+.motion .historie a {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s 0.7s,
+    transform 0.9s var(--ease-out) 0.7s;
+}
+
+.motion .interesse {
+  clip-path: inset(12% 8% 12% 8% round var(--gm-radius-2xl));
+  transition: clip-path 1.2s var(--ease-io);
+}
+.motion .interesse-inner {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.8s 0.5s,
+    transform 1s var(--ease-out) 0.5s;
+}
+.motion :is(.fakta-boks, .interesse) {
+  will-change: clip-path, transform;
+}
+
+.motion .kontakt {
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity 0.7s var(--d, 0ms),
+    transform 0.9s var(--ease-out) var(--d, 0ms);
+}
+
+/* Everything above, once it has scrolled into view */
+.motion :is(.fade, .fakta-boks, .slide, .kontakt).in,
+.motion .historie.in a,
+.motion .interesse.in .interesse-inner {
+  opacity: 1;
+  transform: none;
+}
+.motion .curtain.in > .ph-wrap {
+  clip-path: inset(0 round var(--gm-radius-md));
+}
+.motion .kart-wrap.in .kart,
+.motion .historie.in .wipe {
+  clip-path: inset(0);
+}
+.motion .interesse.in {
+  clip-path: inset(0 round var(--gm-radius-2xl));
+}
+.motion .curtain.in img,
+.motion .historie.in .wipe svg {
+  transform: none;
+}
+.motion .in .k-draw {
+  stroke-dashoffset: 0;
+}
+.motion .in :is(.k-tbane, .k-label, .k-stasjon) {
+  opacity: 1;
+}
+.motion .in .k-nal {
+  opacity: 1;
+  transform: none;
+}
+.motion .in .k-puls {
+  animation: pulse-out 2.4s ease-out 2.6s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Text slides up line by line from under a mask */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.reveal-inner {
+  display: block;
+}
+.motion .reveal-inner {
+  transform: translateY(110%);
+}
+.motion .in .reveal-inner,
+.motion .in > .reveal-line > .reveal-inner {
+  transform: none;
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 90ms);
+}
+.motion .fakta .reveal-inner {
+  transition-delay: var(--d, 0ms);
+}
+.motion .fakta dd .reveal-inner {
+  transition-delay: calc(var(--d, 0ms) + 60ms);
+}

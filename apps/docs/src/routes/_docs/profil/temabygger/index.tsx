@@ -1,8 +1,11 @@
 import { Tab, TabList, TabPanel, Tabs } from '@obosbbl/grunnmuren-react';
 import { createFileRoute } from '@tanstack/react-router';
+import { useState } from 'react';
+import type { Key } from 'react-aria-components';
 
 import { ColorMatrix } from './-lib/color-matrix';
 import { ComponentsPreview } from './-lib/components-preview';
+import { ExamplePreview } from './-lib/example-preview';
 import { ExportPanel } from './-lib/export-panel';
 import { SettingsPopover } from './-lib/settings-panel';
 import { useThemeBuilder } from './-lib/theme-state';
@@ -25,6 +28,7 @@ const PANEL = 'rounded-b-xl rounded-tr-xl border border-black/15 bg-white p-5 sm
 
 function RouteComponent() {
   const builder = useThemeBuilder();
+  const [tab, setTab] = useState<Key>('farger');
 
   return (
     <>
@@ -41,10 +45,11 @@ function RouteComponent() {
       </p>
 
       <div className="mb-12">
-        <Tabs variant="primary" className="gap-y-0">
+        <Tabs variant="primary" className="gap-y-0" selectedKey={tab} onSelectionChange={setTab}>
           <TabList aria-label="Temabygger">
             <Tab id="farger">Fargesystem</Tab>
             <Tab id="komponenter">Komponenter</Tab>
+            <Tab id="eksempelside">Eksempelside</Tab>
             <Tab id="eksport">Eksport</Tab>
           </TabList>
           <TabPanel id="farger" className={PANEL}>
@@ -52,6 +57,10 @@ function RouteComponent() {
           </TabPanel>
           <TabPanel id="komponenter" className={PANEL}>
             <ComponentsPreview builder={builder} />
+          </TabPanel>
+          <TabPanel id="eksempelside" className={PANEL}>
+            {/* Every panel is in the page, so the iframe and its film wait until the tab is open */}
+            {tab === 'eksempelside' && <ExamplePreview builder={builder} />}
           </TabPanel>
           <TabPanel id="eksport" className={PANEL}>
             <ExportPanel builder={builder} />
