@@ -269,7 +269,7 @@
 }
 
 @utility heading-s {
-  @apply font-text;
+  @apply font-display;
   font-size: var(--gm-heading-s-font-size);
   line-height: var(--gm-heading-s-line-height);
   font-weight: var(--gm-heading-s-font-weight);
