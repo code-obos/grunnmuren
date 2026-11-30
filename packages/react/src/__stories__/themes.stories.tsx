@@ -46,7 +46,9 @@ const APP_THEME = `[data-theme='app'] { --gm-blue-900: #ff0000; --gm-radius-lg: 
 [data-theme='app-font'] { --gm-font-family: Georgia, serif; --gm-font-family-display: 'Courier New', monospace; }`;
 
 const loadAppTheme = () => {
-  if (document.getElementById('app-theme')) return;
+  if (document.getElementById('app-theme')) {
+    return;
+  }
   const style = document.createElement('style');
   style.id = 'app-theme';
   style.textContent = APP_THEME;
@@ -143,11 +145,15 @@ const readColorTokens = () => {
     }
 
     for (const rule of rules) {
-      if (!(rule instanceof CSSStyleRule) || !rule.selectorText.includes(':root')) continue;
+      if (!(rule instanceof CSSStyleRule) || !rule.selectorText.includes(':root')) {
+        continue;
+      }
       const { selectorText, style } = rule;
 
       for (const name of style) {
-        if (!name.startsWith('--gm-')) continue;
+        if (!name.startsWith('--gm-')) {
+          continue;
+        }
         const value = style.getPropertyValue(name).trim();
 
         if (selectorText.includes('[data-theme="default"]') && HEX.test(value)) {
@@ -156,7 +162,9 @@ const readColorTokens = () => {
           short.push({ name, group: name.replace(/^--gm-color-/, '').split('-')[0] });
         } else if (name.startsWith('--gm-color-')) {
           const role = ROLES.find((candidate) => name.startsWith(`--gm-color-${candidate}-`));
-          if (role) roles.push({ name, group: role });
+          if (role) {
+            roles.push({ name, group: role });
+          }
         }
       }
     }
@@ -188,7 +196,9 @@ const Swatch = ({ name, className }: SwatchProps) => {
   const [value, setValue] = useState('');
 
   useLayoutEffect(() => {
-    if (ref.current) setValue(toHex(getComputedStyle(ref.current).backgroundColor));
+    if (ref.current) {
+      setValue(toHex(getComputedStyle(ref.current).backgroundColor));
+    }
   }, []);
 
   return (
@@ -291,11 +301,8 @@ const LegacyColors = () => (
 );
 
 const ColorTokens = () => {
-  const [tokens, setTokens] = useState<ReturnType<typeof readColorTokens>>();
+  const [tokens] = useState(readColorTokens);
   const version = useDocumentThemeVersion();
-  useLayoutEffect(() => setTokens(readColorTokens()), []);
-
-  if (!tokens) return null;
 
   return (
     <div key={version} className="grid gap-12">

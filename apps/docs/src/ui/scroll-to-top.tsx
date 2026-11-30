@@ -45,7 +45,9 @@ interface ScrollToTopButtonProps {
  * Displays a floating button with "Til toppen" text that scrolls to the top of the page
  */
 export function ScrollToTopButton({ show, onClick, className }: ScrollToTopButtonProps) {
-  if (!show) return null;
+  if (!show) {
+    return null;
+  }
 
   return (
     <div

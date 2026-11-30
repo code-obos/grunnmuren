@@ -88,9 +88,7 @@ const THEMES_DIR = resolve(import.meta.dirname, '../tokens/themes');
 const themes = [
   { name: 'default', overrides: new Map<string, string>() },
   ...(await Promise.all(
-    (
-      await readdir(THEMES_DIR)
-    )
+    (await readdir(THEMES_DIR))
       // The folder also has the themes' colours as data, for the docs
       .filter((file) => file.endsWith('.css'))
       .map(async (file) => {
@@ -121,6 +119,29 @@ for (const { name, overrides } of themes) {
         expect(await ratioFor(pair, overrides)).toBeGreaterThanOrEqual(pair.minimum);
       });
     }
+  });
+}
+
+// Components that mix roles, which the pairs above can't express since they stay
+// within one role
+const COMPONENT_PAIRS = ['base-contrast-subtle', 'surface-hover', 'surface-active'].map(
+  (background) => ({
+    foreground: '--gm-color-neutral-text-default',
+    background: `--gm-color-accent-${background}`,
+    minimum: 4.5,
+  }),
+);
+
+for (const { name, overrides } of themes) {
+  describe(`component contrast in ${name}`, () => {
+    test.for(COMPONENT_PAIRS)('$foreground on $background', async (pair) => {
+      expect(
+        contrastRatio(
+          await resolveToken(pair.foreground, overrides),
+          await resolveToken(pair.background, overrides),
+        ),
+      ).toBeGreaterThanOrEqual(pair.minimum);
+    });
   });
 }
 

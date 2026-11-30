@@ -134,6 +134,11 @@
     },
     "spacing": {
       "$description": "Padding, space-between og width/height er slått sammen til én felles skala. Formel: px = token-tall × 4. NB: kildedokumentet (skjermbilde) hadde en regnefeil i rem-kolonnen for space-28 t.o.m. space-60 — rem-verdiene under er korrigert til px/16.",
+      "base": {
+        "$type": "dimension",
+        "$value": "0.25rem",
+        "$description": "What the steps are multiples of, and Tailwind's --spacing, so every p-*, m-*, gap-*, w-* and h-* follows it."
+      },
       "0": { "$type": "dimension", "$value": "0rem" },
       "px": {
         "$type": "dimension",
@@ -227,6 +232,14 @@
       "3xl": { "$type": "dimension", "$value": "1.5rem" },
       "4xl": { "$type": "dimension", "$value": "2rem" },
       "full": { "$type": "dimension", "$value": "9999px" }
+    },
+    "opacity": {
+      "$description": "Added in code and not in Figma yet.",
+      "scrim": {
+        "$type": "number",
+        "$value": 0.25,
+        "$description": "How dark the page behind a Modal or Drawer gets, from 0 (not at all) to 1 (solid). In CSS --gm-color-scrim is the neutral base colour at this opacity."
+      }
     },
     "border-width": {
       "1": { "$type": "dimension", "$value": "1px" },
@@ -542,7 +555,7 @@
           }
         },
         "s": {
-          "font-weight": { "$type": "fontWeight", "$value": "{primitives.font-weight.medium}" },
+          "font-weight": { "$type": "fontWeight", "$value": "{primitives.font-weight.semibold}" },
           "line-height": { "$type": "number", "$value": "{primitives.line-height.md}" },
           "letter-spacing": { "$type": "number", "$value": "0em" },
           "font-size": {
@@ -577,6 +590,18 @@
           "font-size": {
             "$type": "dimension",
             "$value": "clamp(1.1875rem, 1.1667rem + 0.1042vw, 1.25rem)"
+          }
+        }
+      },
+      "blockquote": {
+        "$description": "Added in code (19px to 21px, like the old lg step) and not in Figma yet. The quote mark and its column are em in the utility, so they follow the font size.",
+        "default": {
+          "font-weight": { "$type": "fontWeight", "$value": "{primitives.font-weight.medium}" },
+          "line-height": { "$type": "number", "$value": "1.6" },
+          "letter-spacing": { "$type": "number", "$value": "0em" },
+          "font-size": {
+            "$type": "dimension",
+            "$value": "clamp(1.1875rem, 1.1458rem + 0.2083vw, 1.3125rem)"
           }
         }
       },

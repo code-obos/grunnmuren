@@ -531,6 +531,7 @@ exports[`computed values > the token set matches the snapshot 1`] = `
   "--color-primary-text-subtle": "#003da0",
   "--color-red": "#c0385d",
   "--color-red-light": "#faedef",
+  "--color-scrim": "color-mix(in oklab, #333333 calc(0.25 * 100%), transparent)",
   "--color-sky": "#bedfec",
   "--color-sky-light": "#deeff5",
   "--color-sky-lightest": "#ebf5f9",
@@ -612,7 +613,40 @@ exports[`computed values > the token set matches the snapshot 1`] = `
   "--radius-sm": "0.25rem",
   "--radius-xl": "calc(0.25rem * 3)",
   "--radius-xs": "calc(0.25rem * 0.5)",
+  "--spacing": "0.25rem",
 }
+`;
+
+exports[`typography > blockquote 1`] = `
+[
+  "display: grid",
+  "grid-template-columns: 2.25em 1fr",
+  "column-gap: 0.3em",
+  "padding-top: calc(0.25rem * 4)",
+  "font-style: italic",
+  "&::before { content: var(--tw-content) }",
+  "&::before { font-family: OBOSDisplay, __OBOSDisplay_Fallback, sans-serif }",
+  "&::before { content: var(--tw-content) }",
+  "&::before { font-size: 3em }",
+  "&::before { line-height: 0.45 }",
+  "&::before { content: var(--tw-content) }",
+  "&::before { font-style: normal }",
+  "&::before { content: var(--tw-content) }",
+  "&::before { --tw-content: "“" }",
+  "&::before { content: var(--tw-content) }",
+  "font-size: clamp(1.1875rem, 1.1458rem + 0.2083vw, 1.3125rem)",
+  "line-height: 1.6",
+  "font-weight: 500",
+  "letter-spacing: 0em",
+]
+`;
+
+exports[`typography > description 1`] = `
+[
+  "font-size: 0.875rem",
+  "line-height: 1.5",
+  "letter-spacing: 0em",
+]
 `;
 
 exports[`typography > heading-l 1`] = `
@@ -637,10 +671,10 @@ exports[`typography > heading-m 1`] = `
 
 exports[`typography > heading-s 1`] = `
 [
-  "font-family: OBOSText, __OBOSText_Fallback, sans-serif",
+  "font-family: OBOSDisplay, __OBOSDisplay_Fallback, sans-serif",
   "font-size: clamp(1.1875rem, 1.1458rem + 0.2083vw, 1.3125rem)",
   "line-height: 1.5",
-  "font-weight: 500",
+  "font-weight: 600",
   "letter-spacing: 0em",
 ]
 `;
@@ -679,6 +713,14 @@ exports[`typography > lead-sm 1`] = `
   "font-size: clamp(1.1875rem, 1.1667rem + 0.1042vw, 1.25rem)",
   "line-height: 1.5",
   "font-weight: 500",
+  "letter-spacing: 0em",
+]
+`;
+
+exports[`typography > paragraph 1`] = `
+[
+  "font-size: 1rem",
+  "line-height: 1.5",
   "letter-spacing: 0em",
 ]
 `;
