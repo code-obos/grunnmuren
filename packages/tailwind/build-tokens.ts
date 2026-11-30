@@ -92,6 +92,7 @@ const isSpacingBase = (token: TransformedToken) => isIn(token, 'primitives', 'sp
 const isSpacingStep = (token: TransformedToken) =>
   isSpacing(token) && !isSpacingBase(token) && !FIXED_SPACING.has(token.path[2]);
 const isScrimOpacity = (token: TransformedToken) => isIn(token, 'primitives', 'opacity', 'scrim');
+const isFontFamily = (token: TransformedToken) => isIn(token, 'primitives', 'font-family');
 // The steps `rounded-*` reads, worked out from the base in radius.css
 const isRadiusStep = (token: TransformedToken) => isRadius(token) && !isRadiusBase(token);
 const isPrimitive = (token: TransformedToken) =>
@@ -353,7 +354,11 @@ ${durations}
         const spacing = dictionary.allTokens
           .filter(isSpacingBase)
           .map((token): [string, string] => ['spacing', `var(--${token.name})`]);
-        const ownScales = [...radii, ...spacing];
+        // `font-text` and `font-display`, named after the family in the source
+        const fonts = dictionary.allTokens
+          .filter(isFontFamily)
+          .map((token): [string, string] => [`font-${token.path[2]}`, `var(--${token.name})`]);
+        const ownScales = [...radii, ...spacing, ...fonts];
 
         return `${HEADER}
 /*
@@ -368,11 +373,12 @@ ${declarations(colors)}
 }
 
 /*
- * Radius and spacing are Tailwind's own scales, so they can't be \`inline\`: that would
- * stop Tailwind emitting \`--radius-*\` and \`--spacing\`, and anything reading
- * \`var(--radius-lg)\` or \`var(--spacing)\` would break. Plain \`@theme\` resolves on :root
- * instead, so the mapping is declared again on every [data-theme] for a theme's
- * \`--gm-radius-*\` and \`--gm-space-base\` to reach the utilities.
+ * Radius, spacing and the font families are Tailwind keys an app may read as variables,
+ * so they can't be \`inline\`: that would stop Tailwind emitting \`--radius-*\`, \`--spacing\`
+ * and \`--font-*\`, and anything reading \`var(--radius-lg)\`, \`var(--spacing)\` or
+ * \`var(--font-text)\` would break. Plain \`@theme\` resolves on :root instead, so the mapping
+ * is declared again on every [data-theme] for a theme's \`--gm-radius-*\`, \`--gm-space-base\`
+ * and \`--gm-font-family*\` to reach the utilities.
  */
 @theme {
 ${declarations(ownScales)}
@@ -496,6 +502,7 @@ ${variables(dictionary)}
             isRoleColor(token) ||
             isRadiusStep(token) ||
             isSpacingBase(token) ||
+            isFontFamily(token) ||
             isScrimOpacity(token),
         },
         {

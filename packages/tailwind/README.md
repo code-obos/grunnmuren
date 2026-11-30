@@ -66,7 +66,7 @@ Themes live in your app, not in Grunnmuren. A theme is a `[data-theme='…']` ru
 
 These are public API, and renaming or removing one is a breaking change:
 
-- the primitives in `tokens/primitives.css`: colours (`--gm-blue-500`), the spacing base (`--gm-space-base`), the radius base (`--gm-radius-base`), the scrim opacity behind Modal and Drawer (`--gm-opacity-scrim`), border widths, icon stroke widths and the type primitives (font families, weights, line heights, letter spacing)
+- the primitives in `tokens/primitives.css`: colours (`--gm-blue-500`), the spacing base (`--gm-space-base`), the radius base (`--gm-radius-base`), the scrim opacity behind Modal and Drawer (`--gm-opacity-scrim`), border widths, icon stroke widths, the font families (`--gm-font-family`, `--gm-font-family-display`) and the other type primitives (weights, line heights, letter spacing). The weights, line heights and letter spacing only reach the headings and `lead` for now
 - the radius steps in `tokens/radius.css`: `--gm-radius-xs` to `--gm-radius-4xl`
 - the spacing steps in `tokens/space.css`: `--gm-space-0` to `--gm-space-96`
 - the role colours: `--gm-color-{role}-{group}-{variant}` for `primary`, `accent`, `neutral`, `success`, `danger`, `warning` and `info`
@@ -106,6 +106,19 @@ Tailwind works out every `p-*`, `m-*`, `gap-*`, `w-*`, `h-*` and so on as `--spa
 - there are no single steps: `p-4` is `--spacing * 4`, not `--gm-space-4`, so setting a step would only change the variable
 
 Tailwind's `--spacing` overridden in your own `@theme` doesn't reach inside a `data-theme`, so set `--gm-space-base` instead.
+
+### Fonts
+
+`--gm-font-family` is the text font and `--gm-font-family-display` the one the big headings use. `font-text` and `font-display` read them, and so does text without a font class inside the theme:
+
+```css
+[data-theme='my-project'] {
+  --gm-font-family: Assistant, sans-serif;
+  --gm-font-family-display: Baskervville, serif;
+}
+```
+
+Your app loads the font files itself, with its own `@font-face`. The fallback metrics in `font.css`, which stop the page jumping while the font loads, are only made for OBOS Text and OBOS Display. Font sizes and weights aren't made for themes yet.
 
 The docs have a [guide to writing a theme](https://grunnmuren.obos.no/profil/temaer), where you can build one from your colours and see how it looks.
 
