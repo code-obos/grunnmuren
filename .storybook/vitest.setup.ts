@@ -41,7 +41,9 @@ const freezeVideo = async (video: HTMLVideoElement) => {
     await settled(once(video, 'loadeddata'));
   }
 
-  if (video.currentTime === 0) return;
+  if (video.currentTime === 0) {
+    return;
+  }
 
   video.currentTime = 0;
   await settled(once(video, 'seeked'));
@@ -103,6 +105,8 @@ afterEach(async () => {
     // oxlint-disable-next-line jest/no-standalone-expect
     await expect(page.elementLocator(document.body)).toMatchScreenshot();
   } finally {
-    if (isTall) await page.viewport(width, viewportHeight);
+    if (isTall) {
+      await page.viewport(width, viewportHeight);
+    }
   }
 });

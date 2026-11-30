@@ -40,8 +40,10 @@ describe('utility parity', () => {
 
   // The pairs are the point of the file, so the ones still waiting on a token show up
   // in the run instead of only living in a comment.
-  // oxlint-disable-next-line vitest/warn-todo
-  for (const { from, change } of pendingPairs) test.todo(`${from} -> ? (${change})`);
+  for (const { from, change } of pendingPairs) {
+    // oxlint-disable-next-line vitest/warn-todo
+    test.todo(`${from} -> ? (${change})`);
+  }
 
   // A candidate that doesn't compile resolves to nothing, which would make the
   // assertions above pass against an empty list. `resolveUtility` throws instead.
@@ -179,7 +181,9 @@ const RADIUS_STEPS: Array<[string, number]> = Object.entries(source.primitives.r
 // A step resolves to `calc(0.25rem * 1.5)`, so it's worked out to compare by the length
 const toRem = (value: string) => {
   const [, rem, factor = '1'] = /^(?:calc\()?([\d.]+)rem(?: \* ([\d.]+)\))?$/.exec(value) ?? [];
-  if (rem == null) throw new Error(`Can't read \`${value}\` as rem`);
+  if (rem == null) {
+    throw new Error(`Can't read \`${value}\` as rem`);
+  }
   return Number(rem) * Number(factor);
 };
 

@@ -96,7 +96,9 @@ function ScrollWrapper({ children }: { children: React.ReactNode }) {
   const handleScroll = useCallback(
     (direction: ScrollDirection) => {
       const container = scrollContainerRef.current;
-      if (!container) return;
+      if (!container) {
+        return;
+      }
 
       const scrollAmount = container.clientWidth * 0.8;
       container.scrollBy({

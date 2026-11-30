@@ -165,7 +165,9 @@ const resolveVariables = (
   value: string,
   depth = 0,
 ): string => {
-  if (depth >= MAX_RESOLVE_DEPTH) return value;
+  if (depth >= MAX_RESOLVE_DEPTH) {
+    return value;
+  }
 
   const resolved = value.replaceAll(
     THEME_VARIABLE,
@@ -202,7 +204,9 @@ const collectDeclarations = (
   nodes.flatMap((node): Array<ResolvedDeclaration> => {
     switch (node.kind) {
       case 'declaration':
-        if (node.value == null) return [];
+        if (node.value == null) {
+          return [];
+        }
         return [
           {
             condition,
@@ -238,7 +242,9 @@ const collectDeclarations = (
       case 'at-rule':
         // `@property` only declares the contract for a `--tw-*` custom property,
         // it isn't part of what the utility computes to
-        if (node.name === '@property') return [];
+        if (node.name === '@property') {
+          return [];
+        }
         return collectDeclarations(
           designSystem,
           rootProperties,

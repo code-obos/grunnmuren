@@ -181,15 +181,23 @@ const FileUploadField = ({
 
   const validateFiles = useCallback(
     (files: File[]) => {
-      if (validate === undefined) return true;
+      if (validate === undefined) {
+        return true;
+      }
 
       const errors = [] as string[];
       for (const file of files) {
-        if (!validate) continue;
+        if (!validate) {
+          continue;
+        }
         const validation = validate(file);
-        if (typeof validation === 'string') errors.push(validation);
+        if (typeof validation === 'string') {
+          errors.push(validation);
+        }
       }
-      if (errors.length === 0) return true;
+      if (errors.length === 0) {
+        return true;
+      }
 
       return errors;
     },
@@ -292,7 +300,9 @@ const FileUploadField = ({
             isRequired={isRequired}
             allowsMultiple={allowsMultiple}
             onSelect={(selectedFiles) => {
-              if (selectedFiles === null) return;
+              if (selectedFiles === null) {
+                return;
+              }
 
               const newFiles = Array.from(selectedFiles);
 

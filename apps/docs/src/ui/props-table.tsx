@@ -69,7 +69,9 @@ export const PropsTable = ({ componentName }: PropsTableProps) => {
 };
 
 const PropRows = ({ props, heading }: { props?: Array<PropItem>; heading?: string }) => {
-  if (!props) return null;
+  if (!props) {
+    return null;
+  }
 
   return (
     <>

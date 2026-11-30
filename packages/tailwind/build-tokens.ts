@@ -64,9 +64,13 @@ const toCssName = (path: Array<string>): string => {
 
   // A theme mirrors the defaults' `primitives` and `semantic`, so its tokens get the names
   // of the ones they override. `group` is the theme's name here.
-  if (layer === 'themes') return toCssName(rest);
+  if (layer === 'themes') {
+    return toCssName(rest);
+  }
 
-  if (layer === 'semantic' && group === 'color') return `gm-color-${rest.join('-')}`;
+  if (layer === 'semantic' && group === 'color') {
+    return `gm-color-${rest.join('-')}`;
+  }
 
   if (layer === 'semantic' && group === 'typography') {
     const [level, variant, property] = rest;
@@ -118,10 +122,14 @@ const scale = (
   steps: Array<TransformedToken>,
   what: string,
 ) => {
-  if (!base) throw new Error('A scale is missing its `base` in the source');
+  if (!base) {
+    throw new Error('A scale is missing its `base` in the source');
+  }
   const baseRem = toRem(base);
   // A theme can set the base to 0, but the steps are found by dividing by this one
-  if (baseRem === 0) throw new Error(`\`${base.path.join('.')}\` can't be 0 in the defaults`);
+  if (baseRem === 0) {
+    throw new Error(`\`${base.path.join('.')}\` can't be 0 in the defaults`);
+  }
 
   const entries = steps.map((token): [string, string] => {
     // toFixed drops float noise like 1.4999999, so a step reads the way it's meant
@@ -240,8 +248,9 @@ const CONFIG: Config = {
         filter: (token) => token.$type === 'fontFamily',
         transform: (token) => {
           const stack = FONT_STACKS[token.$value];
-          if (!stack)
+          if (!stack) {
             throw new Error(`No font stack for \`${token.$value}\`, add it to FONT_STACKS`);
+          }
           return stack;
         },
       },
@@ -538,7 +547,9 @@ export const buildTokenCss = async (): Promise<Map<string, string>> => {
     // within the defaults and within each theme
     const scope = layer === 'themes' ? theme : '';
     const other = seen.get(`${scope} ${token.name}`);
-    if (other) throw new Error(`\`${path}\` and \`${other}\` both become --${token.name}`);
+    if (other) {
+      throw new Error(`\`${path}\` and \`${other}\` both become --${token.name}`);
+    }
     seen.set(`${scope} ${token.name}`, path);
 
     // Guarded theming: a theme can change colours and the scales a theme is allowed to
