@@ -234,7 +234,9 @@ function Thumbnails({
   useEffect(() => {
     const item = refs.current[selectedIndex];
     const list = tablistRef.current;
-    if (!item || !list) return;
+    if (!item || !list) {
+      return;
+    }
 
     list.scrollTo({
       top: item.offsetTop - list.offsetTop,

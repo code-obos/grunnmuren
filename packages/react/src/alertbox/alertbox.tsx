@@ -103,11 +103,15 @@ const Alertbox = ({
   const [isUncontrolledVisible, setIsUncontrolledVisible] = useState(true);
   const isVisible = isDismissed !== undefined ? !isDismissed : isUncontrolledVisible;
 
-  if (!isVisible) return;
+  if (!isVisible) {
+    return;
+  }
 
   const close = () => {
     setIsUncontrolledVisible(false);
-    if (onDismiss) onDismiss();
+    if (onDismiss) {
+      onDismiss();
+    }
   };
 
   const isInDevMode = process.env.NODE_ENV !== 'production';

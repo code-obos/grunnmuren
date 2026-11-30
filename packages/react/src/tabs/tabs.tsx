@@ -214,17 +214,23 @@ function TabList({ className, children, ...restProps }: TabListProps) {
   // This way we can make sure the default selected tab is scrolled into view.
   useEffect(() => {
     const container = scrollContainerRef.current;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
     const selectedKey = state?.selectedItem?.key;
-    if (!selectedKey) return;
+    if (!selectedKey) {
+      return;
+    }
 
     // Scroll to the selected tab when it changes
     const selectedTab = container.querySelector(
       `[data-key="${selectedKey}"]`,
     ) as HTMLElement | null;
 
-    if (!selectedTab) return;
+    if (!selectedTab) {
+      return;
+    }
 
     const offsetLeft = selectedTab.offsetLeft;
     const containerWidth = container.clientWidth;
