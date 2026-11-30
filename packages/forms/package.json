@@ -26,6 +26,7 @@
     "build": "tsdown"
   },
   "dependencies": {
+    "@obosbbl/grunnmuren-icons-react": "workspace:^",
     "@obosbbl/validation": "^0.3.1",
     "@react-types/shared": "^3.37.0"
   },
