@@ -17,6 +17,7 @@ import { Route as ApiDraftTokenRouteImport } from './routes/api/draft-token'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiPreviewRouteImport } from './routes/api/preview'
 import { Route as StudioSplatRouteImport } from './routes/studio/$'
+import { Route as TemabyggerEksempelIndexRouteImport } from './routes/temabygger-eksempel/index'
 import { Route as DocsKomponenterIndexRouteImport } from './routes/_docs/komponenter/index'
 import { Route as DocsKomponenterSlugRouteImport } from './routes/_docs/komponenter/$slug'
 import { Route as DocsProfilIndexRouteImport } from './routes/_docs/profil/index'
@@ -65,6 +66,11 @@ const StudioSplatRoute = StudioSplatRouteImport.update({
   id: '/$',
   path: '/$',
   getParentRoute: () => StudioRouteRoute,
+} as any)
+const TemabyggerEksempelIndexRoute = TemabyggerEksempelIndexRouteImport.update({
+  id: '/temabygger-eksempel/',
+  path: '/temabygger-eksempel/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const DocsKomponenterIndexRoute = DocsKomponenterIndexRouteImport.update({
   id: '/komponenter/',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/preview': typeof ApiPreviewRoute
   '/studio/$': typeof StudioSplatRoute
+  '/temabygger-eksempel/': typeof TemabyggerEksempelIndexRoute
   '/komponenter/$slug': typeof DocsKomponenterSlugRoute
   '/profil/farger': typeof DocsProfilFargerRoute
   '/profil/ikoner': typeof DocsProfilIkonerRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/api/preview': typeof ApiPreviewRoute
   '/studio/$': typeof StudioSplatRoute
   '/': typeof DocsIndexRoute
+  '/temabygger-eksempel': typeof TemabyggerEksempelIndexRoute
   '/komponenter/$slug': typeof DocsKomponenterSlugRoute
   '/profil/farger': typeof DocsProfilFargerRoute
   '/profil/ikoner': typeof DocsProfilIkonerRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/api/preview': typeof ApiPreviewRoute
   '/studio/$': typeof StudioSplatRoute
   '/_docs/': typeof DocsIndexRoute
+  '/temabygger-eksempel/': typeof TemabyggerEksempelIndexRoute
   '/_docs/komponenter/$slug': typeof DocsKomponenterSlugRoute
   '/_docs/profil/farger': typeof DocsProfilFargerRoute
   '/_docs/profil/ikoner': typeof DocsProfilIkonerRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/preview'
     | '/studio/$'
+    | '/temabygger-eksempel/'
     | '/komponenter/$slug'
     | '/profil/farger'
     | '/profil/ikoner'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/api/preview'
     | '/studio/$'
     | '/'
+    | '/temabygger-eksempel'
     | '/komponenter/$slug'
     | '/profil/farger'
     | '/profil/ikoner'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/api/preview'
     | '/studio/$'
     | '/_docs/'
+    | '/temabygger-eksempel/'
     | '/_docs/komponenter/$slug'
     | '/_docs/profil/farger'
     | '/_docs/profil/ikoner'
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   ApiDraftTokenRoute: typeof ApiDraftTokenRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiPreviewRoute: typeof ApiPreviewRoute
+  TemabyggerEksempelIndexRoute: typeof TemabyggerEksempelIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/studio/$'
       preLoaderRoute: typeof StudioSplatRouteImport
       parentRoute: typeof StudioRouteRoute
+    }
+    '/temabygger-eksempel/': {
+      id: '/temabygger-eksempel/'
+      path: '/temabygger-eksempel'
+      fullPath: '/temabygger-eksempel/'
+      preLoaderRoute: typeof TemabyggerEksempelIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_docs/komponenter/': {
       id: '/_docs/komponenter/'
@@ -408,6 +428,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDraftTokenRoute: ApiDraftTokenRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiPreviewRoute: ApiPreviewRoute,
+  TemabyggerEksempelIndexRoute: TemabyggerEksempelIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
