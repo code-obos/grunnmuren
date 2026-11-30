@@ -555,7 +555,7 @@
           }
         },
         "s": {
-          "font-weight": { "$type": "fontWeight", "$value": "{primitives.font-weight.medium}" },
+          "font-weight": { "$type": "fontWeight", "$value": "{primitives.font-weight.semibold}" },
           "line-height": { "$type": "number", "$value": "{primitives.line-height.md}" },
           "letter-spacing": { "$type": "number", "$value": "0em" },
           "font-size": {

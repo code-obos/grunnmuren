@@ -671,10 +671,10 @@ exports[`typography > heading-m 1`] = `
 
 exports[`typography > heading-s 1`] = `
 [
-  "font-family: OBOSText, __OBOSText_Fallback, sans-serif",
+  "font-family: OBOSDisplay, __OBOSDisplay_Fallback, sans-serif",
   "font-size: clamp(1.1875rem, 1.1458rem + 0.2083vw, 1.3125rem)",
   "line-height: 1.5",
-  "font-weight: 500",
+  "font-weight: 600",
   "letter-spacing: 0em",
 ]
 `;
