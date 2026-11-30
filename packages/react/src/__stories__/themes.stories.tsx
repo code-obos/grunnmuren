@@ -79,7 +79,14 @@ export const SideBySide: StoryObj = {
         <p data-testid="app-font-display" className="heading-m">
           Display
         </p>
-        <Panel title="default inni font" testId="app-font-nested" theme="default" />
+        <p data-testid="app-font-heading-s" className="heading-s">
+          heading-s
+        </p>
+        <Panel title="default inni font" testId="app-font-nested" theme="default">
+          <p data-testid="app-font-nested-heading-s" className="heading-s">
+            heading-s
+          </p>
+        </Panel>
       </Panel>
     </div>
   ),
@@ -117,6 +124,10 @@ export const SideBySide: StoryObj = {
     await expect(style('app-font').fontFamily).toBe('Georgia, serif');
     await expect(style('app-font-display').fontFamily).toBe('"Courier New", monospace');
     await expect(style('app-font-nested').fontFamily).toMatch(/^OBOSText,/);
+    // heading-s is display too, semibold like the bigger headings
+    await expect(style('app-font-heading-s').fontFamily).toBe('"Courier New", monospace');
+    await expect(style('app-font-nested-heading-s').fontFamily).toMatch(/^OBOSDisplay,/);
+    await expect(style('app-font-nested-heading-s').fontWeight).toBe('600');
   },
 };
 
