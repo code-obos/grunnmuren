@@ -94,7 +94,11 @@ export const VideoLoop = ({ src, format, alt, poster, className }: VideoLoopProp
         preload="metadata"
         onClick={togglePlayback}
         // The browser can pause the video on its own (e.g. iOS when it scrolls out of view), so the state follows the element
-        onPlaying={() => setIsPlaying(true)}
+        // Browsers pause and resume muted videos in background tabs without going through play()
+        onPlaying={() => {
+          setIsPlaying(true);
+          setShouldPlay(true);
+        }}
         onPause={() => {
           setIsPlaying(false);
           setShouldPlay(false);
