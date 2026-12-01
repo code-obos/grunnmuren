@@ -24,6 +24,7 @@ The tokens are named like Grunnmuren's, nested by role or colour family:
 Radius is { "radius": { "base": "0.5rem" } }, and single steps like "lg" work too.
 Spacing is { "spacing": { "base": "0.3125rem" } }, and every p-*, m-*, gap-* and so on follows it.
 The scrim behind Modal and Drawer is { "opacity": { "scrim": 0.4 } }, from 0 to 1.
+Fonts are { "font-family": { "text": "Assistant, sans-serif", "display": "..." } }, without @font-face.
 Designsystemet's paths, like color.primary.base-default, work too.
 
 Guide: https://grunnmuren.obos.no/profil/temaer

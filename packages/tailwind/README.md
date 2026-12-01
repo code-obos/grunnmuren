@@ -124,7 +124,7 @@ The docs have a [guide to writing a theme](https://grunnmuren.obos.no/profil/tem
 
 ### Building a theme from tokens
 
-A typo in a custom property silently does nothing, and nothing checks a theme's contrast. `grunnmuren-theme` builds the colours, radius, spacing and scrim of a theme from a JSON file with Grunnmuren's token names, and checks both:
+A typo in a custom property silently does nothing, and nothing checks a theme's contrast. `grunnmuren-theme` builds the colours, radius, spacing, scrim and fonts of a theme from a JSON file with Grunnmuren's token names, and checks both:
 
 ```json
 {
@@ -146,6 +146,7 @@ npx grunnmuren-theme my-project.json --out my-project.css
 - Radius is `radius.base`, plus single steps like `radius.lg` if you want them (see [Radius](#radius)). A value is a length in rem, px or em, or `0`, and a DTCG dimension (`{ "value": 0.5, "unit": "rem" }`) works too. `none` and `full` aren't tokens.
 - Spacing is `spacing.base`, a length like for radius (see [Spacing](#spacing)). There are no single steps.
 - The scrim behind Modal and Drawer is `opacity.scrim`, a number from 0 to 1. It's the neutral base colour at that opacity, `0.25` by default.
+- Fonts are `font-family.text` and `font-family.display`, font names split by commas like `"Assistant, sans-serif"` (see [Fonts](#fonts)). The file only has the names, so the `@font-face` rules are yours to write.
 - Only what the file sets ends up in the CSS.
 - An unknown token, an invalid colour, length or opacity, a circular reference or a token set twice is an error, and exits with 1.
 - Contrast is checked with the same pairs as Grunnmuren's own roles, for the pairs where the theme changes a colour. A pair below WCAG 2.2 AA is a warning, and with `--strict` an error and no CSS.

@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button as RACButton } from 'react-aria-components';
 
 import { ColorField } from './color-field';
+import { FontSettings } from './font-settings';
 import { ThemeSlider } from './theme-slider';
 import {
   BRAND_ROLES,
@@ -185,6 +186,7 @@ export const SettingsPopover = ({ builder }: { builder: ThemeBuilder }) => {
               <TabList aria-label="Temainnstillinger">
                 <Tab id="farger">Farger</Tab>
                 <Tab id="form">Form</Tab>
+                <Tab id="font">Font</Tab>
               </TabList>
               <TabPanel id="farger" className="grid gap-6 pt-6">
                 <ColorSettings builder={builder} overrideCount={overrideCount} />
@@ -246,6 +248,9 @@ export const SettingsPopover = ({ builder }: { builder: ThemeBuilder }) => {
                   format={(opacity) => opacity.toFixed(2)}
                 />
               </TabPanel>
+              <TabPanel id="font" className="grid gap-8 pt-6">
+                <FontSettings builder={builder} />
+              </TabPanel>
             </Tabs>
           </>
         </section>
@@ -254,7 +259,7 @@ export const SettingsPopover = ({ builder }: { builder: ThemeBuilder }) => {
   );
 };
 
-type SettingsTab = 'farger' | 'form';
+type SettingsTab = 'farger' | 'form' | 'font';
 
 const ColorSettings = ({
   builder,

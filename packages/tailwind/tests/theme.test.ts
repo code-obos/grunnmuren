@@ -282,6 +282,53 @@ describe('buildTheme', () => {
     });
   });
 
+  describe('font-family', () => {
+    test('both families end up in the CSS', () => {
+      const { css, errors } = build({
+        'font-family': { text: '"Assistant", sans-serif', display: "'Baskervville', serif" },
+      });
+      expect(errors).toEqual([]);
+      expect(css).toBe(`[data-theme='nybolig'] {
+  --gm-font-family-display: 'Baskervville', serif;
+  --gm-font-family: "Assistant", sans-serif;
+}
+`);
+    });
+
+    test.for([
+      'Assistant',
+      'Open Sans, Arial, sans-serif',
+      '"Søkk Grotesk", sans-serif',
+      { $value: '"Assistant", sans-serif' },
+    ])('%o is a font family', (value) => {
+      expect(build({ 'font-family': { text: value } }).errors).toEqual([]);
+    });
+
+    // The value goes straight into a CSS rule, so nothing that ends it or loads something
+    test.for([
+      '',
+      'a; } body { color: red',
+      '"x", url(https://example.com/a.woff2)',
+      'Assistant /* x */',
+      'Assistant,,Arial',
+      '"Assistant',
+      'Assistant\nArial',
+      16,
+    ])('%o is not a font family', (value) => {
+      const { css, errors } = build({ 'font-family': { text: value } });
+      expect(css).toBe('');
+      expect(errors).toEqual([
+        expect.objectContaining({ code: 'invalid-font-family', path: 'font-family.text' }),
+      ]);
+    });
+
+    test("a family that isn't text or display names the closest one", () => {
+      expect(build({ 'font-family': { txt: 'Assistant' } }).errors).toEqual([
+        expect.objectContaining({ code: 'unknown-token', suggestion: 'font-family.text' }),
+      ]);
+    });
+  });
+
   test('"default" is not a theme name, it resets to the defaults', () => {
     expect(buildTheme({}, { name: 'default' }).errors).toEqual([
       expect.objectContaining({ code: 'invalid-name' }),

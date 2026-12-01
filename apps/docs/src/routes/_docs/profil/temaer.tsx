@@ -64,6 +64,8 @@ const ISSUES: Record<ThemeIssue['code'], (issue: ThemeIssue) => string> = {
   'invalid-dimension': ({ path }) =>
     `${path} er ikke en gyldig lengde. Bruk rem, px eller em, som 0.5rem, eller 0.`,
   'invalid-opacity': ({ path }) => `${path} må være et tall fra 0 til 1, som 0.4.`,
+  'invalid-font-family': ({ path }) =>
+    `${path} må være fontnavn skilt med komma, som "Assistant", sans-serif.`,
   'unresolved-reference': ({ path, suggestion }) =>
     `${path} peker på et token som ikke finnes.${suggestion ? ` Mente du ${suggestion}?` : ''}`,
   'circular-reference': ({ path }) => `${path} ender opp med å peke på seg selv.`,
@@ -396,6 +398,11 @@ function RouteComponent() {
             <code>&quot;opacity&quot;: {'{ "scrim": 0.4 }'}</code>, et tall fra 0 til 1. Fargen er
             neutral-rollen, så 1 gir en helt mørk bakgrunn.
           </li>
+          <li>
+            Fonter er <code>&quot;font-family&quot;: {'{ "text": "Assistant, sans-serif" }'}</code>,
+            og <code>&quot;display&quot;</code> for de store overskriftene. Fila har bare navnene,{' '}
+            <code>@font-face</code> skriver du selv. Se <a href="#fonter">Fonter</a>.
+          </li>
           <li>Filer fra Figma (DTCG) og Designsystemet funker også.</li>
           <li>Bare det du setter havner i CSS-en. Et tema med tre farger er helt greit.</li>
         </ul>
@@ -515,8 +522,9 @@ function RouteComponent() {
             Tekststørrelser og vekter er ikke laget for temaer ennå, og animasjon kan ikke endres.
           </li>
           <li>
-            Verktøyet over tar farger, radius, avstand og bakgrunnsdemping. Fonter legger du til
-            selv i den samme CSS-fila, se <a href="#fonter">Fonter</a>.
+            Verktøyet over tar farger, radius, avstand og bakgrunnsdemping. Fonter kan du prøve i{' '}
+            <a href="/profil/temabygger">temabyggeren</a>, eller legge til selv, se{' '}
+            <a href="#fonter">Fonter</a>.
           </li>
           <li>
             Kontrasten er temaets ansvar. Grunnmuren sjekker sine egne roller mot WCAG 2.2 AA, som

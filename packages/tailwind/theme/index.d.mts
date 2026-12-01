@@ -10,6 +10,7 @@ export type ThemeIssue = {
     | 'invalid-color'
     | 'invalid-dimension'
     | 'invalid-opacity'
+    | 'invalid-font-family'
     | 'unresolved-reference'
     | 'circular-reference'
     | 'duplicate-token';
@@ -45,7 +46,7 @@ export type ThemeResult = {
 };
 
 /**
- * Builds a theme's CSS from colour, radius, spacing and scrim tokens named like Grunnmuren's, and checks it.
+ * Builds a theme's CSS from colour, radius, spacing, scrim and font-family tokens named like Grunnmuren's, and checks it.
  *
  * ```js
  * buildTheme({ primary: { 'base-default': '#2d3a26' } }, { name: 'my-project' });

@@ -6,7 +6,22 @@ import {
   generateRole,
   toThemeName,
 } from '@obosbbl/grunnmuren-tailwind/theme';
-import { useMemo, useState } from 'react';
+import { type SetStateAction, useEffect, useMemo, useState } from 'react';
+
+import {
+  exportPath,
+  FONT_ROLES,
+  type FontRole,
+  type FontFile,
+  type FontWeight,
+  fontFaceCss,
+  familyToken,
+  guessFamily,
+  guessItalic,
+  guessWeight,
+  type ThemeFont,
+  toFamilyName,
+} from './fonts';
 
 export type Role = (typeof colors.roles)[number]['role'];
 export type RoleColors = Record<string, string>;
@@ -77,6 +92,56 @@ export const toHex = (value: string) => {
 /** The theme name the preview uses, so a theme called something odd can't take over the page */
 export const PREVIEW_THEME = 'temabygger-forhandsvisning';
 
+/**
+ * What the preview calls an uploaded family. @font-face is global, so a font uploaded as
+ * `OBOSText` or `Georgia` would otherwise replace that font on the whole docs site.
+ */
+const previewFamily = (index: number) => `temabygger-font-${index + 1}`;
+
+/** Files have no id, so a weight set by hand is kept by what makes the file the same file */
+const fileKey = (file: File) => `${file.name}:${file.size}:${file.lastModified}`;
+
+const NO_FILES: Record<FontRole, Array<File>> = { text: [], display: [] };
+
+/**
+ * A blob URL for each file, made the first time it's asked for. They're revoked when a file
+ * is removed and when the builder goes away, so the files don't stay in memory.
+ */
+const useBlobUrls = () => {
+  const [urls] = useState(() => new Map<File, string>());
+  useEffect(
+    () => () => {
+      for (const url of urls.values()) {
+        URL.revokeObjectURL(url);
+      }
+      urls.clear();
+    },
+    [urls],
+  );
+  // The same functions every render, so the preview CSS only changes with the fonts
+  return useMemo(
+    () => ({
+      get: (file: File) => {
+        const existing = urls.get(file);
+        if (existing) {
+          return existing;
+        }
+        const url = URL.createObjectURL(file);
+        urls.set(file, url);
+        return url;
+      },
+      revoke: (file: File) => {
+        const url = urls.get(file);
+        if (url) {
+          URL.revokeObjectURL(url);
+          urls.delete(file);
+        }
+      },
+    }),
+    [urls],
+  );
+};
+
 export const useThemeBuilder = () => {
   const [name, setName] = useState('');
   const [mode, setMode] = useState<Mode>('generate');
@@ -86,6 +151,34 @@ export const useThemeBuilder = () => {
   const [radius, setRadius] = useState(DEFAULT_RADIUS);
   const [spacing, setSpacing] = useState(DEFAULT_SPACING);
   const [scrim, setScrim] = useState(DEFAULT_SCRIM);
+  const [fontFiles, setFontFiles] = useState(NO_FILES);
+  // Only what's set by hand. The rest is guessed from the file names
+  const [fontFamilies, setFontFamilies] = useState<Partial<Record<FontRole, string>>>({});
+  const [fontWeights, setFontWeights] = useState<Record<string, FontWeight>>({});
+
+  const fontUrls = useBlobUrls();
+
+  // Only the roles with files, since a family without its files would fall back to sans-serif
+  const fonts = useMemo(
+    () =>
+      Object.fromEntries(
+        FONT_ROLES.filter((role) => fontFiles[role].length > 0).map((role) => [
+          role,
+          {
+            family:
+              toFamilyName(fontFamilies[role] ?? '') ||
+              guessFamily(fontFiles[role][0]?.name ?? '') ||
+              'Egen font',
+            files: fontFiles[role].map((file) => ({
+              file,
+              weight: fontWeights[fileKey(file)] ?? guessWeight(file.name),
+              italic: guessItalic(file.name),
+            })),
+          },
+        ]),
+      ) as Partial<Record<FontRole, ThemeFont>>,
+    [fontFiles, fontFamilies, fontWeights],
+  );
 
   const generated = useMemo(
     () =>
@@ -128,13 +221,70 @@ export const useThemeBuilder = () => {
         ...(radius === DEFAULT_RADIUS ? [] : [['radius', { base: toRem(radius) }]]),
         ...(spacing === DEFAULT_SPACING ? [] : [['spacing', { base: toRem(spacing) }]]),
         ...(scrim === DEFAULT_SCRIM ? [] : [['opacity', { scrim: String(scrim) }]]),
+        ...(Object.keys(fonts).length === 0
+          ? []
+          : [
+              [
+                'font-family',
+                Object.fromEntries(
+                  Object.entries(fonts).map(([role, { family }]) => [role, familyToken(family)]),
+                ),
+              ],
+            ]),
       ]) as Record<string, Record<string, string>>,
-    [final, radius, spacing, scrim],
+    [final, radius, spacing, scrim, fonts],
   );
 
   const themeName = toThemeName(name) || 'grunnmuren';
   const theme = useMemo(() => buildTheme(tokens, { name: themeName }), [tokens, themeName]);
-  const previewCss = useMemo(() => buildTheme(tokens, { name: PREVIEW_THEME }).css, [tokens]);
+
+  /**
+   * One entry per family name, with every file uploaded under it. Text and display under the
+   * same name are one family in the app's CSS, so the preview has to treat them as one too.
+   */
+  const families = useMemo(() => {
+    const byName = new Map<string, Array<FontFile>>();
+    for (const { family, files } of Object.values(fonts)) {
+      const list = byName.get(family) ?? [];
+      list.push(...files.filter(({ file }) => !list.some((other) => other.file === file)));
+      byName.set(family, list);
+    }
+    return [...byName].map(([family, files], index) => ({
+      family,
+      files,
+      preview: previewFamily(index),
+    }));
+  }, [fonts]);
+
+  // The theme with the @font-face rules for its fonts first, pointing at where the app puts them
+  const exportCss = useMemo(
+    () =>
+      [
+        ...families.map(({ family, files }) => fontFaceCss(family, files, exportPath)),
+        theme.css,
+      ].join('\n'),
+    [families, theme.css],
+  );
+
+  // The same theme, but with the fonts under names of its own and read from the browser
+  const previewCss = useMemo(() => {
+    const previewTokens =
+      families.length === 0
+        ? tokens
+        : {
+            ...tokens,
+            'font-family': Object.fromEntries(
+              Object.entries(fonts).map(([role, { family }]) => [
+                role,
+                familyToken(families.find((other) => other.family === family)?.preview ?? ''),
+              ]),
+            ),
+          };
+    return [
+      ...families.map(({ preview, files }) => fontFaceCss(preview, files, fontUrls.get)),
+      buildTheme(previewTokens, { name: PREVIEW_THEME }).css,
+    ].join('\n');
+  }, [families, fonts, tokens, fontUrls.get]);
 
   // Every pair, Grunnmuren's own values included, not just the ones the theme changes
   const contrastFailures = useMemo(() => {
@@ -184,10 +334,31 @@ export const useThemeBuilder = () => {
     scrim,
     // Steps of 0.05 add up to 0.35000000000000003, so it's rounded to what the slider shows
     setScrim: (opacity: number) => setScrim(Math.round(opacity * 100) / 100),
+    fonts,
+    /** Every file in the family a role uses, the other role's too when they share a name */
+    familyFiles: (role: FontRole) =>
+      families.find(({ family }) => family === fonts[role]?.family)?.files ?? [],
+    fontFiles,
+    fontFamilies,
+    // FileUpload hands over the files or an update, like a state setter
+    setFontFiles: (role: FontRole, files: SetStateAction<Array<File>>) => {
+      const next = typeof files === 'function' ? files(fontFiles[role]) : files;
+      for (const file of fontFiles[role]) {
+        if (!next.includes(file)) {
+          fontUrls.revoke(file);
+        }
+      }
+      setFontFiles({ ...fontFiles, [role]: next });
+    },
+    setFontFamily: (role: FontRole, family: string) =>
+      setFontFamilies((current) => ({ ...current, [role]: family })),
+    setFontWeight: (file: File, weight: FontWeight) =>
+      setFontWeights((current) => ({ ...current, [fileKey(file)]: weight })),
     generated,
     final,
     tokens,
     theme,
+    exportCss,
     previewCss,
     contrastFailures,
   };
