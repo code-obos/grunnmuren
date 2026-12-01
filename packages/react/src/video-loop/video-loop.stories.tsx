@@ -26,6 +26,19 @@ export const Default: Story = {
   args: {
     className: 'w-[640px] max-w-[90vw] rounded-2xl',
   },
+  // Pausing and resuming on the element itself mimics the browser doing it in a background tab
+  play: async ({ canvasElement }) => {
+    const video = canvasElement.querySelector('video');
+    if (!video) {
+      throw new Error('Video element not found');
+    }
+    const button = within(canvasElement).getByRole('button');
+
+    await waitFor(() => expect(video.paused).toBe(false));
+    video.pause();
+    await video.play();
+    await waitFor(() => expect(button).toHaveClass('opacity-0'));
+  },
 };
 
 /** In a small container the button stays centered. */
