@@ -515,7 +515,8 @@ ${variables(dictionary)}
           destination: 'themeable.json',
           format: 'gm/themeable',
           // Only the spacing base: a single step would only change var(--gm-space-4), not p-4
-          filter: (token) => isRadius(token) || isSpacingBase(token) || isScrimOpacity(token),
+          filter: (token) =>
+            isRadius(token) || isSpacingBase(token) || isScrimOpacity(token) || isFontFamily(token),
         },
         { destination: 'themes/colors.json', format: 'gm/theme-colors', filter: isThemeColor },
         ...THEMES.map((theme) => ({

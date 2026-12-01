@@ -55,6 +55,10 @@ const OTHER_TOKENS = new Map(
 const DIMENSION = /^(0|\d*\.?\d+(px|rem|em))$/;
 // A plain number, which an opacity also has to keep from 0 to 1
 const NUMBER = /^\d*\.?\d+$/;
+// A font-family list: names quoted or bare, split by commas. Nothing that could end the
+// declaration or load something, since the value goes straight into a CSS rule
+const FONT_NAME = String.raw`(?:"[\p{L}\p{N}_ .'-]+"|'[\p{L}\p{N}_ ."-]+'|[\p{L}_][\p{L}\p{N}_-]*(?: [\p{L}_][\p{L}\p{N}_-]*)*)`;
+const FONT_FAMILY = new RegExp(String.raw`^${FONT_NAME}(?:\s*,\s*${FONT_NAME})*$`, 'u');
 
 /**
  * What a valid value of each type is, and the error when it isn't.
@@ -70,6 +74,11 @@ const VALUE_TYPES = {
     isValid: (value) => NUMBER.test(value) && Number(value) <= 1,
     code: 'invalid-opacity',
     expected: 'a number from 0 to 1, like 0.4',
+  },
+  fontFamily: {
+    isValid: (value) => FONT_FAMILY.test(value),
+    code: 'invalid-font-family',
+    expected: 'font names split by commas, like "Assistant", sans-serif',
   },
 };
 

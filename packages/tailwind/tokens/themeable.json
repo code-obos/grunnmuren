@@ -65,6 +65,18 @@
       "name": "gm-opacity-scrim",
       "type": "opacity",
       "value": 0.25
+    },
+    {
+      "path": "font-family.display",
+      "name": "gm-font-family-display",
+      "type": "fontFamily",
+      "value": "OBOSDisplay, __OBOSDisplay_Fallback, sans-serif"
+    },
+    {
+      "path": "font-family.text",
+      "name": "gm-font-family",
+      "type": "fontFamily",
+      "value": "OBOSText, __OBOSText_Fallback, sans-serif"
     }
   ]
 }
