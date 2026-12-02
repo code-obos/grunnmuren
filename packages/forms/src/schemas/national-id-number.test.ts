@@ -51,15 +51,15 @@ test('nb accepts a d-number only when allowed', () => {
 });
 
 test.each([
-  ['nb', false, 'Du må fylle ut et gyldig fødselsnummer.'],
-  ['nb', true, 'Du må fylle ut et gyldig fødselsnummer eller d-nummer.'],
+  ['nb', false, 'Du må fylle ut et gyldig fødsels- og personnummer.'],
+  ['nb', true, 'Du må fylle ut et gyldig fødsels- og personnummer eller d-nummer.'],
   ['sv', false, 'Du måste fylla i ett giltigt personnummer.'],
 ] as const)('%s (allowDNumber %s) has the exact invalid message', (locale, allow, message) => {
   expect(run(locale, '1', allow).error?.issues[0]?.message).toBe(message);
 });
 
 test.each([
-  ['nb', 'Du må fylle ut fødselsnummer.'],
+  ['nb', 'Du må fylle ut fødsels- og personnummer.'],
   ['sv', 'Du måste fylla i personnummer.'],
 ] as const)('%s has the exact required message', (locale, message) => {
   expect(run(locale, '').error?.issues[0]?.message).toBe(message);
