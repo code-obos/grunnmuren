@@ -66,6 +66,9 @@ export declare const EXAMPLE_TOKENS: Record<string, Record<string, string>>;
  */
 export declare const toThemeName: (input: string) => string;
 
+/** Where a role's base colour sits. `dark` is what Grunnmuren's brand roles use, white on top of it. */
+export type RoleBase = 'dark' | 'light';
+
 /**
  * Every variant of a role from one colour, by variant: `{ 'base-default': '#0047BA', … }`.
  * Only the hue and chroma are used. Each variant gets the lightness of Grunnmuren's own
@@ -75,5 +78,22 @@ export declare const toThemeName: (input: string) => string;
  * ```js
  * buildTheme({ primary: generateRole('#2d3a26') }, { name: 'my-project' });
  * ```
+ *
+ * A role with a light base and dark text on it, like warning, takes `base: 'light'`. Then
+ * `base-default` keeps the lightness of the colour you give, hover and active step darker from
+ * it, and the text, border and contrast colours are dark. The background and surface variants
+ * are the same as for `dark`. A light base can't reach 3:1 against a white background, so
+ * the `button on page` pairs for `base-default`, `base-hover` and `base-active` stay under 3:1,
+ * as they do for warning's own colours. Everything else holds.
+ *
+ * ```js
+ * buildTheme({ warning: generateRole('#E8A74A', { base: 'light' }) }, { name: 'my-project' });
+ * ```
  */
-export declare const generateRole: (color: string) => Record<string, string>;
+export declare const generateRole: (
+  color: string,
+  options?: {
+    /** @default 'dark' */
+    base?: RoleBase;
+  },
+) => Record<string, string>;

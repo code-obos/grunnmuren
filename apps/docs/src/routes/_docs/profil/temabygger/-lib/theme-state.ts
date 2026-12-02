@@ -39,9 +39,18 @@ export const ROLE_LABELS: Record<Role, string> = {
 // The order the design has them in, brand roles first
 export const ROLES = Object.keys(ROLE_LABELS) as Array<Role>;
 
-/** The roles a brand sets with one colour each. The status roles stay Grunnmuren's */
+/** The roles that make up a brand's identity */
 export const BRAND_ROLES = ['primary', 'accent', 'neutral'] as const satisfies Array<Role>;
 export type BrandRole = (typeof BRAND_ROLES)[number];
+
+/** The roles that carry a meaning (info, success, warning, danger), also set with one colour each */
+export const STATUS_ROLES = ROLES.filter((role) => !(BRAND_ROLES as Array<Role>).includes(role));
+
+/**
+ * Roles whose Grunnmuren base colour is light, so the generated scale has to put the base
+ * on the light side with dark text on it. Warning is yellow, which white text can't be read on.
+ */
+const LIGHT_BASE_ROLES: Array<Role> = ['warning'];
 
 /** `{ group: 'surface', variants: ['surface-default', …] }`, the same for every role */
 export const GROUPS = colors.roles[0].groups.map(({ group, tokens }) => ({
@@ -58,9 +67,9 @@ export const DEFAULTS = Object.fromEntries(
   ]),
 ) as Record<Role, RoleColors>;
 
-const DEFAULT_BRAND = Object.fromEntries(
-  BRAND_ROLES.map((role) => [role, DEFAULTS[role]['base-default']]),
-) as Record<BrandRole, string>;
+const DEFAULT_BASE_COLORS = Object.fromEntries(
+  ROLES.map((role) => [role, DEFAULTS[role]['base-default']]),
+) as Record<Role, string>;
 
 export type Mode = 'generate' | 'manual';
 
@@ -145,7 +154,7 @@ const useBlobUrls = () => {
 export const useThemeBuilder = () => {
   const [name, setName] = useState('');
   const [mode, setMode] = useState<Mode>('generate');
-  const [brand, setBrand] = useState(DEFAULT_BRAND);
+  const [baseColors, setBaseColors] = useState(DEFAULT_BASE_COLORS);
   // Kept when going back to Generer, so a value from the design manual isn't lost
   const [overrides, setOverrides] = useState<Partial<Record<Role, RoleColors>>>({});
   const [radius, setRadius] = useState(DEFAULT_RADIUS);
@@ -184,17 +193,17 @@ export const useThemeBuilder = () => {
     () =>
       Object.fromEntries(
         ROLES.map((role) => {
-          const color = (brand as Partial<Record<Role, string>>)[role];
-          // Grunnmuren's own values until the brand colour changes, since they aren't generated
+          const color = baseColors[role];
+          // Grunnmuren's own values until the base colour changes, since they aren't generated
           return [
             role,
-            color && color !== DEFAULT_BRAND[role as BrandRole]
-              ? generateRole(color)
-              : DEFAULTS[role],
+            color === DEFAULT_BASE_COLORS[role]
+              ? DEFAULTS[role]
+              : generateRole(color, { base: LIGHT_BASE_ROLES.includes(role) ? 'light' : 'dark' }),
           ];
         }),
       ) as Record<Role, RoleColors>,
-    [brand],
+    [baseColors],
   );
 
   const final = useMemo(
@@ -319,10 +328,10 @@ export const useThemeBuilder = () => {
     themeName,
     mode,
     setMode,
-    brand,
-    setBrand: (role: BrandRole, color: string) =>
-      setBrand((current) => ({ ...current, [role]: color })),
-    isDefaultBrand: (role: BrandRole) => brand[role] === DEFAULT_BRAND[role],
+    baseColors,
+    setBaseColor: (role: Role, color: string) =>
+      setBaseColors((current) => ({ ...current, [role]: color })),
+    isDefaultBaseColor: (role: Role) => baseColors[role] === DEFAULT_BASE_COLORS[role],
     overrides,
     setOverride,
     resetOverrides: () => setOverrides({}),
