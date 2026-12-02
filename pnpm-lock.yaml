@@ -435,6 +435,9 @@ importers:
 
   packages/forms:
     dependencies:
+      '@obosbbl/grunnmuren-icons-react':
+        specifier: workspace:^
+        version: link:../icons-react
       '@obosbbl/validation':
         specifier: ^0.3.1
         version: 0.3.1
