@@ -102,11 +102,11 @@
   }
 
   b {
-    font-weight: 500;
+    font-weight: var(--gm-font-weight-medium);
   }
 
   strong {
-    font-weight: 500;
+    font-weight: var(--gm-font-weight-medium);
   }
 
   a {

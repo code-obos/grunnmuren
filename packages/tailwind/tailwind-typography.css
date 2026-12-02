@@ -122,7 +122,7 @@
 
     &:where(strong) {
       color: var(--tw-prose-bold);
-      font-weight: 500;
+      font-weight: var(--gm-font-weight-medium);
     }
 
     &:where(a strong) {
@@ -188,7 +188,7 @@
     }
 
     &:where(ol > li)::marker {
-      font-weight: 400;
+      font-weight: var(--gm-font-weight-regular);
       color: var(--tw-prose-counters);
     }
 
@@ -198,7 +198,7 @@
 
     &:where(dt) {
       color: var(--tw-prose-headings);
-      font-weight: 500;
+      font-weight: var(--gm-font-weight-medium);
       margin-top: 1.25em;
     }
 
@@ -252,7 +252,7 @@
     }
 
     &:where(h3 strong) {
-      font-weight: 700;
+      font-weight: var(--gm-font-weight-bold);
       color: inherit;
     }
 
@@ -269,7 +269,7 @@
     }
 
     &:where(h4 strong) {
-      font-weight: 700;
+      font-weight: var(--gm-font-weight-bold);
       color: inherit;
     }
 
@@ -285,7 +285,7 @@
     }
 
     &:where(kbd) {
-      font-weight: 500;
+      font-weight: var(--gm-font-weight-medium);
       font-family: inherit;
       color: var(--tw-prose-kbd);
       box-shadow:
@@ -337,7 +337,7 @@
       color: var(--tw-prose-pre-code);
       background-color: var(--tw-prose-pre-bg);
       overflow-x: auto;
-      font-weight: 400;
+      font-weight: var(--gm-font-weight-regular);
       font-size: 0.875em;
       line-height: 1.7142857;
       margin-top: 1.7142857em;
@@ -386,7 +386,7 @@
 
     &:where(thead th) {
       color: var(--tw-prose-headings);
-      font-weight: 500;
+      font-weight: var(--gm-font-weight-medium);
       vertical-align: bottom;
       padding-right: 0.5714286em;
       padding-bottom: 0.5714286em;

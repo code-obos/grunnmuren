@@ -66,6 +66,7 @@ const ISSUES: Record<ThemeIssue['code'], (issue: ThemeIssue) => string> = {
   'invalid-opacity': ({ path }) => `${path} må være et tall fra 0 til 1, som 0.4.`,
   'invalid-font-family': ({ path }) =>
     `${path} må være fontnavn skilt med komma, som "Assistant", sans-serif.`,
+  'invalid-font-weight': ({ path }) => `${path} må være et heltall fra 1 til 1000, som 600.`,
   'unresolved-reference': ({ path, suggestion }) =>
     `${path} peker på et token som ikke finnes.${suggestion ? ` Mente du ${suggestion}?` : ''}`,
   'circular-reference': ({ path }) => `${path} ender opp med å peke på seg selv.`,

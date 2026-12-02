@@ -77,6 +77,30 @@
       "name": "gm-font-family",
       "type": "fontFamily",
       "value": "OBOSText, __OBOSText_Fallback, sans-serif"
+    },
+    {
+      "path": "font-weight.regular",
+      "name": "gm-font-weight-regular",
+      "type": "fontWeight",
+      "value": 400
+    },
+    {
+      "path": "font-weight.medium",
+      "name": "gm-font-weight-medium",
+      "type": "fontWeight",
+      "value": 500
+    },
+    {
+      "path": "font-weight.semibold",
+      "name": "gm-font-weight-semibold",
+      "type": "fontWeight",
+      "value": 600
+    },
+    {
+      "path": "font-weight.bold",
+      "name": "gm-font-weight-bold",
+      "type": "fontWeight",
+      "value": 700
     }
   ]
 }
