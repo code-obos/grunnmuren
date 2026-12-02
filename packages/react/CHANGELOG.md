@@ -1,5 +1,11 @@
 # @obosbbl/grunnmuren-react
 
+## 3.14.1
+
+### Patch Changes
+
+- f795620: VideoLoop: hide the pause button again after switching back to the tab.
+
 ## 3.14.0
 
 ### Minor Changes
