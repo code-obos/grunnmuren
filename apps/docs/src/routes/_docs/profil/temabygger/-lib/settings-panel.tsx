@@ -26,30 +26,47 @@ import {
   ROLE_LABELS,
   ROLES,
   type Role,
+  STATUS_ROLES,
   type ThemeBuilder,
 } from './theme-state';
 
 const linkButton =
   'focus-visible:outline-focus cursor-pointer text-sm underline underline-offset-2 hover:no-underline';
 
-const GenerateFields = ({ builder }: { builder: ThemeBuilder }) => (
+const GenerateGroup = ({
+  builder,
+  heading,
+  roles,
+}: {
+  builder: ThemeBuilder;
+  heading: string;
+  roles: ReadonlyArray<Role>;
+}) => (
   <div className="grid gap-6">
-    {BRAND_ROLES.map((role) => {
+    <h4 className="paragraph text-sm font-medium">{heading}</h4>
+    {roles.map((role) => {
       const generatedBase = builder.generated[role]['base-default'];
       const description =
-        builder.isDefaultBrand(role) || generatedBase === builder.brand[role]
+        builder.isDefaultBaseColor(role) || generatedBase === builder.baseColors[role]
           ? 'base-default'
           : `base-default blir ${generatedBase}, lysheten er justert til rollens mål så kontrastkravet holder.`;
       return (
         <ColorField
           key={role}
           label={ROLE_LABELS[role]}
-          value={builder.brand[role]}
-          onChange={(color) => builder.setBrand(role, color)}
+          value={builder.baseColors[role]}
+          onChange={(color) => builder.setBaseColor(role, color)}
           description={description}
         />
       );
     })}
+  </div>
+);
+
+const GenerateFields = ({ builder }: { builder: ThemeBuilder }) => (
+  <div className="grid gap-8">
+    <GenerateGroup builder={builder} heading="Merkevarefarger" roles={BRAND_ROLES} />
+    <GenerateGroup builder={builder} heading="Statusfarger" roles={STATUS_ROLES} />
   </div>
 );
 
@@ -276,7 +293,7 @@ const ColorSettings = ({
       onChange={builder.setName}
     />
     <div className="grid gap-2">
-      <h3 className="paragraph font-medium">Merkevarefarger</h3>
+      <h3 className="paragraph font-medium">Farger</h3>
       <p className="description" id="merkevarefarger">
         Hvordan skal rollene settes?
       </p>

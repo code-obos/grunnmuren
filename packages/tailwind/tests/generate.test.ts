@@ -79,4 +79,83 @@ describe('generateRole', () => {
     expect(errors).toEqual([]);
     expect(contrast.filter(({ passes }) => !passes)).toEqual([]);
   });
+
+  test('the default base is dark', () => {
+    expect(generateRole('#E8A74A', { base: 'dark' })).toEqual(generateRole('#E8A74A'));
+  });
+
+  test('throws on an unknown base', () => {
+    // @ts-expect-error not a base
+    expect(() => generateRole('#E8A74A', { base: 'medium' })).toThrow("Expected base to be 'dark'");
+  });
+});
+
+describe('generateRole with a light base', () => {
+  const LIGHT_COLORS = ['#E8A74A', '#F2C94C', '#F5A623'];
+  const STRONG_SIDE = [
+    'border-default',
+    'border-strong',
+    'text-subtle',
+    'text-default',
+    'base-default',
+    'base-hover',
+    'base-active',
+    'base-contrast-subtle',
+    'base-contrast-default',
+  ];
+
+  // A base this light can't be 3:1 on white, so the button on the page is the one pair that
+  // doesn't hold. Warning's own colours fail it too.
+  const isButtonOnPage = ({ rule }: { rule: string }) => rule === 'button on page';
+
+  test.for(LIGHT_COLORS)('%s holds every contrast pair but the button on the page', (color) => {
+    const { errors, contrast } = buildTheme(
+      { warning: generateRole(color, { base: 'light' }) },
+      { name: 'generert' },
+    );
+    const failing = contrast.filter(({ passes }) => !passes);
+    expect(errors).toEqual([]);
+    expect(failing.filter((pair) => !isButtonOnPage(pair))).toEqual([]);
+  });
+
+  test('base-default comes back as the colour that went in', () => {
+    expect(generateRole('#E8A74A', { base: 'light' })['base-default']).toBe('#E8A74A');
+    expect(generateRole('#F2C94C', { base: 'light' })['base-default']).toBe('#F2C94C');
+  });
+
+  test('hover and active step darker from base-default', () => {
+    const role = generateRole('#E8A74A', { base: 'light' });
+    const luminance = (color: string) => contrastRatio(color, '#000000');
+    expect(luminance(role['base-hover'])).toBeLessThan(luminance(role['base-default']));
+    expect(luminance(role['base-active'])).toBeLessThan(luminance(role['base-hover']));
+  });
+
+  test('the text on the base is dark', () => {
+    const role = generateRole('#E8A74A', { base: 'light' });
+    expect(contrastRatio(role['base-contrast-default'], '#FFFFFF')).toBeGreaterThan(10);
+    expect(contrastRatio(role['base-contrast-subtle'], '#FFFFFF')).toBeGreaterThan(10);
+  });
+
+  test('only the strong side differs from the dark base', () => {
+    const dark = generateRole('#E8A74A');
+    const light = generateRole('#E8A74A', { base: 'light' });
+    const changed = Object.keys(dark).filter((variant) => light[variant] !== dark[variant]);
+    expect(changed.toSorted()).toEqual([...STRONG_SIDE].toSorted());
+  });
+});
+
+describe('generateRole with an auto base', () => {
+  test.for(['#E8A74A', '#F2C94C'])('%s gets the light base', (color) => {
+    expect(generateRole(color, { base: 'auto' })).toEqual(generateRole(color, { base: 'light' }));
+  });
+
+  // #8A5A00 has warning's hue but is dark enough for white text
+  test.for(['#002169', '#0047BA', '#C0385D', '#8A5A00'])('%s gets the dark base', (color) => {
+    expect(generateRole(color, { base: 'auto' })).toEqual(generateRole(color, { base: 'dark' }));
+  });
+
+  test('anything but dark, light or auto throws', () => {
+    // @ts-expect-error not a base
+    expect(() => generateRole('#0047BA', { base: 'medium' })).toThrow(/auto/);
+  });
 });
