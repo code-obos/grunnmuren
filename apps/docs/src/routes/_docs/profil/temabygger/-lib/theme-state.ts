@@ -46,12 +46,6 @@ export type BrandRole = (typeof BRAND_ROLES)[number];
 /** The roles that carry a meaning (info, success, warning, danger), also set with one colour each */
 export const STATUS_ROLES = ROLES.filter((role) => !(BRAND_ROLES as Array<Role>).includes(role));
 
-/**
- * Roles whose Grunnmuren base colour is light, so the generated scale has to put the base
- * on the light side with dark text on it. Warning is yellow, which white text can't be read on.
- */
-const LIGHT_BASE_ROLES: Array<Role> = ['warning'];
-
 /** `{ group: 'surface', variants: ['surface-default', …] }`, the same for every role */
 export const GROUPS = colors.roles[0].groups.map(({ group, tokens }) => ({
   group,
@@ -199,7 +193,7 @@ export const useThemeBuilder = () => {
             role,
             color === DEFAULT_BASE_COLORS[role]
               ? DEFAULTS[role]
-              : generateRole(color, { base: LIGHT_BASE_ROLES.includes(role) ? 'light' : 'dark' }),
+              : generateRole(color, { base: 'auto' }),
           ];
         }),
       ) as Record<Role, RoleColors>,

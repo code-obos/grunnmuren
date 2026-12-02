@@ -66,8 +66,8 @@ export declare const EXAMPLE_TOKENS: Record<string, Record<string, string>>;
  */
 export declare const toThemeName: (input: string) => string;
 
-/** Where a role's base colour sits. `dark` is what Grunnmuren's brand roles use, white on top of it. */
-export type RoleBase = 'dark' | 'light';
+/** Where a role's base colour sits. `dark` is what Grunnmuren's brand roles use, white on top of it. `auto` picks `light` when dark text reads better on the colour than white does, otherwise `dark`. */
+export type RoleBase = 'dark' | 'light' | 'auto';
 
 /**
  * Every variant of a role from one colour, by variant: `{ 'base-default': '#0047BA', … }`.
@@ -88,6 +88,13 @@ export type RoleBase = 'dark' | 'light';
  *
  * ```js
  * buildTheme({ warning: generateRole('#E8A74A', { base: 'light' }) }, { name: 'my-project' });
+ * ```
+ *
+ * When the colour can be anything, like a yellow primary or a dark warning, `base: 'auto'` picks
+ * `light` if dark text reads better on it than white does, and `dark` otherwise.
+ *
+ * ```js
+ * buildTheme({ primary: generateRole(teamColor, { base: 'auto' }) }, { name: 'my-project' });
  * ```
  */
 export declare const generateRole: (

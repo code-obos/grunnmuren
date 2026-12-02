@@ -143,3 +143,19 @@ describe('generateRole with a light base', () => {
     expect(changed.toSorted()).toEqual([...STRONG_SIDE].toSorted());
   });
 });
+
+describe('generateRole with an auto base', () => {
+  test.for(['#E8A74A', '#F2C94C'])('%s gets the light base', (color) => {
+    expect(generateRole(color, { base: 'auto' })).toEqual(generateRole(color, { base: 'light' }));
+  });
+
+  // #8A5A00 has warning's hue but is dark enough for white text
+  test.for(['#002169', '#0047BA', '#C0385D', '#8A5A00'])('%s gets the dark base', (color) => {
+    expect(generateRole(color, { base: 'auto' })).toEqual(generateRole(color, { base: 'dark' }));
+  });
+
+  test('anything but dark, light or auto throws', () => {
+    // @ts-expect-error not a base
+    expect(() => generateRole('#0047BA', { base: 'medium' })).toThrow(/auto/);
+  });
+});

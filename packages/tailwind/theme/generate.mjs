@@ -1,5 +1,5 @@
 // @ts-check
-import { parseColor } from './contrast.mjs';
+import { contrastRatio, parseColor } from './contrast.mjs';
 
 /**
  * Where each variant sits in OKLCH: `lightness` is absolute, `chroma` is the share of the
@@ -129,7 +129,7 @@ const toGamut = (lightness, chroma, hue) => {
 /**
  * Every variant of a role from one colour. Documented in index.d.mts.
  * @param {string} color
- * @param {{ base?: 'dark' | 'light' }} [options]
+ * @param {{ base?: 'dark' | 'light' | 'auto' }} [options]
  * @returns {Record<string, string>}
  */
 export const generateRole = (color, options = {}) => {
@@ -138,11 +138,17 @@ export const generateRole = (color, options = {}) => {
     throw new Error(`Expected a hex or rgb() colour, got \`${color}\``);
   }
   const { base = 'dark' } = options;
-  if (base !== 'dark' && base !== 'light') {
-    throw new Error(`Expected base to be 'dark' or 'light', got \`${String(base)}\``);
+  if (base !== 'dark' && base !== 'light' && base !== 'auto') {
+    throw new Error(`Expected base to be 'dark', 'light' or 'auto', got \`${String(base)}\``);
   }
   const { lightness, chroma, hue } = toOklch(parsed);
-  const targets = base === 'light' ? LIGHT_BASE_TARGETS : TARGETS;
+  // The colour decides, not the role: a yellow primary needs dark text and a dark warning
+  // needs white. Same threshold as a person would use, whichever text reads better.
+  const light =
+    base === 'auto'
+      ? contrastRatio(color, '#333333') > contrastRatio(color, '#FFFFFF')
+      : base === 'light';
+  const targets = light ? LIGHT_BASE_TARGETS : TARGETS;
   return Object.fromEntries(
     Object.entries(targets).map(([variant, target]) => [
       variant,
