@@ -9,10 +9,12 @@ import { useFormsLocale } from '../use-forms-locale';
 
 type FileUploadProps = ComponentProps<typeof UNSAFE_FileUpload>;
 
-export type FileFieldProps = Pick<
+export type FileFieldProps = Omit<
   FileUploadProps,
-  'acceptedFileTypes' | 'allowsMultiple' | 'isRequired' | 'validate'
+  'files' | 'errorMessage' | 'validationBehavior' | 'children' | 'name' | 'onChange'
 > & {
+  /** Called with the new list of files, after the form value is updated. */
+  onChange?: (files: File[]) => void;
   label?: ReactNode;
   description?: ReactNode;
   /** Text on the upload button. */
@@ -24,6 +26,7 @@ export function FileInput({
   label,
   description,
   buttonText,
+  onChange,
   ...props
 }: FileFieldProps & { field: FieldWithValue<File[]> }) {
   const locale = useFormsLocale();
@@ -35,9 +38,11 @@ export function FileInput({
       name={field.name}
       files={field.value}
       onChange={(next) => {
-        field.handleChange(typeof next === 'function' ? next(field.value) : next);
+        const files = typeof next === 'function' ? next(field.value) : next;
+        field.handleChange(files);
         // FileUpload has no onBlur, so mark the field as touched on every change.
         field.handleBlur();
+        onChange?.(files);
       }}
       errorMessage={firstErrorMessage(field) ?? undefined}
     >
