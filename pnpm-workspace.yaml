@@ -16,6 +16,12 @@ permissions:
       - type-error-debugging
       - choosing-form-options-modes
 
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/react-start':
+    skills: false
+  tsdown:
+    skills: true
 allowBuilds:
   '@parcel/watcher': false
   '@swc/core': false
