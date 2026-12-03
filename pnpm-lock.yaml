@@ -551,7 +551,7 @@ importers:
         version: 1.4.0
     devDependencies:
       '@types/node':
-        specifier: ^26.6.6
+        specifier: 26.6.6
         version: 26.6.6
       style-dictionary:
         specifier: 5.8.0
