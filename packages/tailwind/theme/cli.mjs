@@ -25,6 +25,7 @@ Radius is { "radius": { "base": "0.5rem" } }, and single steps like "lg" work to
 Spacing is { "spacing": { "base": "0.3125rem" } }, and every p-*, m-*, gap-* and so on follows it.
 The scrim behind Modal and Drawer is { "opacity": { "scrim": 0.4 } }, from 0 to 1.
 Fonts are { "font-family": { "text": "Assistant, sans-serif", "display": "..." } }, without @font-face.
+Weights are { "font-weight": { "medium": 600 } }, from 1 to 1000, and font-medium and friends follow.
 Designsystemet's paths, like color.primary.base-default, work too.
 
 Guide: https://grunnmuren.obos.no/profil/temaer
