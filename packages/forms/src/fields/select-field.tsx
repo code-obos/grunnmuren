@@ -3,6 +3,7 @@ import { Select, type SelectProps } from '@obosbbl/grunnmuren-react';
 import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
 
 import { firstErrorMessage } from '../first-error-message';
+import { optionalLabel } from './optional-label';
 
 export type SelectFieldProps = Omit<
   SelectProps<object>,
@@ -11,6 +12,8 @@ export type SelectFieldProps = Omit<
 
 function SelectInput({
   field,
+  label,
+  isRequired,
   onSelectionChange,
   onBlur,
   ...props
@@ -18,6 +21,8 @@ function SelectInput({
   return (
     <Select
       {...props}
+      label={optionalLabel(label, isRequired)}
+      isRequired={isRequired}
       validationBehavior="aria"
       name={field.name}
       // '' means nothing selected, React Aria wants null for that

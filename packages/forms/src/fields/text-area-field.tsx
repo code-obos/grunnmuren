@@ -4,6 +4,7 @@ import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { firstErrorMessage } from '../first-error-message';
+import { optionalLabel } from './optional-label';
 
 export type TextAreaFieldProps = Omit<
   ComponentProps<typeof TextArea>,
@@ -12,6 +13,8 @@ export type TextAreaFieldProps = Omit<
 
 function TextAreaInput({
   field,
+  label,
+  isRequired,
   onChange,
   onBlur,
   ...props
@@ -19,6 +22,8 @@ function TextAreaInput({
   return (
     <TextArea
       {...props}
+      label={optionalLabel(label, isRequired)}
+      isRequired={isRequired}
       validationBehavior="aria"
       name={field.name}
       value={field.value}

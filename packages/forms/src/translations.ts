@@ -9,6 +9,8 @@ export type FieldTranslations = {
   nationalIdNumber: { label: string; description: string };
   birthDate: { label: string; hint: string };
   file: { label: string; buttonText: string };
+  /** Appended to the label of fields that aren't required. */
+  optional: string;
 };
 
 export const fieldTranslations: Record<Locale, FieldTranslations> = {
@@ -20,6 +22,7 @@ export const fieldTranslations: Record<Locale, FieldTranslations> = {
     nationalIdNumber: { label: 'Fødsels- og personnummer', description: '11 siffer' },
     birthDate: { label: 'Fødselsdato', hint: 'Datovelger' },
     file: { label: 'Vedlegg', buttonText: 'Last opp' },
+    optional: 'valgfritt',
   },
   sv: {
     phone: { label: 'Mobil' },
@@ -29,6 +32,7 @@ export const fieldTranslations: Record<Locale, FieldTranslations> = {
     nationalIdNumber: { label: 'Personnummer', description: 'ÅÅÅÅMMDD-XXXX' },
     birthDate: { label: 'Födelsedatum', hint: 'Datumväljare' },
     file: { label: 'Bilagor', buttonText: 'Ladda upp' },
+    optional: 'valfritt',
   },
 };
 

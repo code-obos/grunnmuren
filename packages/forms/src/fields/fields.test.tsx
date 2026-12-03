@@ -465,3 +465,14 @@ test('Form: defaults to a single column, max 500px', () => {
   }
   expect(renderToStaticMarkup(<Test />)).toContain('<div class="grid max-w-[500px] gap-6">');
 });
+
+test.each([
+  ['nb', '(valgfritt)'],
+  ['sv', '(valfritt)'],
+] as const)('%s: optional fields get %s on the label', (locale, suffix) => {
+  expect(renderDomain(locale, 'phone')).toContain(suffix);
+});
+
+test('required fields get no optional suffix', () => {
+  expect(renderDomain('nb', 'first')).not.toContain('valgfritt');
+});
