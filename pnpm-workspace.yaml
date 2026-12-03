@@ -17,9 +17,9 @@ permissions:
       - choosing-form-options-modes
 
   '@tanstack/react-router':
-    skills: false
+    skills: true
   '@tanstack/react-start':
-    skills: false
+    skills: true
   tsdown:
     skills: true
 allowBuilds:
