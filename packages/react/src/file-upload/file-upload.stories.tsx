@@ -43,7 +43,7 @@ export const FileUploadStory = {
     input.click = click;
 
     // The label is connected to the button, so that's the button's accessible name
-    await userEvent.click(canvas.getByRole('button', { name: 'Last opp fil (valgfritt)' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Last opp fil' }));
 
     // The button reaches the input through ButtonContext. That has broken silently before,
     // so it's worth asserting on.

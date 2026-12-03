@@ -4,6 +4,7 @@ import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { firstErrorMessage } from '../first-error-message';
+import { optionalLabel } from './optional-label';
 
 export type RadioGroupFieldProps = Omit<
   ComponentProps<typeof RadioGroup>,
@@ -12,6 +13,8 @@ export type RadioGroupFieldProps = Omit<
 
 function RadioGroupInput({
   field,
+  label,
+  isRequired,
   onChange,
   onBlur,
   ...props
@@ -19,6 +22,8 @@ function RadioGroupInput({
   return (
     <RadioGroup
       {...props}
+      label={optionalLabel(label, isRequired)}
+      isRequired={isRequired}
       validationBehavior="aria"
       name={field.name}
       // '' means nothing selected, React Aria wants null for that

@@ -6,6 +6,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { firstErrorMessage } from '../first-error-message';
 import { fieldTranslations } from '../translations';
 import { useFormsLocale } from '../use-forms-locale';
+import { optionalLabel } from './optional-label';
 
 type FileUploadProps = ComponentProps<typeof UNSAFE_FileUpload>;
 
@@ -27,6 +28,7 @@ export function FileInput({
   description,
   buttonText,
   onChange,
+  isRequired,
   ...props
 }: FileFieldProps & { field: FieldWithValue<File[]> }) {
   const locale = useFormsLocale();
@@ -35,6 +37,7 @@ export function FileInput({
     <UNSAFE_FileUpload
       {...props}
       validationBehavior="aria"
+      isRequired={isRequired}
       name={field.name}
       files={field.value}
       onChange={(next) => {
@@ -46,7 +49,7 @@ export function FileInput({
       }}
       errorMessage={firstErrorMessage(field) ?? undefined}
     >
-      <Label>{label ?? translations.label}</Label>
+      <Label>{optionalLabel(label ?? translations.label, isRequired)}</Label>
       {description && <Description>{description}</Description>}
       <Button className="w-fit" variant="secondary">
         {buttonText ?? translations.buttonText}

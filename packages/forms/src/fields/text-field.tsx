@@ -4,6 +4,7 @@ import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { firstErrorMessage } from '../first-error-message';
+import { optionalLabel } from './optional-label';
 
 export type TextFieldProps = Omit<
   ComponentProps<typeof GrunnmurenTextField>,
@@ -12,6 +13,8 @@ export type TextFieldProps = Omit<
 
 export function TextInput({
   field,
+  label,
+  isRequired,
   onChange,
   onBlur,
   ...props
@@ -19,6 +22,8 @@ export function TextInput({
   return (
     <GrunnmurenTextField
       {...props}
+      label={optionalLabel(label, isRequired)}
+      isRequired={isRequired}
       validationBehavior="aria"
       name={field.name}
       value={field.value}

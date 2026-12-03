@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from 'react-aria-components/Select';
 
-import { dropdown, type FieldClassNames, formField, input } from '../classes';
+import { dropdown, formField, input } from '../classes';
 import {
   ListBox,
   ListBoxHeader,
@@ -25,12 +25,6 @@ type SelectProps<T extends object> = {
   children: React.ReactNode;
   /** Additional CSS className for the element. */
   className?: string;
-  /** Class name overrides for the label, description, input and error message. */
-  classNames?: FieldClassNames;
-  /**
-   * Whether the field must be filled in before the form can be submitted. Fields that aren't required get "(valgfritt)" appended to the label.
-   */
-  isRequired?: boolean;
   /** Help text for the form control. */
   description?: React.ReactNode;
   /** Error message for the form control. Automatically sets `isInvalid` to true */
@@ -49,10 +43,8 @@ function Select<T extends object>(props: SelectProps<T>) {
   const {
     className,
     children,
-    classNames,
     description,
     errorMessage,
-    isRequired,
     label,
     isInvalid: _isInvalid,
     ref,
@@ -64,22 +56,12 @@ function Select<T extends object>(props: SelectProps<T>) {
   const isInvalid = !!errorMessage || _isInvalid;
 
   return (
-    <RACSelect
-      {...restProps}
-      className={cx(className, formField)}
-      isInvalid={isInvalid}
-      isRequired={isRequired}
-    >
-      {label && (
-        <Label className={classNames?.label} isOptional={!isRequired}>
-          {label}
-        </Label>
-      )}
-      {description && <Description className={classNames?.description}>{description}</Description>}
+    <RACSelect {...restProps} className={cx(className, formField)} isInvalid={isInvalid}>
+      {label && <Label>{label}</Label>}
+      {description && <Description>{description}</Description>}
 
       <Button
         className={cx(
-          classNames?.input,
           input({ focusModifier: 'visible' }),
           // How to reuse placeholder text?
           'inline-flex cursor-default items-center gap-2',
@@ -91,7 +73,7 @@ function Select<T extends object>(props: SelectProps<T>) {
         <ChevronDown className={dropdown.chevronIcon} />
       </Button>
 
-      <ErrorMessageOrFieldError errorMessage={errorMessage} className={classNames?.errorMessage} />
+      <ErrorMessageOrFieldError errorMessage={errorMessage} />
 
       <Popover className={dropdown.popover}>
         <ListBox className={dropdown.listbox}>{children}</ListBox>

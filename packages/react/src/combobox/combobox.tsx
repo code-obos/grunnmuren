@@ -10,7 +10,7 @@ import { Group } from 'react-aria-components/Group';
 import { Input } from 'react-aria-components/Input';
 import { Popover } from 'react-aria-components/Popover';
 
-import { dropdown, type FieldClassNames, formField, input, inputGroup } from '../classes';
+import { dropdown, formField, input, inputGroup } from '../classes';
 import {
   ListBox,
   ListBoxHeader,
@@ -26,12 +26,6 @@ type ComboboxProps<T extends object> = {
   children: React.ReactNode;
   /** Additional CSS className for the element. */
   className?: string;
-  /** Class name overrides for the label, description, input and error message. */
-  classNames?: FieldClassNames;
-  /**
-   * Whether the field must be filled in before the form can be submitted. Fields that aren't required get "(valgfritt)" appended to the label.
-   */
-  isRequired?: boolean;
   /** Help text for the form control. */
   description?: React.ReactNode;
   /** Error message for the form control. Automatically sets `isInvalid` to true */
@@ -55,10 +49,8 @@ function Combobox<T extends object>(props: ComboboxProps<T>) {
   const {
     className,
     children,
-    classNames,
     description,
     errorMessage,
-    isRequired,
     isPending,
     label,
     isInvalid: _isInvalid,
@@ -71,20 +63,11 @@ function Combobox<T extends object>(props: ComboboxProps<T>) {
   const isInvalid = !!errorMessage || _isInvalid;
 
   return (
-    <RACCombobox
-      {...restProps}
-      className={cx(className, formField)}
-      isInvalid={isInvalid}
-      isRequired={isRequired}
-    >
-      {label && (
-        <Label className={classNames?.label} isOptional={!isRequired}>
-          {label}
-        </Label>
-      )}
-      {description && <Description className={classNames?.description}>{description}</Description>}
+    <RACCombobox {...restProps} className={cx(className, formField)} isInvalid={isInvalid}>
+      {label && <Label>{label}</Label>}
+      {description && <Description>{description}</Description>}
 
-      <Group className={cx(classNames?.input, inputGroup)}>
+      <Group className={inputGroup}>
         <Input className={input({ isGrouped: true })} ref={ref} />
         <Button>
           {isPending ? (
@@ -95,7 +78,7 @@ function Combobox<T extends object>(props: ComboboxProps<T>) {
         </Button>
       </Group>
 
-      <ErrorMessageOrFieldError errorMessage={errorMessage} className={classNames?.errorMessage} />
+      <ErrorMessageOrFieldError errorMessage={errorMessage} />
 
       <Popover
         // FIXME: The trigger width doesn't include the padding of the group, so for now we have to apply this workaround.

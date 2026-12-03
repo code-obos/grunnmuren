@@ -51,8 +51,6 @@ type CheckboxProps = {
   children: React.ReactNode;
   /** Additional CSS className for the element. */
   className?: string;
-  /** Class name overrides for the description and error message. */
-  classNames?: { description?: string; errorMessage?: string };
   /** Help text for the form control. */
   description?: React.ReactNode;
   /** Error message for the form control. Automatically sets `isInvalid` to true */
@@ -67,7 +65,6 @@ function Checkbox(props: CheckboxProps) {
   const {
     children,
     className,
-    classNames,
     description,
     errorMessage,
     isInvalid: _isInvalid,
@@ -96,16 +93,12 @@ function Checkbox(props: CheckboxProps) {
 
         {description && (
           // {/* Use a div instead of the Description component to avoid infinite re-render loops in React until this bug in RAC is fixed: https://github.com/adobe/react-spectrum/issues/6229 */}
-          <div
-            id={descriptionId}
-            slot="description"
-            className={cx(classNames?.description, 'description block')}
-          >
+          <div id={descriptionId} slot="description" className="description block">
             {description}
           </div>
         )}
         {errorMessage && (
-          <ErrorMessage className={cx(classNames?.errorMessage, 'mt-2 block')} id={errorMessageId}>
+          <ErrorMessage className="mt-2 block" id={errorMessageId}>
             {errorMessage}
           </ErrorMessage>
         )}

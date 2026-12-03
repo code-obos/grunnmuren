@@ -5,7 +5,6 @@ import {
   type RadioGroupProps as RACRadioGroupProps,
 } from 'react-aria-components/RadioGroup';
 
-import type { FieldClassNames } from '../classes';
 import { Description } from '../label/description';
 import { ErrorMessageOrFieldError } from '../label/error-messsage-or-field-error';
 import { Label } from '../label/label';
@@ -14,12 +13,6 @@ type RadioGroupProps = {
   children: React.ReactNode;
   /** Additional CSS className for the element. */
   className?: string;
-  /** Class name overrides for the label, description and error message. */
-  classNames?: Omit<FieldClassNames, 'input'>;
-  /**
-   * Whether the field must be filled in before the form can be submitted. Fields that aren't required get "(valgfritt)" appended to the label.
-   */
-  isRequired?: boolean;
   /** Help text for the form control. */
   description?: React.ReactNode;
   /** Error message for the form control. Automatically sets `isInvalid` to true */
@@ -39,7 +32,6 @@ function RadioGroup(props: RadioGroupProps) {
   const {
     children,
     className,
-    classNames,
     description,
     errorMessage,
     label,
@@ -62,14 +54,10 @@ function RadioGroup(props: RadioGroupProps) {
       isInvalid={isInvalid}
       isRequired={isRequired}
     >
-      {label && (
-        <Label className={classNames?.label} isOptional={!isRequired}>
-          {label}
-        </Label>
-      )}
-      {description && <Description className={classNames?.description}>{description}</Description>}
+      {label && <Label>{label}</Label>}
+      {description && <Description>{description}</Description>}
       {children}
-      <ErrorMessageOrFieldError errorMessage={errorMessage} className={classNames?.errorMessage} />
+      <ErrorMessageOrFieldError errorMessage={errorMessage} />
     </RACRadioGroup>
   );
 }

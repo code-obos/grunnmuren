@@ -3,6 +3,7 @@ import { Combobox, type ComboboxProps } from '@obosbbl/grunnmuren-react';
 import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
 
 import { firstErrorMessage } from '../first-error-message';
+import { optionalLabel } from './optional-label';
 
 export type ComboboxFieldProps = Omit<
   ComboboxProps<object>,
@@ -11,6 +12,8 @@ export type ComboboxFieldProps = Omit<
 
 function ComboboxInput({
   field,
+  label,
+  isRequired,
   onSelectionChange,
   onBlur,
   ...props
@@ -18,6 +21,8 @@ function ComboboxInput({
   return (
     <Combobox
       {...props}
+      label={optionalLabel(label, isRequired)}
+      isRequired={isRequired}
       validationBehavior="aria"
       name={field.name}
       // '' means nothing selected, React Aria wants null for that
