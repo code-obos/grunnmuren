@@ -1,8 +1,13 @@
 # pnpm
 /choosing-form-options-modes
 /error-visibility-workflows
+/migrate-from-nextjs
+/migrate-from-react-router
 /react-form-composition-setup
+/react-router
+/react-start
 /reusable-form-policies
+/router-query
 /schema-driven-forms
 /tsdown
 /type-error-debugging
