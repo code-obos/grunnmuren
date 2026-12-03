@@ -85,7 +85,7 @@ const tabVariants = cva({
       ],
       secondary: [
         'data-focus-visible:outline-focus data-focus-visible:-outline-offset-10',
-        'description border-transparent px-4 py-[0.59375rem] font-light transition-colors',
+        'description border-transparent px-4 py-[0.59375rem] transition-colors',
         'data-selected:text-primary-text-default data-pressed:text-primary-text-default',
       ],
     },

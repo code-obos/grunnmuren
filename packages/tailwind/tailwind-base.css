@@ -325,7 +325,7 @@
   letter-spacing: var(--gm-blockquote-letter-spacing);
 }
 
-/* No font-weight, same as paragraph: it's used with font-medium and font-light */
+/* No font-weight, same as paragraph: it's used with font-medium */
 @utility description {
   font-size: var(--gm-description-font-size);
   line-height: var(--gm-description-line-height);

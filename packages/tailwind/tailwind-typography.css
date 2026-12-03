@@ -230,7 +230,7 @@
     }
 
     &:where(h1 strong) {
-      font-weight: 900;
+      font-weight: var(--gm-font-weight-bold);
       color: inherit;
     }
 
@@ -241,7 +241,7 @@
     }
 
     &:where(h2 strong) {
-      font-weight: 800;
+      font-weight: var(--gm-font-weight-bold);
       color: inherit;
     }
 
