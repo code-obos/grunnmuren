@@ -69,4 +69,22 @@ const animateIconVariants = cva({
   },
 });
 
-export { dropdown, formField, formFieldError, input, inputGroup, animateIconVariants };
+/**
+ * Class name overrides for the inner parts of a form field. Merged with the default classes.
+ */
+type FieldClassNames = {
+  label?: string;
+  description?: string;
+  input?: string;
+  errorMessage?: string;
+};
+
+export {
+  type FieldClassNames,
+  dropdown,
+  formField,
+  formFieldError,
+  input,
+  inputGroup,
+  animateIconVariants,
+};

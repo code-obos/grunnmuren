@@ -6,7 +6,7 @@ import {
   type TextFieldProps as RACTextFieldProps,
 } from 'react-aria-components/TextField';
 
-import { formField, input } from '../classes';
+import { type FieldClassNames, formField, input } from '../classes';
 import { Description } from '../label/description';
 import { ErrorMessageOrFieldError } from '../label/error-messsage-or-field-error';
 import { Label } from '../label/label';
@@ -14,6 +14,13 @@ import { Label } from '../label/label';
 type TextAreaProps = {
   /** Additional CSS className for the element. */
   className?: string;
+  /** Class name overrides for the label, description, input and error message. */
+  classNames?: FieldClassNames;
+  /**
+   * Whether the field must be filled in before the form can be submitted. Set to `false` to append "(valgfritt)" to the label.
+   * @default true
+   */
+  isRequired?: boolean;
   /** Help text for the form control. */
   description?: React.ReactNode;
   /** Error message for the form control. Automatically sets `isInvalid` to true */
@@ -36,8 +43,10 @@ type TextAreaProps = {
 function TextArea(props: TextAreaProps) {
   const {
     className,
+    classNames,
     description,
     errorMessage,
+    isRequired = true,
     label,
     isInvalid: _isInvalid,
     rows,
@@ -48,11 +57,20 @@ function TextArea(props: TextAreaProps) {
   const isInvalid = !!errorMessage || _isInvalid;
 
   return (
-    <RACTextField {...restProps} className={cx(className, formField)} isInvalid={isInvalid}>
-      {label && <Label>{label}</Label>}
-      {description && <Description>{description}</Description>}
-      <RACTextArea className={input()} rows={rows} ref={ref} />
-      <ErrorMessageOrFieldError errorMessage={errorMessage} />
+    <RACTextField
+      {...restProps}
+      className={cx(className, formField)}
+      isInvalid={isInvalid}
+      isRequired={isRequired}
+    >
+      {label && (
+        <Label className={classNames?.label} isOptional={!isRequired}>
+          {label}
+        </Label>
+      )}
+      {description && <Description className={classNames?.description}>{description}</Description>}
+      <RACTextArea className={cx(classNames?.input, input())} rows={rows} ref={ref} />
+      <ErrorMessageOrFieldError errorMessage={errorMessage} className={classNames?.errorMessage} />
     </RACTextField>
   );
 }

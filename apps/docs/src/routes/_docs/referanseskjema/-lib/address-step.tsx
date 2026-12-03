@@ -74,7 +74,7 @@ export function AddressStep({ onNext, onPrevious, sampleData }: StepProps) {
   </div>
 
   <Checkbox>Bruk c/o adresse</Checkbox>
-  <TextField label="c/o (navn pa person)" defaultValue={sampleData.careOfName} />
+  <TextField label="c/o (navn pa person)" defaultValue={sampleData.careOfName} isRequired={false} />
 </div>`}
         />
       </ComponentInfo>
@@ -164,7 +164,11 @@ export function AddressStep({ onNext, onPrevious, sampleData }: StepProps) {
             </div>
           </div>
           <Checkbox defaultSelected>Bruk c/o adresse</Checkbox>
-          <TextField label="c/o (navn pa person)" defaultValue={sampleData.careOfName} />
+          <TextField
+            label="c/o (navn pa person)"
+            defaultValue={sampleData.careOfName}
+            isRequired={false}
+          />
         </ExampleBlock>
 
         <ExampleBlock label="Uten c/o" description="c/o-avkrysning er skjult">
@@ -188,7 +192,11 @@ export function AddressStep({ onNext, onPrevious, sampleData }: StepProps) {
             Bruk c/o adresse
           </Checkbox>
           {useCareOfAddress && (
-            <TextField label="c/o (navn pa person)" defaultValue={sampleData.careOfName} />
+            <TextField
+              label="c/o (navn pa person)"
+              defaultValue={sampleData.careOfName}
+              isRequired={false}
+            />
           )}
         </ExampleBlock>
 
@@ -217,7 +225,11 @@ export function AddressStep({ onNext, onPrevious, sampleData }: StepProps) {
             Bruk c/o adresse
           </Checkbox>
           {useCareOfAddress && (
-            <TextField label="c/o (navn pa person)" defaultValue={sampleData.careOfName} />
+            <TextField
+              label="c/o (navn pa person)"
+              defaultValue={sampleData.careOfName}
+              isRequired={false}
+            />
           )}
         </ExampleBlock>
       </div>

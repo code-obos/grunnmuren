@@ -313,6 +313,7 @@ export const ExamplePage = () => {
               <TextField label="E-post" type="email" autoComplete="email" />
               <TextField
                 label="Telefon"
+                isRequired={false}
                 type="tel"
                 autoComplete="tel"
                 leftAddon={<span className="text-neutral-text-subtle">+47</span>}

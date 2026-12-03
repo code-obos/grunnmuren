@@ -84,6 +84,11 @@ const translations: Translations = {
     sv: 'Pausa animation',
     en: 'Pause animation',
   },
+  optional: {
+    nb: 'valgfritt',
+    sv: 'valfritt',
+    en: 'optional',
+  },
 };
 
 export { translations, type Translation, type Translations };

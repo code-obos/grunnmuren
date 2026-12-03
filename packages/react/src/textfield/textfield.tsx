@@ -7,7 +7,7 @@ import {
   type TextFieldProps as RACTextFieldProps,
 } from 'react-aria-components/TextField';
 
-import { formField, input, inputGroup } from '../classes';
+import { type FieldClassNames, formField, input, inputGroup } from '../classes';
 import { InputAddonDivider } from '../internals';
 import { Description } from '../label/description';
 import { ErrorMessageOrFieldError } from '../label/error-messsage-or-field-error';
@@ -16,6 +16,13 @@ import { Label } from '../label/label';
 type TextFieldProps = {
   /** Additional CSS className for the element. */
   className?: string;
+  /** Class name overrides for the label, description, input and error message. */
+  classNames?: FieldClassNames;
+  /**
+   * Whether the field must be filled in before the form can be submitted. Set to `false` to append "(valgfritt)" to the label.
+   * @default true
+   */
+  isRequired?: boolean;
   /** Help text for the form control. */
   description?: React.ReactNode;
   /** Error message for the form control. Automatically sets `isInvalid` to true */
@@ -60,8 +67,10 @@ const inputVariants = cva({
 function TextField(props: TextFieldProps) {
   const {
     className,
+    classNames,
     description,
     errorMessage,
+    isRequired = true,
     label,
     leftAddon,
     isInvalid: _isInvalid,
@@ -78,12 +87,21 @@ function TextField(props: TextFieldProps) {
   const isInvalid = !!errorMessage || _isInvalid;
 
   return (
-    <RACTextField {...restProps} className={cx(className, formField)} isInvalid={isInvalid}>
-      {label && <Label>{label}</Label>}
-      {description && <Description>{description}</Description>}
+    <RACTextField
+      {...restProps}
+      className={cx(className, formField)}
+      isInvalid={isInvalid}
+      isRequired={isRequired}
+    >
+      {label && (
+        <Label className={classNames?.label} isOptional={!isRequired}>
+          {label}
+        </Label>
+      )}
+      {description && <Description className={classNames?.description}>{description}</Description>}
 
       {leftAddon || rightAddon ? (
-        <Group className={cx(inputGroup, { 'w-fit': !!size })}>
+        <Group className={cx(classNames?.input, inputGroup, { 'w-fit': !!size })}>
           {leftAddon}
           {withAddonDivider && leftAddon && <InputAddonDivider />}
           <Input
@@ -99,10 +117,14 @@ function TextField(props: TextFieldProps) {
           {rightAddon}
         </Group>
       ) : (
-        <Input className={inputVariants({ textAlign, autoWidth: !!size })} ref={ref} size={size} />
+        <Input
+          className={cx(classNames?.input, inputVariants({ textAlign, autoWidth: !!size }))}
+          ref={ref}
+          size={size}
+        />
       )}
 
-      <ErrorMessageOrFieldError errorMessage={errorMessage} />
+      <ErrorMessageOrFieldError errorMessage={errorMessage} className={classNames?.errorMessage} />
     </RACTextField>
   );
 }

@@ -27,8 +27,10 @@ import {
 } from 'react-stately/private/form/useFormValidationState';
 import { useControlledState } from 'react-stately/useControlledState';
 
+import type { FieldClassNames } from '../classes';
 import { ErrorMessage } from '../label';
 import { ErrorMessageOrFieldError } from '../label/error-messsage-or-field-error';
+import { LabelOptionalContext } from '../label/label';
 import { type Locale, useLocale } from '../use-locale';
 import { FileTrigger, type FileTriggerProps } from './file-trigger';
 
@@ -37,9 +39,15 @@ type FileUploadProps = Omit<FileTriggerProps, 'onSelect'> & {
   files?: File[];
   onChange?: Dispatch<SetStateAction<File[]>>;
   validate?: (files: File) => true | string;
+  /**
+   * Whether a file must be selected before the form can be submitted. Set to `false` to append "(valgfritt)" to the label.
+   * @default true
+   */
   isRequired?: boolean;
   isInvalid?: boolean;
   errorMessage?: string;
+  /** Class name override for the error message. Pass `className` to `<Label>` and `<Description>` directly. */
+  classNames?: Pick<FieldClassNames, 'errorMessage'>;
 };
 
 type Translation = {
@@ -160,7 +168,8 @@ const FileUploadField = ({
   validate,
   isInvalid: _isInvalid,
   errorMessage,
-  isRequired,
+  classNames,
+  isRequired = true,
   allowsMultiple,
   ref,
   validationBehavior: _validationBehavior,
@@ -297,6 +306,7 @@ const FileUploadField = ({
               },
             ],
             [InputContext, fieldProps],
+            [LabelOptionalContext, !isRequired],
           ]}
         >
           <FileTrigger
@@ -402,7 +412,10 @@ const FileUploadField = ({
           We also want to enable the display of the general error message when there are no files selected (e.g. required but empty).
         */}
         {(controlledOrUncontrolledFiles.length === 0 || !!errorMessage) && (
-          <ErrorMessageOrFieldError errorMessage={errorMessage} />
+          <ErrorMessageOrFieldError
+            errorMessage={errorMessage}
+            className={classNames?.errorMessage}
+          />
         )}
       </div>
     </Provider>

@@ -31,6 +31,8 @@ type RadioProps = {
   children: React.ReactNode;
   /** Additional CSS className for the element. */
   className?: string;
+  /** Class name override for the description. */
+  classNames?: { description?: string };
   /** Help text for the form control. */
   description?: React.ReactNode;
   /** Additional style properties for the element. */
@@ -40,12 +42,16 @@ type RadioProps = {
 } & Omit<RACRAdioProps, 'isDisabled' | 'children' | 'style'>;
 
 function Radio(props: RadioProps) {
-  const { children, className, description, ...restProps } = props;
+  const { children, className, classNames, description, ...restProps } = props;
   return (
     <RACRadio {...restProps} className={cx(className, defaultClasses)}>
       <div>
         {children}
-        {description && <Description className="mt-2 block">{description}</Description>}
+        {description && (
+          <Description className={cx(classNames?.description, 'mt-2 block')}>
+            {description}
+          </Description>
+        )}
       </div>
     </RACRadio>
   );
