@@ -14,13 +14,17 @@ import {
   type FontRole,
   type FontFile,
   type FontWeight,
+  DEFAULT_WEIGHTS,
   fontFaceCss,
   familyToken,
   guessFamily,
   guessItalic,
   guessWeight,
   type ThemeFont,
+  type ThemeWeights,
   toFamilyName,
+  type WeightToken,
+  WEIGHT_TOKENS,
 } from './fonts';
 
 export type Role = (typeof colors.roles)[number]['role'];
@@ -78,6 +82,10 @@ export const DEFAULT_SCRIM = 0.25;
 
 /** `0` or `0.5rem`, what the theme file and the CSS get for a length in px */
 const toRem = (px: number) => (px === 0 ? '0' : `${px / 16}rem`);
+
+/** The weights the theme sets differently from Grunnmuren, which are all a theme file needs */
+const changedWeights = (weights: ThemeWeights) =>
+  WEIGHT_TOKENS.filter((token) => weights[token] !== DEFAULT_WEIGHTS[token]);
 
 export type ContrastFailure = { background: string; ratio: number; minimum: number };
 
@@ -158,6 +166,8 @@ export const useThemeBuilder = () => {
   // Only what's set by hand. The rest is guessed from the file names
   const [fontFamilies, setFontFamilies] = useState<Partial<Record<FontRole, string>>>({});
   const [fontWeights, setFontWeights] = useState<Record<string, FontWeight>>({});
+  // What font-normal, font-medium and so on are, not the weight of an uploaded file
+  const [weights, setWeights] = useState<ThemeWeights>(DEFAULT_WEIGHTS);
 
   const fontUrls = useBlobUrls();
 
@@ -234,8 +244,18 @@ export const useThemeBuilder = () => {
                 ),
               ],
             ]),
+        ...(changedWeights(weights).length === 0
+          ? []
+          : [
+              [
+                'font-weight',
+                Object.fromEntries(
+                  changedWeights(weights).map((token) => [token, String(weights[token])]),
+                ),
+              ],
+            ]),
       ]) as Record<string, Record<string, string>>,
-    [final, radius, spacing, scrim, fonts],
+    [final, radius, spacing, scrim, fonts, weights],
   );
 
   const themeName = toThemeName(name) || 'grunnmuren';
@@ -357,6 +377,11 @@ export const useThemeBuilder = () => {
       setFontFamilies((current) => ({ ...current, [role]: family })),
     setFontWeight: (file: File, weight: FontWeight) =>
       setFontWeights((current) => ({ ...current, [fileKey(file)]: weight })),
+    weights,
+    hasChangedWeights: changedWeights(weights).length > 0,
+    setWeight: (token: WeightToken, weight: number) =>
+      setWeights((current) => ({ ...current, [token]: weight })),
+    resetWeights: () => setWeights(DEFAULT_WEIGHTS),
     generated,
     final,
     tokens,
