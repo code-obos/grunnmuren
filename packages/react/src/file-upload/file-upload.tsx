@@ -163,6 +163,7 @@ const FileUploadField = ({
   isRequired,
   allowsMultiple,
   ref,
+  validationBehavior: _validationBehavior,
   ...fileTriggerProps
 }: FileUploadProps) => {
   const [files, setFiles] = useState<File[]>(_files ?? []);
@@ -170,14 +171,14 @@ const FileUploadField = ({
   const isInvalid = !!errorMessage || _isInvalid;
 
   const id = useId();
+  const labelId = useId();
   const locale = useLocale();
 
   const _inputRef = useRef<HTMLInputElement | null>(null);
   const inputRef = ref ?? _inputRef;
 
   const slottedContext = useSlottedContext(FormContext) || {};
-  const validationBehavior =
-    fileTriggerProps.validationBehavior ?? slottedContext.validationBehavior ?? 'native';
+  const validationBehavior = _validationBehavior ?? slottedContext.validationBehavior ?? 'native';
 
   const validateFiles = useCallback(
     (files: File[]) => {
@@ -225,6 +226,8 @@ const FileUploadField = ({
 
   const { fieldProps } = useField({
     ...fileTriggerProps,
+    // The visible <Label> gets its id through LabelContext, so react-aria doesn't know about it otherwise
+    'aria-labelledby': fileTriggerProps['aria-labelledby'] ?? labelId,
     validate: validateFiles,
     validationBehavior,
     isInvalid,
@@ -269,6 +272,7 @@ const FileUploadField = ({
             [
               LabelContext,
               {
+                id: labelId,
                 htmlFor: id,
               },
             ],
