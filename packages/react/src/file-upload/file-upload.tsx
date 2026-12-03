@@ -163,6 +163,7 @@ const FileUploadField = ({
   isRequired,
   allowsMultiple,
   ref,
+  validationBehavior: _validationBehavior,
   ...fileTriggerProps
 }: FileUploadProps) => {
   const [files, setFiles] = useState<File[]>(_files ?? []);
@@ -176,8 +177,7 @@ const FileUploadField = ({
   const inputRef = ref ?? _inputRef;
 
   const slottedContext = useSlottedContext(FormContext) || {};
-  const validationBehavior =
-    fileTriggerProps.validationBehavior ?? slottedContext.validationBehavior ?? 'native';
+  const validationBehavior = _validationBehavior ?? slottedContext.validationBehavior ?? 'native';
 
   const validateFiles = useCallback(
     (files: File[]) => {
