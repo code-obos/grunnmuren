@@ -17,8 +17,7 @@ type CheckboxGroupProps = {
   /** Class name overrides for the label, description and error message. */
   classNames?: Omit<FieldClassNames, 'input'>;
   /**
-   * Whether the field must be filled in before the form can be submitted. Set to `false` to append "(valgfritt)" to the label.
-   * @default true
+   * Whether the field must be filled in before the form can be submitted. Fields that aren't required get "(valgfritt)" appended to the label.
    */
   isRequired?: boolean;
   /** Help text for the form control. */
@@ -44,7 +43,7 @@ function CheckboxGroup(props: CheckboxGroupProps) {
     description,
     errorMessage,
     label,
-    isRequired = true,
+    isRequired,
     isInvalid: _isInvalid,
     ...restProps
   } = props;

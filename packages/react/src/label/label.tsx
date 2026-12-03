@@ -11,7 +11,7 @@ import { useLocale } from '../use-locale';
 const LabelOptionalContext = createContext(false);
 
 type LabelProps = RACLabelProps & {
-  /** Appends "(valgfritt)" to the label. Form fields set this when `isRequired={false}`. */
+  /** Appends "(valgfritt)" to the label. Form fields set this when they aren't required. */
   isOptional?: boolean;
 };
 
@@ -24,7 +24,12 @@ function Label(props: LabelProps) {
   return (
     <RACLabel className={cx(className, 'leading-7 font-medium')} {...restProps}>
       {children}
-      {isOptional && <span className="font-normal"> ({translations.optional[locale]})</span>}
+      {isOptional && (
+        <>
+          {' '}
+          <span className="font-normal">({translations.optional[locale]})</span>
+        </>
+      )}
     </RACLabel>
   );
 }

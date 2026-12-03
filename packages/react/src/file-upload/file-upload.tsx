@@ -40,8 +40,7 @@ type FileUploadProps = Omit<FileTriggerProps, 'onSelect'> & {
   onChange?: Dispatch<SetStateAction<File[]>>;
   validate?: (files: File) => true | string;
   /**
-   * Whether a file must be selected before the form can be submitted. Set to `false` to append "(valgfritt)" to the label.
-   * @default true
+   * Whether a file must be selected before the form can be submitted. Fields that aren't required get "(valgfritt)" appended to the label.
    */
   isRequired?: boolean;
   isInvalid?: boolean;
@@ -169,7 +168,7 @@ const FileUploadField = ({
   isInvalid: _isInvalid,
   errorMessage,
   classNames,
-  isRequired = true,
+  isRequired,
   allowsMultiple,
   ref,
   validationBehavior: _validationBehavior,

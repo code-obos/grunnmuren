@@ -17,8 +17,7 @@ type TextAreaProps = {
   /** Class name overrides for the label, description, input and error message. */
   classNames?: FieldClassNames;
   /**
-   * Whether the field must be filled in before the form can be submitted. Set to `false` to append "(valgfritt)" to the label.
-   * @default true
+   * Whether the field must be filled in before the form can be submitted. Fields that aren't required get "(valgfritt)" appended to the label.
    */
   isRequired?: boolean;
   /** Help text for the form control. */
@@ -46,7 +45,7 @@ function TextArea(props: TextAreaProps) {
     classNames,
     description,
     errorMessage,
-    isRequired = true,
+    isRequired,
     label,
     isInvalid: _isInvalid,
     rows,
