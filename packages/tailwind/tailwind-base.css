@@ -82,6 +82,23 @@
   }
 
   @font-face {
+    font-family: OBOSText;
+    font-weight: 700;
+    font-style: normal;
+    src: url('https://www.obos.no/fonts/OBOSText-Bold.woff2') format('woff2');
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: OBOSDisplay;
+    font-weight: 500;
+    font-style: normal;
+    /* There's no woff2 of Medium */
+    src: url('https://www.obos.no/fonts/OBOSDisplay-Medium.ttf') format('truetype');
+    font-display: swap;
+  }
+
+  @font-face {
     font-family: OBOSDisplay;
     font-weight: 600; /* SemiBold */
     font-style: normal;

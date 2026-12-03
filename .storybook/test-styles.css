@@ -41,6 +41,22 @@
 }
 
 @font-face {
+  font-family: OBOSText;
+  font-weight: 700;
+  font-style: normal;
+  src: url('../packages/tailwind/fonts/OBOSText-Bold.woff2') format('woff2');
+  font-display: block;
+}
+
+@font-face {
+  font-family: OBOSDisplay;
+  font-weight: 500;
+  font-style: normal;
+  src: url('../packages/tailwind/fonts/OBOSDisplay-Medium.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
   font-family: OBOSDisplay;
   font-weight: 600;
   font-style: normal;

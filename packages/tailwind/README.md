@@ -128,7 +128,7 @@ The weights are `--gm-font-weight-regular`, `-medium`, `-semibold` and `-bold` (
 }
 ```
 
-OBOS Text only comes in 400 and 500, and OBOS Display in 600. Any other weight is faked by the browser, so change the weights together with the font family. `font-light` isn't a token and stays 300.
+OBOS Text comes in 400, 500 and 700, and OBOS Display in 500 and 600. Any other weight is faked by the browser, so change the weights together with the font family. `font-light` isn't a token and stays 300.
 
 The docs have a [guide to writing a theme](https://grunnmuren.obos.no/profil/temaer), where you can build one from your colours and see how it looks.
 
