@@ -230,7 +230,7 @@
     }
 
     &:where(h1 strong) {
-      font-weight: var(--gm-font-weight-bold);
+      font-weight: var(--gm-heading-xl-font-weight);
       color: inherit;
     }
 
@@ -241,7 +241,7 @@
     }
 
     &:where(h2 strong) {
-      font-weight: var(--gm-font-weight-bold);
+      font-weight: var(--gm-heading-l-font-weight);
       color: inherit;
     }
 
@@ -252,7 +252,7 @@
     }
 
     &:where(h3 strong) {
-      font-weight: var(--gm-font-weight-bold);
+      font-weight: var(--gm-heading-m-font-weight);
       color: inherit;
     }
 
@@ -269,7 +269,7 @@
     }
 
     &:where(h4 strong) {
-      font-weight: var(--gm-font-weight-bold);
+      font-weight: var(--gm-heading-s-font-weight);
       color: inherit;
     }
 
