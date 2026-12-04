@@ -573,7 +573,7 @@
 
       &::before {
         content: counter(step-counter);
-        @apply border-primary-base-default grid size-8 shrink-0 place-content-center rounded-full border-2 font-semibold;
+        @apply border-primary-base-default grid size-8 shrink-0 place-content-center rounded-full border-2 font-medium;
       }
 
       /** Place the focus styles on the ::before element instead of the link, since the link text is not visible on smaller screens */

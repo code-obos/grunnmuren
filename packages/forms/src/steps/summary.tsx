@@ -58,7 +58,7 @@ export type SummaryItemProps = {
 export function SummaryItem({ label, value }: SummaryItemProps) {
   return (
     <p>
-      <span className="block font-semibold sm:inline">{label}</span> {value}
+      <span className="block font-medium sm:inline">{label}</span> {value}
     </p>
   );
 }

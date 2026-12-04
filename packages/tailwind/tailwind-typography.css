@@ -300,7 +300,7 @@
     }
 
     &:where(code) {
-      @apply border-gray bg-gray-lightest rounded-sm border px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-(--tw-prose-code);
+      @apply border-gray bg-gray-lightest rounded-sm border px-2 py-0.5 text-sm font-medium whitespace-nowrap text-(--tw-prose-code);
     }
 
     &:where(a code) {

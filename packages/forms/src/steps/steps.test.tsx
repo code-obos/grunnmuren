@@ -177,7 +177,5 @@ test('SummaryCard: editAction replaces the button, and no action means no divide
 
 test('SummaryItem: label and value in one paragraph', () => {
   const html = render(<SummaryItem label="Mobil" value="12345678" />);
-  expect(html).toContain(
-    '<p><span class="block font-semibold sm:inline">Mobil</span> 12345678</p>',
-  );
+  expect(html).toContain('<p><span class="block font-medium sm:inline">Mobil</span> 12345678</p>');
 });
