@@ -262,7 +262,7 @@ The reference form (grunnmuren docs, `referanseskjema`) also shows the picked ad
 
 ```tsx
 <div>
-  <p className="font-semibold">Adressen du har valgt</p>
+  <p className="font-medium">Adressen du har valgt</p>
   <div className="bg-gray-lightest flex flex-col rounded-lg p-4">
     <span>
       {address.streetAddress} {address.houseNumber}

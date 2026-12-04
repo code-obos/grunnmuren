@@ -318,7 +318,7 @@
  * is 3× the text and the column is 2.25×, which is what the old fixed sizes worked out to.
  */
 @utility blockquote {
-  @apply before:font-display grid grid-cols-[2.25em_1fr] gap-x-[0.3em] pt-4 italic before:text-[3em]/[0.45] before:not-italic before:content-["“"];
+  @apply grid grid-cols-[2.25em_1fr] gap-x-[0.3em] pt-4 italic before:text-[3em]/[0.45] before:not-italic before:content-["“"];
   font-size: var(--gm-blockquote-font-size);
   line-height: var(--gm-blockquote-line-height);
   font-weight: var(--gm-blockquote-font-weight);
@@ -573,7 +573,7 @@
 
       &::before {
         content: counter(step-counter);
-        @apply border-primary-base-default grid size-8 shrink-0 place-content-center rounded-full border-2 font-semibold;
+        @apply border-primary-base-default grid size-8 shrink-0 place-content-center rounded-full border-2 font-medium;
       }
 
       /** Place the focus styles on the ::before element instead of the link, since the link text is not visible on smaller screens */
