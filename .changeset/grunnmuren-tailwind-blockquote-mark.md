@@ -2,4 +2,4 @@
 '@obosbbl/grunnmuren-tailwind': patch
 ---
 
-The quote mark on `blockquote` is semibold, the weight OBOS Display has always had, instead of following the blockquote's medium weight.
+The quote mark on `blockquote` is OBOS Text and follows the blockquote's weight (medium), instead of OBOS Display.
