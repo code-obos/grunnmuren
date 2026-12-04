@@ -1,5 +1,12 @@
 # @obosbbl/grunnmuren-react
 
+## 3.14.2
+
+### Patch Changes
+
+- 278249e: FileUpload: stop passing `validationBehavior` on to the hidden file input, and connect the visible label to the field with `aria-labelledby`. Fixes two React/react-aria dev warnings.
+- febef86: Remove `font-light` from Tabs, Accordion and Alertbox. OBOS Text has no 300 face, so it already rendered at 400, and now a theme's regular weight reaches the text too.
+
 ## 3.14.1
 
 ### Patch Changes

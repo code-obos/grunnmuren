@@ -1,5 +1,17 @@
 # @obosbbl/grunnmuren-tailwind
 
+## 2.14.0
+
+### Minor Changes
+
+- febef86: Themes can set font weights (`--gm-font-weight-regular`, `-medium`, `-semibold`, `-bold`, or `font-weight.*` in `grunnmuren-theme`). `font-normal`, `font-medium`, `font-semibold`, `font-bold`, `strong` and prose follow them. The defaults are unchanged.
+
+### Patch Changes
+
+- a6d5a49: The quote mark on `blockquote` is OBOS Text and follows the blockquote's weight (medium), instead of OBOS Display.
+- a6d5a49: The step numbers in Stepper and inline `code` in prose are `font-medium` instead of `font-semibold`. OBOS Text has no semibold, so they rendered as a faked bold of Medium.
+- a6d5a49: Bold text in prose headings (`h1` to `h4`) uses the same weight token as the matching heading class (`--gm-heading-xl-font-weight` and so on) instead of the bold weight. OBOS Display only has semibold, so it already rendered the same, but now it follows a theme's heading weights.
+
 ## 2.13.0
 
 ### Minor Changes

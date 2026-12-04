@@ -1,5 +1,15 @@
 # @obosbbl/grunnmuren-forms
 
+## 0.2.0
+
+### Minor Changes
+
+- 4eb6271: Fields that aren't required now get "(valgfritt)" / "(valfritt)" appended to the label, so users can tell optional fields apart. Applies to every field except `CheckboxField`. Add `isRequired` to fields that should be required.
+
+### Patch Changes
+
+- a6d5a49: `SummaryItem` labels are `font-medium` instead of `font-semibold`. OBOS Text has no semibold, so they rendered as a faked bold of Medium.
+
 ## 0.1.0
 
 ### Minor Changes
