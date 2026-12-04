@@ -576,17 +576,17 @@
         @apply border-primary-base-default grid size-8 shrink-0 place-content-center rounded-full border-2 font-semibold;
       }
 
-      /** Place the focus styles on the ::before element instead of the link, since the link text is not visible on smaller screens */
-      &:has([data-slot='link']:focus-visible) {
-        &::before {
-          @apply outline-focus-offset;
-        }
+      @apply cursor-pointer outline-none data-disabled:cursor-default;
+
+      /** Place the focus styles on the ::before element instead of the step, since the label is not visible on smaller screens */
+      &[data-focus-visible]::before {
+        @apply outline-focus-offset;
       }
 
-      [data-slot='link'] {
-        @apply max-lg:absolute max-lg:max-w-[44px] max-lg:overflow-x-hidden max-lg:opacity-0;
-        @apply focus-visible:outline-none;
-        /** Create a 44x44 px clickable area, where the step number next to each link will also be covered **/
+      [data-slot='step-label'] {
+        @apply underline max-lg:absolute max-lg:max-w-[44px] max-lg:overflow-x-hidden max-lg:opacity-0;
+        @apply in-data-disabled:no-underline;
+        /** Create a 44x44 px clickable area, where the step number next to each label will also be covered **/
         @apply -my-2.5 py-2.5 lg:-ml-[44px] lg:pl-[44px];
       }
 
@@ -594,14 +594,14 @@
         @apply text-primary-text-default bg-neutral-surface-default;
       }
 
-      &[data-state='completed'] {
+      &[data-completed] {
         &::before {
           @apply bg-primary-base-default text-primary-base-contrast-default;
         }
       }
 
       /* order matters here, as data-current selector needs to come after completed state selector */
-      &[data-current='true'] {
+      &[data-current] {
         &::before {
           @apply bg-primary-surface-hover text-primary-text-default border-4;
         }

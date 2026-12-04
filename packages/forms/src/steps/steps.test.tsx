@@ -19,7 +19,7 @@ function render(children: ReactNode, locale: Locale = 'nb') {
 }
 
 function stepElements(html: string) {
-  return html.split('<li').slice(1);
+  return html.split('data-slot="step"').slice(1);
 }
 
 test('FormStepper: later steps are disabled, completed ones are marked, the active one is current', () => {
@@ -43,7 +43,7 @@ test('FormStepper: a later step is enabled when it and every step before it are 
     />,
   );
   const [, details, summary] = stepElements(html);
-  expect(details).toContain('data-state="completed"');
+  expect(details).toContain('data-completed');
   expect(details).not.toContain('data-disabled="true"');
   expect(summary).toContain('data-disabled="true"');
 });
@@ -58,7 +58,7 @@ test('FormStepper: a completed later step stays disabled while the active step i
     />,
   );
   const [, details] = stepElements(html);
-  expect(details).toContain('data-state="completed"');
+  expect(details).toContain('data-completed');
   expect(details).toContain('data-disabled="true"');
 });
 

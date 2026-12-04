@@ -1,5 +1,5 @@
 'use client';
-import { Link, UNSAFE_Step as Step, UNSAFE_Stepper as Stepper } from '@obosbbl/grunnmuren-react';
+import { UNSAFE_Step as Step, UNSAFE_Stepper as Stepper } from '@obosbbl/grunnmuren-react';
 import type { ComponentProps } from 'react';
 
 import { stepTranslations } from '../translations';
@@ -44,18 +44,24 @@ export function FormStepper({
 
   return (
     <nav aria-label={stepTranslations[locale].stepperLabel} {...navProps}>
-      <Stepper activeStep={activeIndex} onStepChange={(index) => goTo(steps[index]?.id ?? '')}>
-        {steps.map((step, index) => (
-          <Step
-            key={step.id}
-            state={isCompleted(step.id) ? 'completed' : undefined}
-            isDisabled={
-              disableNavigation ||
-              (index > activeIndex &&
-                !steps.slice(0, index + 1).every((earlier) => isCompleted(earlier.id)))
-            }
-          >
-            <Link>{step.label}</Link>
+      <Stepper
+        selectedKey={steps[activeIndex]?.id}
+        onSelectionChange={(key) => goTo(String(key))}
+        completedKeys={steps.filter((step) => isCompleted(step.id)).map((step) => step.id)}
+        // A later step stays disabled until it and every step before it are completed, even if
+        // it was completed earlier and the user has since reopened an earlier step.
+        disabledKeys={steps
+          .filter(
+            (step, index) =>
+              index > activeIndex &&
+              !steps.slice(0, index + 1).every((earlier) => isCompleted(earlier.id)),
+          )
+          .map((step) => step.id)}
+        isDisabled={disableNavigation}
+      >
+        {steps.map((step) => (
+          <Step key={step.id} id={step.id}>
+            {step.label}
           </Step>
         ))}
       </Stepper>

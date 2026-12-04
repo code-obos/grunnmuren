@@ -1,45 +1,28 @@
 import { Check, Edit } from '@obosbbl/grunnmuren-icons-react';
 import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react';
+import { type ReactNode, use, useEffect, useState } from 'react';
 import {
-  Children,
-  cloneElement,
-  createContext,
-  type HTMLAttributes,
-  type HTMLProps,
-  isValidElement,
-  use,
-  useEffect,
-  useId,
-  useState,
-} from 'react';
-import { LinkContext } from 'react-aria-components/Link';
-import { Provider } from 'react-aria-components/slots';
+  Wizard,
+  WizardStateContext,
+  WizardStep,
+  type WizardStepProps,
+  WizardStepList,
+  type WizardProps,
+} from 'react-aria-components/Wizard';
 
 import { UNSAFE_ProgressBar as ProgressBar } from '../progress-bar';
 import { translations } from '../translations';
 import { useLocale } from '../use-locale';
 import { ScrollButton } from '../utils/horizontal-scroll';
 
-type StepperProps = HTMLAttributes<HTMLDivElement> & {
-  children: React.ReactNode;
-  /** The active step, zero indexed.  */
-  activeStep: number;
-  /** Handler that is called when the step changes. */
-  onStepChange?: (step: number) => void;
+type StepperProps = Omit<WizardProps, 'children' | 'orientation'> & {
+  children: ReactNode;
 };
 
-const StepperContext = createContext<{
-  onStepChange?: (step: number) => void;
-  activeStep: number;
-  stepsCount: number;
-}>({ activeStep: 0, stepsCount: 0 });
-
-const Stepper = ({ children, activeStep, onStepChange, ...restProps }: StepperProps) => {
+const Stepper = ({ children, ...restProps }: StepperProps) => {
   const locale = useLocale();
-  const stepsCount = Children.count(children);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
-    startIndex: activeStep,
     dragFree: true,
     breakpoints: {
       // disable the carousel on large screens
@@ -48,21 +31,12 @@ const Stepper = ({ children, activeStep, onStepChange, ...restProps }: StepperPr
   });
 
   return (
-    <div {...restProps} data-slot="stepper-container" ref={emblaRef}>
-      <ol aria-label={translations.stepper[locale]} data-slot="stepper">
-        <StepperContext.Provider value={{ onStepChange, activeStep, stepsCount }}>
-          {Children.map(children, (child, index) => {
-            return (
-              isValidElement<StepProps>(child) &&
-              cloneElement(child, {
-                '~stepIndex': index,
-              })
-            );
-          })}
-        </StepperContext.Provider>
-      </ol>
+    <Wizard {...restProps} data-slot="stepper-container" ref={emblaRef}>
+      <WizardStepList aria-label={translations.stepper[locale]} data-slot="stepper">
+        {children}
+      </WizardStepList>
       <MobileScrollButtons emblaApi={emblaApi} />
-    </div>
+    </Wizard>
   );
 };
 
@@ -107,82 +81,64 @@ const MobileScrollButtons = ({ emblaApi }: { emblaApi: UseEmblaCarouselType[1] }
   );
 };
 
-type StepProps = HTMLProps<HTMLLIElement> & {
-  /**
-   * The state fo the step, whether the step is completed or not.
-   */
-  state?: 'completed';
-
-  /**
-   * Whether the step is disabled.
-   * @default false
-   */
-  isDisabled?: boolean;
-  /** The current progress of the step, between 0 and 100. */
+type StepProps = Omit<WizardStepProps, 'children' | 'className' | 'style' | 'render'> & {
+  children: ReactNode;
+  /** The current progress of the step, between 0 and 100. Completed steps always show 100. */
   progress?: number;
-
-  /** @private */
-  '~stepIndex'?: number;
 };
 
-const Step = ({
-  isDisabled = false,
-  state,
-  children,
-  '~stepIndex': stepIndex,
-  progress,
-  ...restProps
-}: StepProps) => {
-  const locale = useLocale();
-  const id = useId();
-  const { onStepChange, activeStep, stepsCount } = use(StepperContext);
-
-  const isLastStep = stepIndex === stepsCount - 1;
-  const isCurrent = stepIndex === activeStep;
-
-  const iconText = state === 'completed' ? translations.completed[locale] : undefined;
-
-  const icon = isCurrent ? (
-    <Edit aria-label={iconText} />
-  ) : (
-    state === 'completed' && <Check aria-label={iconText} />
+const Step = ({ children, progress, ...restProps }: StepProps) => {
+  return (
+    <WizardStep {...restProps} data-slot="step">
+      {({ isCurrent, isCompleted, stepNumber }) => (
+        <StepContent
+          isCurrent={isCurrent}
+          isCompleted={isCompleted}
+          stepNumber={stepNumber}
+          progress={progress}
+        >
+          {children}
+        </StepContent>
+      )}
+    </WizardStep>
   );
+};
+
+// A separate component, since the wizard state is only available once the steps are rendered,
+// not while the wizard builds its collection of steps.
+const StepContent = ({
+  children,
+  isCurrent,
+  isCompleted,
+  stepNumber,
+  progress,
+}: {
+  children: ReactNode;
+  isCurrent: boolean;
+  isCompleted: boolean;
+  stepNumber: number;
+  progress?: number;
+}) => {
+  const isLastStep = stepNumber === use(WizardStateContext)?.collection.size;
 
   return (
-    <li
-      {...restProps}
-      data-slot="step"
-      data-state={state}
-      data-current={isCurrent ? true : undefined}
-      data-disabled={isDisabled ? true : undefined}
-      id={id}
-    >
-      <Provider
-        values={[
-          [
-            LinkContext,
-            {
-              'aria-current': isCurrent ? 'step' : undefined,
-              isDisabled,
-              className: 'underline',
-              onPress: () => onStepChange?.(stepIndex as number),
-            },
-          ],
-        ]}
-      >
-        {icon}
+    <>
+      {isCurrent ? <Edit aria-hidden /> : isCompleted && <Check aria-hidden />}
 
-        {children}
+      <span data-slot="step-label">{children}</span>
 
-        {!isLastStep && (
+      {!isLastStep && (
+        // Purely decorative, the step announces whether it is completed. A step is a tab, whose
+        // children are presentational, so the progress bar must not be exposed on its own.
+        <span aria-hidden className="contents">
           <ProgressBar
-            aria-labelledby={id}
+            aria-label={typeof children === 'string' ? children : undefined}
             // Make sure that if the step is completed, the progress value is 100%
-            value={state === 'completed' ? 100 : progress}
+            value={isCompleted ? 100 : progress}
           />
-        )}
-      </Provider>
-    </li>
+        </span>
+      )}
+    </>
   );
 };
 
