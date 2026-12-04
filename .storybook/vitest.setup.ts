@@ -13,8 +13,6 @@ const SNAPSHOT_FONTS = [
   'italic 400 16px OBOSText',
   '500 16px OBOSText',
   'italic 500 16px OBOSText',
-  '700 16px OBOSText',
-  '500 16px OBOSDisplay',
   '600 16px OBOSDisplay',
 ];
 

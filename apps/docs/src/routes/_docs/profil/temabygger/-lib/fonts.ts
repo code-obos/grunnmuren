@@ -56,8 +56,8 @@ const NEEDED_WEIGHTS: Record<FontRole, Array<WeightToken>> = {
 
 /** The weights OBOS Text and OBOS Display come in */
 export const OBOS_WEIGHTS: Record<FontRole, Array<number>> = {
-  text: [400, 500, 700],
-  display: [500, 600],
+  text: [400, 500],
+  display: [600],
 };
 
 /** What a role is drawn in with the theme's weights, without duplicates */
