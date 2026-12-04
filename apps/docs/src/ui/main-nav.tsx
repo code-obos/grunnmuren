@@ -17,7 +17,7 @@ const SubNavItem = ({ to, title, componentState }: SubNavItemProps) => {
     <li>
       <Link
         to={to}
-        className="description focus-visible:outline-focus focus-visible:outline-focus-inset flex items-center justify-between gap-2 rounded-md px-3 py-2 data-[status=active]:font-bold data-[status=active]:no-underline"
+        className="description focus-visible:outline-focus focus-visible:outline-focus-inset flex items-center justify-between gap-2 rounded-md px-3 py-2 data-[status=active]:font-semibold data-[status=active]:no-underline"
       >
         {title}
         <ComponentStateBadge componentState={componentState} />
