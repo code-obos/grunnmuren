@@ -8,6 +8,8 @@ type TableProps = {
   'aria-labelledby'?: string;
 };
 
+// No caption component: the library Table cannot take a caption child (React Aria
+// rejects it), so label tables with aria-labelledby and a visible heading instead.
 const Table = ({ children, className, ...restProps }: TableProps) => (
   <table className={cx(className, 'not-prose mb-8 w-full text-sm')} {...restProps}>
     {children}
@@ -71,21 +73,12 @@ const TableCell = (props: TableCellProps) => {
   return <Cell {...props} />;
 };
 
-type CaptionProps = React.ComponentProps<'caption'>;
-
-// Must be the first child of Table. The native caption names the table, so aria-labelledby is only needed to override it.
-const Caption = ({ className, ...restProps }: CaptionProps) => (
-  <caption className={cx(className, 'px-3 py-2 text-left')} {...restProps} />
-);
-
 export {
-  Caption as UNSTABLE_Caption,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
-  type CaptionProps,
   type TableBodyProps,
   type TableCellProps,
   type TableHeadProps,
