@@ -255,6 +255,15 @@ const FileUploadField = ({
 
   const [dropError, setDropError] = useState<string>();
 
+  // Used by the button, and by the drop zone when it's clicked
+  const openFileDialog = () => {
+    // Reset the value first, so picking the same file twice still fires onChange
+    if (inputRef.current?.value) {
+      inputRef.current.value = '';
+    }
+    inputRef.current?.click();
+  };
+
   // Shared by the file dialog and the drop zone, so both end up in the same list
   const addFiles = (newFiles: File[]) => {
     // Any rejected drop is old news once new files are in. A drop sets a new error right after.
@@ -310,13 +319,7 @@ const FileUploadField = ({
                 // Opens the file dialog. Not react-aria's PressResponder, since that breaks
                 // silently if an app has two react-aria copies. useContextProps merges with
                 // mergeProps, so a consumer's own onPress on the button still runs.
-                onPress: () => {
-                  // Reset the value first, so picking the same file twice still fires onChange
-                  if (inputRef.current?.value) {
-                    inputRef.current.value = '';
-                  }
-                  inputRef.current?.click();
-                },
+                onPress: openFileDialog,
               },
             ],
             [InputContext, fieldProps],
@@ -324,6 +327,7 @@ const FileUploadField = ({
               FileUploadDropZoneContext,
               {
                 addFiles,
+                openFileDialog,
                 dropError,
                 setDropError,
                 acceptedFileTypes: fileTriggerProps.acceptedFileTypes,

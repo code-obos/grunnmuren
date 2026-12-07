@@ -159,13 +159,21 @@ export const DropZone = {
     const canvas = within(canvasElement);
     const dropZone = canvas.getByText('Dra filene over denne boksen for å laste opp');
 
-    // The hidden drop button is for keyboard and screen reader users, so it needs our text as its name
-    await expect(
-      canvas.getByRole('button', { name: 'Dra filene over denne boksen for å laste opp' }),
-    ).toBeInTheDocument();
+    // No hidden drop button: the real button is the only one, so there's just one tab stop
+    await expect(canvas.getAllByRole('button')).toHaveLength(1);
+
+    // Clicking the box opens the file dialog, same as the button
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) {
+      throw new Error('FileUpload did not render a file input');
+    }
+    const click = fn();
+    input.click = click;
+    await userEvent.click(dropZone);
+    await expect(click).toHaveBeenCalled();
 
     // Dragging over the box highlights it
-    const dropZoneRoot = dropZone.closest('[data-rac]');
+    const dropZoneRoot = dropZone.closest('[data-slot="file-upload-drop-zone"]');
     fireDragEvents(dropZone, ['dragenter', 'dragover'], filesToDataTransfer([]));
     await waitFor(() => expect(dropZoneRoot).toHaveAttribute('data-drop-target'));
     fireDragEvents(dropZone, ['dragleave'], filesToDataTransfer([]));
@@ -190,8 +198,7 @@ export const DropZone = {
     ).toBeInTheDocument();
 
     // Dropped files must reach the native input, or they won't be submitted with the form
-    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
-    await waitFor(() => expect(input?.files?.[0]?.name).toBe('kontrakt.pdf'));
+    await waitFor(() => expect(input.files?.[0]?.name).toBe('kontrakt.pdf'));
   },
 };
 

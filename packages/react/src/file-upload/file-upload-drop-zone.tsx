@@ -1,13 +1,13 @@
 import { cx } from 'cva';
-import { createContext, type ReactNode, useContext } from 'react';
-import { DropZone } from 'react-aria-components/DropZone';
-import { type DropItem, isDirectoryDropItem, isFileDropItem } from 'react-aria/useDrop';
+import { createContext, type ReactNode, useContext, useRef } from 'react';
+import { type DropItem, isDirectoryDropItem, isFileDropItem, useDrop } from 'react-aria/useDrop';
 
 import { ErrorMessage } from '../label';
 import { type Locale, useLocale } from '../use-locale';
 
 type FileUploadDropZoneContextValue = {
   addFiles: (files: File[]) => void;
+  openFileDialog: () => void;
   /** Why the last drop left files out. Cleared whenever files are added. */
   dropError?: string;
   setDropError: (error: string | undefined) => void;
@@ -22,11 +22,6 @@ type FileUploadDropZoneProps = {
   /** Overrides the default "drag files here" text */
   children?: ReactNode;
   className?: string;
-  /**
-   * Name of the hidden button keyboard and screen reader users drop and paste with.
-   * Defaults to the text in the box, so set it if `children` isn't a plain string.
-   */
-  'aria-label'?: string;
 };
 
 const translations: Record<'single' | 'multiple', Record<Locale, string>> = {
@@ -98,63 +93,79 @@ async function getFiles(items: DropItem[], acceptDirectory?: boolean): Promise<F
 
 /**
  * A drop target for files, for use inside `FileUpload`. Dropped files end up in the same list as
- * files picked with the button. The button is still needed, since not everyone can drag and drop.
+ * files picked with the button. Clicking it opens the file dialog.
+ *
+ * Built on react-aria's `useDrop` and not RAC's `DropZone`, since `DropZone` adds a hidden button:
+ * an extra tab stop next to the real one, and it steals clicks on the box. The button in
+ * `FileUpload` is the way in for keyboard and screen reader users, so the box is mouse only.
  */
-const FileUploadDropZone = ({
-  children,
-  className,
-  'aria-label': ariaLabel,
-}: FileUploadDropZoneProps) => {
+const FileUploadDropZone = ({ children, className }: FileUploadDropZoneProps) => {
   const context = useContext(FileUploadDropZoneContext);
   const locale = useLocale();
+  const ref = useRef<HTMLDivElement>(null);
 
   if (!context) {
     throw new Error('FileUploadDropZone must be used inside FileUpload');
   }
 
-  const { addFiles, dropError, setDropError, acceptedFileTypes, allowsMultiple, acceptDirectory } =
-    context;
-  const text = children ?? translations[allowsMultiple ? 'multiple' : 'single'][locale];
+  const {
+    addFiles,
+    openFileDialog,
+    dropError,
+    setDropError,
+    acceptedFileTypes,
+    allowsMultiple,
+    acceptDirectory,
+  } = context;
+
+  const { dropProps, isDropTarget } = useDrop({
+    ref,
+    onDrop: async (event) => {
+      const files = await getFiles(event.items, acceptDirectory);
+      const accepted = files.filter((file) => isAccepted(file, acceptedFileTypes));
+      const rejected = files.filter((file) => !isAccepted(file, acceptedFileTypes));
+
+      // A folder is many files, just like when it's picked through the file dialog
+      const keepsAll = allowsMultiple || acceptDirectory;
+      const added = keepsAll ? accepted : accepted.slice(0, 1);
+
+      if (added.length > 0) {
+        addFiles(added);
+      }
+
+      // The file dialog won't let you pick these, so tell the user why they didn't show up
+      const errors: string[] = [];
+      if (rejected.length > 0) {
+        errors.push(
+          `${errorTranslations.fileType[locale]} ${rejected.map((file) => file.name).join(', ')}`,
+        );
+      }
+      if (accepted.length > added.length) {
+        errors.push(errorTranslations.onlyOne[locale]);
+      }
+      setDropError(errors.length > 0 ? errors.join(' ') : undefined);
+    },
+  });
 
   return (
     <div className="grid gap-1">
-      <DropZone
-        aria-label={ariaLabel ?? (typeof text === 'string' ? text : undefined)}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the button in FileUpload does the same for keyboard users */}
+      <div
+        {...dropProps}
+        ref={ref}
+        data-slot="file-upload-drop-zone"
+        data-drop-target={isDropTarget || undefined}
+        onClick={openFileDialog}
         className={cx(
           className,
-          'border-success-border-default bg-neutral-surface-tinted grid min-h-36 items-center rounded-lg border border-dashed p-6 transition-colors',
+          'border-success-border-default bg-neutral-surface-tinted grid min-h-36 cursor-pointer items-center rounded-lg border border-dashed p-6 transition-colors',
           'data-drop-target:bg-success-surface-tinted',
-          'data-focus-visible:outline-focus-offset',
         )}
-        onDrop={async (event) => {
-          const files = await getFiles(event.items, acceptDirectory);
-          const accepted = files.filter((file) => isAccepted(file, acceptedFileTypes));
-          const rejected = files.filter((file) => !isAccepted(file, acceptedFileTypes));
-
-          // A folder is many files, just like when it's picked through the file dialog
-          const keepsAll = allowsMultiple || acceptDirectory;
-          const added = keepsAll ? accepted : accepted.slice(0, 1);
-
-          if (added.length > 0) {
-            addFiles(added);
-          }
-
-          // The file dialog won't let you pick these, so tell the user why they didn't show up
-          const errors: string[] = [];
-          if (rejected.length > 0) {
-            errors.push(
-              `${errorTranslations.fileType[locale]} ${rejected.map((file) => file.name).join(', ')}`,
-            );
-          }
-          if (accepted.length > added.length) {
-            errors.push(errorTranslations.onlyOne[locale]);
-          }
-          setDropError(errors.length > 0 ? errors.join(' ') : undefined);
-        }}
       >
-        {/* Not RAC's label slot: that adds RAC's own "DropZone" label to the button's name */}
-        <span className="description">{text}</span>
-      </DropZone>
+        <span className="description">
+          {children ?? translations[allowsMultiple ? 'multiple' : 'single'][locale]}
+        </span>
+      </div>
       {/* Always rendered, so screen readers announce the error when it shows up */}
       <div aria-live="polite">
         {dropError && (
