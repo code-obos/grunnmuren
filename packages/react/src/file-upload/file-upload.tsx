@@ -6,8 +6,8 @@ import {
   type SetStateAction,
   useCallback,
   useContext,
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -31,6 +31,7 @@ import { ErrorMessage } from '../label';
 import { ErrorMessageOrFieldError } from '../label/error-messsage-or-field-error';
 import { type Locale, useLocale } from '../use-locale';
 import { FileTrigger, type FileTriggerProps } from './file-trigger';
+import { FileUploadDropZoneContext } from './file-upload-drop-zone';
 
 type FileUploadProps = Omit<FileTriggerProps, 'onSelect'> & {
   children: ReactNode;
@@ -217,7 +218,8 @@ const FileUploadField = ({
   const controlledOrUncontrolledFiles =
     // Use controlled files if they are provided, otherwise use internal files - but map them to File objects (remove validation prop)
     _files ?? files;
-  useEffect(() => {
+  // A layout effect, so the input has its files before useFormValidation reads its validity
+  useLayoutEffect(() => {
     // Keep the native file input in sync with the internal file state
     if (inputRef.current) {
       inputRef.current.files = filesToDataTransfer(controlledOrUncontrolledFiles);
@@ -250,6 +252,27 @@ const FileUploadField = ({
   );
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
+
+  const [dropError, setDropError] = useState<string>();
+
+  // Shared by the file dialog and the drop zone, so both end up in the same list
+  const addFiles = (newFiles: File[]) => {
+    // Any rejected drop is old news once new files are in. A drop sets a new error right after.
+    setDropError(undefined);
+
+    // For controlled component
+    onChange?.((prevFiles) =>
+      allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
+    );
+
+    // For internal file state
+    setFiles((prevFiles) =>
+      allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
+    );
+
+    // The file dialog fires a native change event that updates the validation, a drop doesn't
+    validationState.commitValidation();
+  };
 
   const { displayValidation } = validationState;
 
@@ -297,6 +320,17 @@ const FileUploadField = ({
               },
             ],
             [InputContext, fieldProps],
+            [
+              FileUploadDropZoneContext,
+              {
+                addFiles,
+                dropError,
+                setDropError,
+                acceptedFileTypes: fileTriggerProps.acceptedFileTypes,
+                allowsMultiple,
+                acceptDirectory: fileTriggerProps.acceptDirectory,
+              },
+            ],
           ]}
         >
           <FileTrigger
@@ -308,17 +342,7 @@ const FileUploadField = ({
                 return;
               }
 
-              const newFiles = Array.from(selectedFiles);
-
-              // For controlled component
-              onChange?.((prevFiles) =>
-                allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
-              );
-
-              // For internal file state
-              setFiles((prevFiles) =>
-                allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
-              );
+              addFiles(Array.from(selectedFiles));
             }}
             isInvalid={isInvalid || validationState.displayValidation.isInvalid}
             ref={inputRef}

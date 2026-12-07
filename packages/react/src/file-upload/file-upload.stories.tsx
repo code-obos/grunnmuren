@@ -1,11 +1,12 @@
 import type { Meta } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Form as RACForm, FormContext } from 'react-aria-components/Form';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '../button';
 import { Description, Label } from '../label';
 import { UNSAFE_FileUpload as FileUpload } from './file-upload';
+import { UNSAFE_FileUploadDropZone as FileUploadDropZone } from './file-upload-drop-zone';
 
 const meta = {
   title: 'FileUpload',
@@ -90,6 +91,172 @@ export const AcceptDirectory = {
         </FileUpload>
       </div>
     );
+  },
+};
+
+/**
+ * Fires the events a browser sends when files are dragged onto an element and dropped
+ */
+function fireDragEvents(
+  target: Element,
+  types: ('dragenter' | 'dragover' | 'dragleave' | 'drop')[],
+  dataTransfer: DataTransfer,
+) {
+  for (const type of types) {
+    target.dispatchEvent(
+      new DragEvent(type, {
+        dataTransfer,
+        bubbles: true,
+        cancelable: true,
+        clientX: 1,
+        clientY: 1,
+      }),
+    );
+  }
+}
+
+function filesToDataTransfer(files: File[]) {
+  const dataTransfer = new DataTransfer();
+  for (const file of files) {
+    dataTransfer.items.add(file);
+  }
+  return dataTransfer;
+}
+
+/**
+ * Fires the events a browser sends when files are dragged onto an element and dropped
+ */
+function dropFiles(target: Element, files: File[]) {
+  // react-aria reads dropped files through webkitGetAsEntry, which returns null for files
+  // that don't come from the file system. Pretend they do while the events fire.
+  const original = Object.getOwnPropertyDescriptor(DataTransferItem.prototype, 'webkitGetAsEntry');
+  DataTransferItem.prototype.webkitGetAsEntry = () =>
+    ({ isFile: true, isDirectory: false }) as FileSystemEntry;
+
+  try {
+    fireDragEvents(target, ['dragenter', 'dragover', 'drop'], filesToDataTransfer(files));
+  } finally {
+    if (original) {
+      Object.defineProperty(DataTransferItem.prototype, 'webkitGetAsEntry', original);
+    }
+  }
+}
+
+export const DropZone = {
+  render: () => {
+    return (
+      <div className="w-72 max-w-full p-4">
+        <FileUpload allowsMultiple acceptedFileTypes={['.pdf', 'image/*']}>
+          <Label>Last opp filer</Label>
+          <Description>Maks størrelse på filer er 500MB.</Description>
+          <FileUploadDropZone />
+          <Button>Velg filer</Button>
+        </FileUpload>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const dropZone = canvas.getByText('Dra filene over denne boksen for å laste opp');
+
+    // The hidden drop button is for keyboard and screen reader users, so it needs our text as its name
+    await expect(
+      canvas.getByRole('button', { name: 'Dra filene over denne boksen for å laste opp' }),
+    ).toBeInTheDocument();
+
+    // Dragging over the box highlights it
+    const dropZoneRoot = dropZone.closest('[data-rac]');
+    fireDragEvents(dropZone, ['dragenter', 'dragover'], filesToDataTransfer([]));
+    await waitFor(() => expect(dropZoneRoot).toHaveAttribute('data-drop-target'));
+    fireDragEvents(dropZone, ['dragleave'], filesToDataTransfer([]));
+
+    dropFiles(dropZone, [
+      new File(['pdf'], 'kontrakt.pdf', { type: 'application/pdf' }),
+      new File(['txt'], 'budsjett-for-styremote-i-borettslaget-mars-2026-endelig-versjon-v3.txt', {
+        type: 'text/plain',
+      }),
+    ]);
+
+    // The .txt file isn't in acceptedFileTypes, so only the PDF should make it through
+    await expect(await canvas.findByText('kontrakt.pdf')).toBeInTheDocument();
+    await expect(
+      canvas.queryByText('budsjett-for-styremote-i-borettslaget-mars-2026-endelig-versjon-v3.txt'),
+    ).not.toBeInTheDocument();
+    // ...and the user is told why
+    await expect(
+      canvas.getByText(
+        'Filtypen støttes ikke: budsjett-for-styremote-i-borettslaget-mars-2026-endelig-versjon-v3.txt',
+      ),
+    ).toBeInTheDocument();
+
+    // Dropped files must reach the native input, or they won't be submitted with the form
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
+    await waitFor(() => expect(input?.files?.[0]?.name).toBe('kontrakt.pdf'));
+  },
+};
+
+export const DropZoneRequired = {
+  render: () => {
+    return (
+      <form className="flex w-72 max-w-full flex-col items-start gap-4 p-4">
+        <FileUpload isRequired name="file">
+          <Label>Last opp medlemsbevis</Label>
+          <FileUploadDropZone />
+          <Button variant="secondary">Velg fil</Button>
+        </FileUpload>
+        <Button type="submit">Send inn</Button>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvasElement.querySelector('form');
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
+
+    form?.addEventListener('submit', (event) => event.preventDefault());
+    await userEvent.click(canvas.getByRole('button', { name: 'Send inn' }));
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'));
+
+    // Dropping a file should clear the error, the same way picking one does
+    dropFiles(canvas.getByText('Dra filen over denne boksen for å laste opp'), [
+      new File(['pdf'], 'medlemsbevis.pdf', { type: 'application/pdf' }),
+    ]);
+    await canvas.findByText('medlemsbevis.pdf');
+    await waitFor(() => expect(input).not.toHaveAttribute('aria-invalid', 'true'));
+  },
+};
+
+export const DropZoneSecondary = {
+  render: () => {
+    return (
+      <div className="w-72 max-w-full p-4">
+        <FileUpload>
+          <Label>Last opp fil</Label>
+          <Description>Maks størrelse på filer er 500MB.</Description>
+          <Button variant="secondary">Velg fil</Button>
+          <FileUploadDropZone />
+        </FileUpload>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const dropZone = canvas.getByText('Dra filen over denne boksen for å laste opp');
+
+    // Without allowsMultiple, only the first file is kept
+    dropFiles(dropZone, [
+      new File(['a'], 'a.png', { type: 'image/png' }),
+      new File(['b'], 'b.png', { type: 'image/png' }),
+    ]);
+
+    await expect(await canvas.findByText('a.png')).toBeInTheDocument();
+    await expect(canvas.queryByText('b.png')).not.toBeInTheDocument();
+    await expect(canvas.getByText('Du kan bare laste opp én fil.')).toBeInTheDocument();
+
+    // A drop with nothing wrong clears the error
+    dropFiles(dropZone, [new File(['c'], 'c.png', { type: 'image/png' })]);
+    await canvas.findByText('c.png');
+    await expect(canvas.queryByText('Du kan bare laste opp én fil.')).not.toBeInTheDocument();
   },
 };
 
