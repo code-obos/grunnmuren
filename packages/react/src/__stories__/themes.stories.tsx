@@ -41,10 +41,14 @@ const Panel = ({ title, testId, theme, color, children }: PanelProps) => (
 // A theme the way an app writes one: primitives only, so the roles have to follow on
 // their own. Loaded before Grunnmuren's CSS on purpose, since an app can't count on the
 // order its CSS loads in.
-const APP_THEME = `[data-theme='app'] { --gm-blue-900: #ff0000; --gm-radius-lg: 0px; }`;
+const APP_THEME = `[data-theme='app'] { --gm-blue-900: #ff0000; --gm-radius-lg: 0px; }
+[data-theme='app-radius'] { --gm-radius-base: 0.5rem; }
+[data-theme='app-font'] { --gm-font-family: Georgia, serif; --gm-font-family-display: 'Courier New', monospace; }`;
 
 const loadAppTheme = () => {
-  if (document.getElementById('app-theme')) return;
+  if (document.getElementById('app-theme')) {
+    return;
+  }
   const style = document.createElement('style');
   style.id = 'app-theme';
   style.textContent = APP_THEME;
@@ -59,7 +63,7 @@ const loadAppTheme = () => {
  */
 export const SideBySide: StoryObj = {
   render: () => (
-    <div className="grid grid-cols-5 gap-4">
+    <div className="grid grid-cols-4 gap-4">
       <Panel title="fra toolbaren" testId="toolbar" />
       <Panel title="default" testId="default" theme="default" />
       <Panel title="froen-hage" testId="froen-hage" theme="froen-hage">
@@ -68,6 +72,22 @@ export const SideBySide: StoryObj = {
       </Panel>
       <Panel title="data-color=accent" testId="accent" theme="default" color="accent" />
       <Panel title="apptema" testId="app" theme="app" />
+      <Panel title="radius-base" testId="app-radius" theme="app-radius">
+        <Panel title="default inni radius-base" testId="app-radius-nested" theme="default" />
+      </Panel>
+      <Panel title="font" testId="app-font" theme="app-font">
+        <p data-testid="app-font-display" className="heading-m">
+          Display
+        </p>
+        <p data-testid="app-font-heading-s" className="heading-s">
+          heading-s
+        </p>
+        <Panel title="default inni font" testId="app-font-nested" theme="default">
+          <p data-testid="app-font-nested-heading-s" className="heading-s">
+            heading-s
+          </p>
+        </Panel>
+      </Panel>
     </div>
   ),
   // The screenshot shows it, these say which value is the right one
@@ -89,6 +109,25 @@ export const SideBySide: StoryObj = {
     // follow on that subtree, and it wins although it loaded first
     await expect(style('app').backgroundColor).toBe('rgb(255, 0, 0)');
     await expect(style('app').borderRadius).toBe('0px');
+
+    // Without a theme rounded-lg is what it always was
+    await expect(style('default').borderRadius).toBe('8px');
+    // One base for the whole scale: rounded-lg is twice the base. data-theme="default"
+    // inside it goes back to Grunnmuren's base, same as it does for the colours
+    await expect(style('app-radius').borderRadius).toBe('16px');
+    await expect(style('app-radius-nested').borderRadius).toBe('8px');
+
+    // Without a theme the text is OBOS Text, as before
+    await expect(style('default').fontFamily).toMatch(/^OBOSText,/);
+    // The testId element has no font class, so this checks inherited text picks up the
+    // theme's font too. The headings that use font-display get the theme's display font.
+    await expect(style('app-font').fontFamily).toBe('Georgia, serif');
+    await expect(style('app-font-display').fontFamily).toBe('"Courier New", monospace');
+    await expect(style('app-font-nested').fontFamily).toMatch(/^OBOSText,/);
+    // heading-s is display too, semibold like the bigger headings
+    await expect(style('app-font-heading-s').fontFamily).toBe('"Courier New", monospace');
+    await expect(style('app-font-nested-heading-s').fontFamily).toMatch(/^OBOSDisplay,/);
+    await expect(style('app-font-nested-heading-s').fontWeight).toBe('600');
   },
 };
 
@@ -117,11 +156,15 @@ const readColorTokens = () => {
     }
 
     for (const rule of rules) {
-      if (!(rule instanceof CSSStyleRule) || !rule.selectorText.includes(':root')) continue;
+      if (!(rule instanceof CSSStyleRule) || !rule.selectorText.includes(':root')) {
+        continue;
+      }
       const { selectorText, style } = rule;
 
       for (const name of style) {
-        if (!name.startsWith('--gm-')) continue;
+        if (!name.startsWith('--gm-')) {
+          continue;
+        }
         const value = style.getPropertyValue(name).trim();
 
         if (selectorText.includes('[data-theme="default"]') && HEX.test(value)) {
@@ -130,7 +173,9 @@ const readColorTokens = () => {
           short.push({ name, group: name.replace(/^--gm-color-/, '').split('-')[0] });
         } else if (name.startsWith('--gm-color-')) {
           const role = ROLES.find((candidate) => name.startsWith(`--gm-color-${candidate}-`));
-          if (role) roles.push({ name, group: role });
+          if (role) {
+            roles.push({ name, group: role });
+          }
         }
       }
     }
@@ -162,7 +207,9 @@ const Swatch = ({ name, className }: SwatchProps) => {
   const [value, setValue] = useState('');
 
   useLayoutEffect(() => {
-    if (ref.current) setValue(toHex(getComputedStyle(ref.current).backgroundColor));
+    if (ref.current) {
+      setValue(toHex(getComputedStyle(ref.current).backgroundColor));
+    }
   }, []);
 
   return (
@@ -265,11 +312,8 @@ const LegacyColors = () => (
 );
 
 const ColorTokens = () => {
-  const [tokens, setTokens] = useState<ReturnType<typeof readColorTokens>>();
+  const [tokens] = useState(readColorTokens);
   const version = useDocumentThemeVersion();
-  useLayoutEffect(() => setTokens(readColorTokens()), []);
-
-  if (!tokens) return null;
 
   return (
     <div key={version} className="grid gap-12">

@@ -51,7 +51,8 @@ Themes live in your app, not in Grunnmuren. A theme is a `[data-theme='…']` ru
   --gm-color-primary-base-hover: #404c39;
   /* or primitives, and every role that uses them follows */
   --gm-green-500: #2d3a26;
-  --gm-radius-lg: 0;
+  /* square corners everywhere, see Radius below */
+  --gm-radius-base: 0;
 }
 ```
 
@@ -65,7 +66,9 @@ Themes live in your app, not in Grunnmuren. A theme is a `[data-theme='…']` ru
 
 These are public API, and renaming or removing one is a breaking change:
 
-- the primitives in `tokens/primitives.css`: colours (`--gm-blue-500`), spacing (`--gm-space-4`), radius (`--gm-radius-lg`), border widths, icon stroke widths and the type primitives (font families, weights, line heights, letter spacing)
+- the primitives in `tokens/primitives.css`: colours (`--gm-blue-500`), the spacing base (`--gm-space-base`), the radius base (`--gm-radius-base`), the scrim opacity behind Modal and Drawer (`--gm-opacity-scrim`), border widths, icon stroke widths, the font families (`--gm-font-family`, `--gm-font-family-display`) and the other type primitives (weights, line heights, letter spacing). The weights reach the type styles and `font-normal`, `font-medium`, `font-semibold` and `font-bold` (see [Fonts](#fonts)). Line heights and letter spacing only reach the headings and `lead` for now
+- the radius steps in `tokens/radius.css`: `--gm-radius-xs` to `--gm-radius-4xl`
+- the spacing steps in `tokens/space.css`: `--gm-space-0` to `--gm-space-96`
 - the role colours: `--gm-color-{role}-{group}-{variant}` for `primary`, `accent`, `neutral`, `success`, `danger`, `warning` and `info`
 
 A few things a theme can't change:
@@ -73,13 +76,65 @@ A few things a theme can't change:
 - reduced motion always wins: with `prefers-reduced-motion` the durations are zeroed whatever a theme sets
 - contrast is the theme's responsibility. Grunnmuren's own roles are checked against WCAG 2.2 AA, and so is a theme built with [`grunnmuren-theme`](#building-a-theme-from-tokens). Custom properties written by hand aren't checked
 
+### Radius
+
+Every `rounded-*` step is a multiple of `--gm-radius-base`, which is `0.25rem` by default (`rounded-sm` is 1×, `rounded-lg` 2×, `rounded-2xl` 4× and so on). So one value rounds or squares off the whole scale:
+
+```css
+[data-theme='my-project'] {
+  --gm-radius-base: 0; /* square everywhere */
+}
+```
+
+`rounded-full` and `rounded-none` don't follow the base. To change a single step, set it on its own, e.g. `--gm-radius-2xl: 1.25rem`, and it wins over the base. There's no cap on the big steps, so a large base makes cards and images very round: set those steps yourself if that's too much.
+
 Tailwind's `--radius-*` overridden in your own `@theme` doesn't reach inside a `data-theme`, so set `--gm-radius-*` instead.
+
+### Spacing
+
+Tailwind works out every `p-*`, `m-*`, `gap-*`, `w-*`, `h-*` and so on as `--spacing` times the step, and `--spacing` is `--gm-space-base`, which is `0.25rem` by default. So one value tightens or loosens all the spacing in Grunnmuren and in your app:
+
+```css
+[data-theme='my-project'] {
+  --gm-space-base: 0.3125rem; /* p-4 is 20px instead of 16px */
+}
+```
+
+- the `--gm-space-*` steps follow the base too. `--gm-space-px` is a hairline and stays 1px
+- sizes follow it as well, so `size-6` grows with the base. Touch targets are a fixed `44px` in the components, so a smaller base can't take them below WCAG's minimum
+- arbitrary values like `p-[3px]` don't follow it
+- there are no single steps: `p-4` is `--spacing * 4`, not `--gm-space-4`, so setting a step would only change the variable
+
+Tailwind's `--spacing` overridden in your own `@theme` doesn't reach inside a `data-theme`, so set `--gm-space-base` instead.
+
+### Fonts
+
+`--gm-font-family` is the text font and `--gm-font-family-display` the one the big headings use. `font-text` and `font-display` read them, and so does text without a font class inside the theme:
+
+```css
+[data-theme='my-project'] {
+  --gm-font-family: Assistant, sans-serif;
+  --gm-font-family-display: Baskervville, serif;
+}
+```
+
+Your app loads the font files itself, with its own `@font-face`. The fallback metrics in `font.css`, which stop the page jumping while the font loads, are only made for OBOS Text and OBOS Display. Font sizes aren't made for themes yet.
+
+The weights are `--gm-font-weight-regular`, `-medium`, `-semibold` and `-bold` (400, 500, 600 and 700). `font-normal`, `font-medium`, `font-semibold` and `font-bold` read them, and so do the headings, `lead`, `blockquote`, `strong` and prose:
+
+```css
+[data-theme='my-project'] {
+  --gm-font-weight-medium: 600; /* font-medium is semibold here */
+}
+```
+
+OBOS Text only comes in 400 and 500, and OBOS Display in 600. Any other weight is faked by the browser, so change the weights together with the font family. `font-light` isn't a token and stays 300.
 
 The docs have a [guide to writing a theme](https://grunnmuren.obos.no/profil/temaer), where you can build one from your colours and see how it looks.
 
 ### Building a theme from tokens
 
-A typo in a custom property silently does nothing, and nothing checks a theme's contrast. `grunnmuren-theme` builds the colour part of a theme from a JSON file with Grunnmuren's token names, and checks both:
+A typo in a custom property silently does nothing, and nothing checks a theme's contrast. `grunnmuren-theme` builds the colours, radius, spacing, scrim, fonts and font weights of a theme from a JSON file with Grunnmuren's token names, and checks both:
 
 ```json
 {
@@ -87,7 +142,8 @@ A typo in a custom property silently does nothing, and nothing checks a theme's 
     "base-default": "#2d3a26",
     "base-hover": { "$value": "{primary.base-active}" }
   },
-  "blue": { "900": "#1f2a44" }
+  "blue": { "900": "#1f2a44" },
+  "radius": { "base": "0.5rem" }
 }
 ```
 
@@ -97,8 +153,13 @@ npx grunnmuren-theme my-project.json --out my-project.css
 
 - Roles are nested by role, primitives by colour family. A value is a hex or `rgb()` colour, or a `{reference}` to another token, which falls back to Grunnmuren's value when the file doesn't set it. DTCG `$value` works too.
 - Designsystemet's paths (`color.primary.base-default`) read as the same tokens.
+- Radius is `radius.base`, plus single steps like `radius.lg` if you want them (see [Radius](#radius)). A value is a length in rem, px or em, or `0`, and a DTCG dimension (`{ "value": 0.5, "unit": "rem" }`) works too. `none` and `full` aren't tokens.
+- Spacing is `spacing.base`, a length like for radius (see [Spacing](#spacing)). There are no single steps.
+- The scrim behind Modal and Drawer is `opacity.scrim`, a number from 0 to 1. It's the neutral base colour at that opacity, `0.25` by default.
+- Fonts are `font-family.text` and `font-family.display`, font names split by commas like `"Assistant, sans-serif"` (see [Fonts](#fonts)). The file only has the names, so the `@font-face` rules are yours to write.
+- Font weights are `font-weight.regular`, `font-weight.medium`, `font-weight.semibold` and `font-weight.bold`, a whole number from 1 to 1000 (see [Fonts](#fonts)).
 - Only what the file sets ends up in the CSS.
-- An unknown token, an invalid colour, a circular reference or a token set twice is an error, and exits with 1.
+- An unknown token, an invalid colour, length, opacity, font family or font weight, a circular reference or a token set twice is an error, and exits with 1.
 - Contrast is checked with the same pairs as Grunnmuren's own roles, for the pairs where the theme changes a colour. A pair below WCAG 2.2 AA is a warning, and with `--strict` an error and no CSS.
 - The theme is named after the file, lowercased and with anything but letters, digits, `-` and `_` turned into `-`. `--name` sets something else. `default` can't be a name, since it resets to Grunnmuren's own values.
 - `--example` prints every role token pointing at its default, to start from.

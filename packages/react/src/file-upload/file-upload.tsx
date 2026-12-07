@@ -163,6 +163,7 @@ const FileUploadField = ({
   isRequired,
   allowsMultiple,
   ref,
+  validationBehavior: _validationBehavior,
   ...fileTriggerProps
 }: FileUploadProps) => {
   const [files, setFiles] = useState<File[]>(_files ?? []);
@@ -170,26 +171,34 @@ const FileUploadField = ({
   const isInvalid = !!errorMessage || _isInvalid;
 
   const id = useId();
+  const labelId = useId();
   const locale = useLocale();
 
   const _inputRef = useRef<HTMLInputElement | null>(null);
   const inputRef = ref ?? _inputRef;
 
   const slottedContext = useSlottedContext(FormContext) || {};
-  const validationBehavior =
-    fileTriggerProps.validationBehavior ?? slottedContext.validationBehavior ?? 'native';
+  const validationBehavior = _validationBehavior ?? slottedContext.validationBehavior ?? 'native';
 
   const validateFiles = useCallback(
     (files: File[]) => {
-      if (validate === undefined) return true;
+      if (validate === undefined) {
+        return true;
+      }
 
       const errors = [] as string[];
       for (const file of files) {
-        if (!validate) continue;
+        if (!validate) {
+          continue;
+        }
         const validation = validate(file);
-        if (typeof validation === 'string') errors.push(validation);
+        if (typeof validation === 'string') {
+          errors.push(validation);
+        }
       }
-      if (errors.length === 0) return true;
+      if (errors.length === 0) {
+        return true;
+      }
 
       return errors;
     },
@@ -217,6 +226,8 @@ const FileUploadField = ({
 
   const { fieldProps } = useField({
     ...fileTriggerProps,
+    // The visible <Label> gets its id through LabelContext, so react-aria doesn't know about it otherwise
+    'aria-labelledby': fileTriggerProps['aria-labelledby'] ?? labelId,
     validate: validateFiles,
     validationBehavior,
     isInvalid,
@@ -261,6 +272,7 @@ const FileUploadField = ({
             [
               LabelContext,
               {
+                id: labelId,
                 htmlFor: id,
               },
             ],
@@ -292,7 +304,9 @@ const FileUploadField = ({
             isRequired={isRequired}
             allowsMultiple={allowsMultiple}
             onSelect={(selectedFiles) => {
-              if (selectedFiles === null) return;
+              if (selectedFiles === null) {
+                return;
+              }
 
               const newFiles = Array.from(selectedFiles);
 
@@ -336,12 +350,12 @@ const FileUploadField = ({
                     )}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="footnote border-neutral-border-subtle bg-neutral-surface-tinted rounded-md border px-2.5 py-2">
+                      <div className="description border-neutral-border-subtle bg-neutral-surface-tinted rounded-md border px-2.5 py-2">
                         {getFileExtension(file)}
                       </div>
                       <div className="flex flex-col">
                         <span className="description truncate font-medium">{fileName}</span>
-                        <span className="footnote text-neutral-text-subtle">
+                        <span className="description text-neutral-text-subtle">
                           {formatFileSize(file.size)}
                         </span>
                       </div>
@@ -350,7 +364,7 @@ const FileUploadField = ({
                       type="button"
                       aria-label={translations.remove[locale]}
                       className={cx(
-                        '-m-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl',
+                        '-m-2 grid min-h-[44px] min-w-[44px] shrink-0 cursor-pointer place-items-center rounded-xl',
                         // Focus styles
                         'focus-visible:outline-focus focus-visible:-outline-offset-8',
                       )}

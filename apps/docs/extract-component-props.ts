@@ -63,7 +63,9 @@ for (const component of components) {
   const componentBaseName = component.displayName.replace(/^UNSAFE_/, '');
 
   for (const prop of Object.values(component.props)) {
-    if (!prop.parent) continue;
+    if (!prop.parent) {
+      continue;
+    }
 
     const parentName = prop.parent.name;
 

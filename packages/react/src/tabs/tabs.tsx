@@ -59,7 +59,7 @@ const tabListVariants = cva({
 
 const tabVariants = cva({
   base: [
-    'h-11 cursor-pointer',
+    'min-h-[44px] cursor-pointer',
     // Transition
     'duration-150 ease-out',
     // Hide disabled tabs entirely — the design system avoids disabled states (see https://grunnmuren.obos.no/disabled-state)
@@ -85,7 +85,7 @@ const tabVariants = cva({
       ],
       secondary: [
         'data-focus-visible:outline-focus data-focus-visible:-outline-offset-10',
-        'description border-transparent px-4 py-[0.71875rem] font-light transition-colors',
+        'description border-transparent px-4 py-[0.59375rem] transition-colors',
         'data-selected:text-primary-text-default data-pressed:text-primary-text-default',
       ],
     },
@@ -214,17 +214,23 @@ function TabList({ className, children, ...restProps }: TabListProps) {
   // This way we can make sure the default selected tab is scrolled into view.
   useEffect(() => {
     const container = scrollContainerRef.current;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
     const selectedKey = state?.selectedItem?.key;
-    if (!selectedKey) return;
+    if (!selectedKey) {
+      return;
+    }
 
     // Scroll to the selected tab when it changes
     const selectedTab = container.querySelector(
       `[data-key="${selectedKey}"]`,
     ) as HTMLElement | null;
 
-    if (!selectedTab) return;
+    if (!selectedTab) {
+      return;
+    }
 
     const offsetLeft = selectedTab.offsetLeft;
     const containerWidth = container.clientWidth;

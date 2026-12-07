@@ -260,6 +260,32 @@ const Roles = () => {
             </SwatchGrid>
           </section>
         )}
+
+        <section className="grid gap-6">
+          <div className="prose">
+            <AnchorHeading level={2} id="bakgrunnsdemping" className="heading-s">
+              Bakgrunnsdemping
+            </AnchorHeading>
+            <p>
+              Den dempede bakgrunnen bak Modal og Drawer. Lager du et eget overlay, som en lightbox,
+              bruk <code>bg-scrim</code> i stedet for <code>bg-neutral-base-default/25</code>, så
+              følger den temaet.
+            </p>
+            <p>
+              Det er <code>neutral-base-default</code> med opasiteten fra{' '}
+              <code>--gm-opacity-scrim</code>, som er 0.25 i OBOS-temaet. Et tema kan endre
+              opasiteten, se <Link href="/profil/temaer">Temaer</Link>.
+            </p>
+          </div>
+          <SwatchGrid>
+            <Swatch
+              name="gm-color-scrim"
+              utility="bg-scrim"
+              pointsAt="gm-color-neutral-base-default"
+              value="25 %"
+            />
+          </SwatchGrid>
+        </section>
       </div>
     </div>
   );
@@ -323,24 +349,29 @@ const Palette = () => (
 const TAB_FOR_ANCHOR: Record<string, string> = {
   ...Object.fromEntries(tokenColors.roles.map(({ role }) => [role, 'roller'])),
   'korte-tokens': 'roller',
+  bakgrunnsdemping: 'roller',
   primitiver: 'palett',
   legacy: 'palett',
 };
 
 function RouteComponent() {
   const hash = useLocation({ select: (location) => location.hash });
-  const [tab, setTab] = useState('roller');
+  const [tab, setTab] = useState(() => TAB_FOR_ANCHOR[hash] ?? 'roller');
+  const [tabHash, setTabHash] = useState(hash);
   const scrolledTo = useRef('');
 
   // Both panels are mounted, but the one that isn't selected is hidden, so the browser
-  // can't scroll to a heading in it. Open the heading's tab first, then scroll once it shows.
-  useEffect(() => {
+  // can't scroll to a heading in it. Open the heading's tab when the hash changes, then scroll once it shows.
+  if (hash !== tabHash) {
+    setTabHash(hash);
     const target = TAB_FOR_ANCHOR[hash];
-    if (!target || scrolledTo.current === hash) {
-      return;
-    }
-    if (target !== tab) {
+    if (target) {
       setTab(target);
+    }
+  }
+
+  useEffect(() => {
+    if (TAB_FOR_ANCHOR[hash] !== tab || scrolledTo.current === hash) {
       return;
     }
     scrolledTo.current = hash;

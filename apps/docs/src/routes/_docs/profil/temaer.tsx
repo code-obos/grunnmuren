@@ -61,6 +61,12 @@ const ISSUES: Record<ThemeIssue['code'], (issue: ThemeIssue) => string> = {
     `${path} må være en streng, eller et DTCG-token med fargen i $value.`,
   'invalid-color': ({ path }) =>
     `${path} er ikke en farge. Bruk hex, rgb() eller en referanse som {primary.base-default}.`,
+  'invalid-dimension': ({ path }) =>
+    `${path} er ikke en gyldig lengde. Bruk rem, px eller em, som 0.5rem, eller 0.`,
+  'invalid-opacity': ({ path }) => `${path} må være et tall fra 0 til 1, som 0.4.`,
+  'invalid-font-family': ({ path }) =>
+    `${path} må være fontnavn skilt med komma, som "Assistant", sans-serif.`,
+  'invalid-font-weight': ({ path }) => `${path} må være et heltall fra 1 til 1000, som 600.`,
   'unresolved-reference': ({ path, suggestion }) =>
     `${path} peker på et token som ikke finnes.${suggestion ? ` Mente du ${suggestion}?` : ''}`,
   'circular-reference': ({ path }) => `${path} ender opp med å peke på seg selv.`,
@@ -379,6 +385,25 @@ function RouteComponent() {
             <code>{'{primary.base-active}'}</code>. En referanse til noe fila ikke setter, peker på
             Grunnmuren sin verdi.
           </li>
+          <li>
+            Radius er <code>&quot;radius&quot;: {'{ "base": "0.5rem" }'}</code>, og kan ha
+            enkelttrinn som <code>&quot;lg&quot;</code> i tillegg. Verdien er en lengde i rem, px
+            eller em, eller <code>0</code>. Se <a href="#radius">Radius</a>.
+          </li>
+          <li>
+            Avstand er <code>&quot;spacing&quot;: {'{ "base": "0.3125rem" }'}</code>, en lengde som
+            for radius. Se <a href="#avstand">Avstand</a>.
+          </li>
+          <li>
+            Bakgrunnsdempingen bak Modal og Drawer er{' '}
+            <code>&quot;opacity&quot;: {'{ "scrim": 0.4 }'}</code>, et tall fra 0 til 1. Fargen er
+            neutral-rollen, så 1 gir en helt mørk bakgrunn.
+          </li>
+          <li>
+            Fonter er <code>&quot;font-family&quot;: {'{ "text": "Assistant, sans-serif" }'}</code>,
+            og <code>&quot;display&quot;</code> for de store overskriftene. Fila har bare navnene,{' '}
+            <code>@font-face</code> skriver du selv. Se <a href="#fonter">Fonter</a>.
+          </li>
           <li>Filer fra Figma (DTCG) og Designsystemet funker også.</li>
           <li>Bare det du setter havner i CSS-en. Et tema med tre farger er helt greit.</li>
         </ul>
@@ -401,17 +426,106 @@ function RouteComponent() {
       </section>
 
       <section className="prose mb-12">
+        <AnchorHeading level={2} id="radius" className="heading-m">
+          Radius
+        </AnchorHeading>
+        <p>
+          Alle <code>rounded-*</code>-trinnene er multipler av <code>--gm-radius-base</code>, som er{' '}
+          <code>0.25rem</code> som standard. Så én verdi runder av eller gjør hele skalaen
+          firkantet:
+        </p>
+        <Code
+          language="css"
+          code={`[data-theme='mitt-tema'] {
+  --gm-radius-base: 0;
+}`}
+        />
+        <ul>
+          <li>
+            <code>rounded-full</code> og <code>rounded-none</code> følger ikke basen.
+          </li>
+          <li>
+            Vil du endre ett trinn, setter du det for seg, feks{' '}
+            <code>--gm-radius-2xl: 1.25rem</code>. Det vinner over basen.
+          </li>
+          <li>
+            De store trinnene har ikke noe tak, så en stor base gir veldig runde kort og bilder.
+            Sett de trinnene selv hvis det blir for mye.
+          </li>
+        </ul>
+      </section>
+
+      <section className="prose mb-12">
+        <AnchorHeading level={2} id="avstand" className="heading-m">
+          Avstand
+        </AnchorHeading>
+        <p>
+          Alle <code>p-*</code>, <code>m-*</code>, <code>gap-*</code>, <code>w-*</code> og{' '}
+          <code>h-*</code> er et antall ganger <code>--gm-space-base</code>, som er{' '}
+          <code>0.25rem</code> (4px) som standard. Så én verdi gjør alt luftigere eller tettere,
+          både i Grunnmuren og i appen din:
+        </p>
+        <Code
+          language="css"
+          code={`[data-theme='mitt-tema'] {
+  /* p-4 blir 20px i stedet for 16px */
+  --gm-space-base: 0.3125rem;
+}`}
+        />
+        <ul>
+          <li>
+            Størrelser følger også, så <code>size-6</code> vokser med basen. Touch targets i
+            komponentene er faste 44px, så de holder WCAG-kravet uansett.
+          </li>
+          <li>
+            Faste verdier som <code>p-[3px]</code> følger ikke basen.
+          </li>
+          <li>
+            Du kan ikke sette ett trinn for seg. <code>p-4</code> er basen ganger 4, ikke{' '}
+            <code>--gm-space-4</code>.
+          </li>
+        </ul>
+      </section>
+
+      <section className="prose mb-12">
+        <AnchorHeading level={2} id="fonter" className="heading-m">
+          Fonter
+        </AnchorHeading>
+        <p>
+          <code>--gm-font-family</code> er fonten for tekst, og{' '}
+          <code>--gm-font-family-display</code> den de store overskriftene bruker. All tekst inni
+          temaet følger med, også tekst uten font-klasse:
+        </p>
+        <Code
+          language="css"
+          code={`[data-theme='mitt-tema'] {
+  --gm-font-family: Assistant, sans-serif;
+  --gm-font-family-display: Baskervville, serif;
+}`}
+        />
+        <ul>
+          <li>
+            Fontfilene laster appen selv, med sin egen <code>@font-face</code>.
+          </li>
+          <li>
+            Grunnmuren har fallback-metrikker, som hindrer at siden hopper mens fonten lastes, bare
+            for OBOS sine fonter.
+          </li>
+        </ul>
+      </section>
+
+      <section className="prose mb-12">
         <AnchorHeading level={2} id="begrensninger" className="heading-m">
           Det et tema ikke kan
         </AnchorHeading>
         <ul>
           <li>
-            Tekststiler og animasjon kan ikke endres. Fontfamilie og vekter kan, siden de er
-            primitiver.
+            Tekststørrelser og vekter er ikke laget for temaer ennå, og animasjon kan ikke endres.
           </li>
           <li>
-            Verktøyet over tar bare farger. Radius, spacing og fonter skriver du i CSS-en selv, ved
-            siden av det verktøyet lager.
+            Verktøyet over tar farger, radius, avstand og bakgrunnsdemping. Fonter kan du prøve i{' '}
+            <a href="/profil/temabygger">temabyggeren</a>, eller legge til selv, se{' '}
+            <a href="#fonter">Fonter</a>.
           </li>
           <li>
             Kontrasten er temaets ansvar. Grunnmuren sjekker sine egne roller mot WCAG 2.2 AA, som

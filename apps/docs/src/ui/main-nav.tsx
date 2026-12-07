@@ -17,7 +17,7 @@ const SubNavItem = ({ to, title, componentState }: SubNavItemProps) => {
     <li>
       <Link
         to={to}
-        className="description focus-visible:outline-focus focus-visible:outline-focus-inset flex items-center justify-between gap-2 rounded-md px-3 py-2 data-[status=active]:font-bold data-[status=active]:no-underline"
+        className="description focus-visible:outline-focus focus-visible:outline-focus-inset flex items-center justify-between gap-2 rounded-md px-3 py-2 data-[status=active]:font-medium data-[status=active]:no-underline"
       >
         {title}
         <ComponentStateBadge componentState={componentState} />
@@ -37,7 +37,7 @@ const MainNavItem = ({ title, subNavItems }: MainNavItemProps) => (
       <Heading level={2}>
         <Button
           slot="trigger"
-          className="group focus-visible:outline-focus focus-visible:outline-focus-inset flex w-full cursor-pointer place-items-center justify-between rounded-md p-3 font-semibold"
+          className="group focus-visible:outline-focus focus-visible:outline-focus-inset flex w-full cursor-pointer place-items-center justify-between rounded-md p-3 font-medium"
         >
           {title}
           <ChevronDown className="flex-none transition-transform duration-300 group-aria-expanded:rotate-180 motion-reduce:transition-none" />

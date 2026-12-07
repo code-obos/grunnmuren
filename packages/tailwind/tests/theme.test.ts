@@ -186,6 +186,182 @@ describe('buildTheme', () => {
     },
   );
 
+  describe('radius', () => {
+    test('the base and a single step end up in the CSS, after the colours', () => {
+      const { css, errors, contrast } = build({
+        radius: { base: '0', lg: '1rem' },
+        primary: { 'base-default': '#2d3a26' },
+      });
+
+      expect(errors).toEqual([]);
+      expect(css).toBe(`[data-theme='nybolig'] {
+  --gm-color-primary-base-default: #2d3a26;
+  --gm-radius-base: 0;
+  --gm-radius-lg: 1rem;
+}
+`);
+      // Radius has nothing to do with contrast
+      expect(contrast.every(({ foreground }) => foreground.startsWith('primary.'))).toBe(true);
+    });
+
+    test.for([
+      '0',
+      '8px',
+      '0.5rem',
+      '.5rem',
+      '1em',
+      { $value: '4px' },
+      { $value: { value: 0.5, unit: 'rem' } },
+    ])('%o is a radius', (value) => {
+      expect(build({ radius: { base: value } }).errors).toEqual([]);
+    });
+
+    test.for(['-4px', '4', 'big', '{radius.sm}', '#2d3a26', 4])('%o is not a radius', (value) => {
+      const { css, errors } = build({ radius: { base: value } });
+      expect(css).toBe('');
+      expect(errors).toEqual([
+        expect.objectContaining({ code: 'invalid-dimension', path: 'radius.base' }),
+      ]);
+    });
+
+    test('an unknown step names the closest one', () => {
+      expect(build({ radius: { bse: '0' } }).errors).toEqual([
+        expect.objectContaining({ code: 'unknown-token', suggestion: 'radius.base' }),
+      ]);
+    });
+
+    test('a radius CSS name is pointed to its token', () => {
+      expect(build({ '--gm-radius-base': '0' }).errors[0]?.suggestion).toBe('radius.base');
+    });
+
+    // The fixed utilities aren't tokens, so a theme can't set them
+    test.for(['none', 'full'])('radius.%s is not a token', (step) => {
+      expect(build({ radius: { [step]: '0' } }).errors).toEqual([
+        expect.objectContaining({ code: 'unknown-token', path: `radius.${step}` }),
+      ]);
+    });
+  });
+
+  describe('spacing', () => {
+    test('the base ends up in the CSS', () => {
+      const { css, errors } = build({ spacing: { base: '3px' } });
+      expect(errors).toEqual([]);
+      expect(css).toBe(`[data-theme='nybolig'] {\n  --gm-space-base: 3px;\n}\n`);
+    });
+
+    test('-2px is not a spacing', () => {
+      expect(build({ spacing: { base: '-2px' } }).errors).toEqual([
+        expect.objectContaining({ code: 'invalid-dimension', path: 'spacing.base' }),
+      ]);
+    });
+
+    // p-4 is Tailwind's --spacing times 4, not --gm-space-4, so a single step would only
+    // change the variable and leave the utility as it was
+    test('a single step is not a token', () => {
+      expect(build({ spacing: { 4: '1rem' } }).errors).toEqual([
+        expect.objectContaining({ code: 'unknown-token', path: 'spacing.4' }),
+      ]);
+    });
+  });
+
+  describe('scrim', () => {
+    test('the opacity ends up in the CSS', () => {
+      const { css, errors } = build({ opacity: { scrim: '0.6' } });
+      expect(errors).toEqual([]);
+      expect(css).toBe(`[data-theme='nybolig'] {\n  --gm-opacity-scrim: 0.6;\n}\n`);
+    });
+
+    test.for(['0', '1', '0.4', '.4', 0.4, 1, { $value: 0.4 }])('%o is an opacity', (value) => {
+      expect(build({ opacity: { scrim: value } }).errors).toEqual([]);
+    });
+
+    test.for(['1.5', '-0.2', '40%', 'dark', 2])('%o is not an opacity', (value) => {
+      expect(build({ opacity: { scrim: value } }).errors).toEqual([
+        expect.objectContaining({ code: 'invalid-opacity', path: 'opacity.scrim' }),
+      ]);
+    });
+  });
+
+  describe('font-family', () => {
+    test('both families end up in the CSS', () => {
+      const { css, errors } = build({
+        'font-family': { text: '"Assistant", sans-serif', display: "'Baskervville', serif" },
+      });
+      expect(errors).toEqual([]);
+      expect(css).toBe(`[data-theme='nybolig'] {
+  --gm-font-family-display: 'Baskervville', serif;
+  --gm-font-family: "Assistant", sans-serif;
+}
+`);
+    });
+
+    test.for([
+      'Assistant',
+      'Open Sans, Arial, sans-serif',
+      '"Søkk Grotesk", sans-serif',
+      { $value: '"Assistant", sans-serif' },
+    ])('%o is a font family', (value) => {
+      expect(build({ 'font-family': { text: value } }).errors).toEqual([]);
+    });
+
+    // The value goes straight into a CSS rule, so nothing that ends it or loads something
+    test.for([
+      '',
+      'a; } body { color: red',
+      '"x", url(https://example.com/a.woff2)',
+      'Assistant /* x */',
+      'Assistant,,Arial',
+      '"Assistant',
+      'Assistant\nArial',
+      16,
+    ])('%o is not a font family', (value) => {
+      const { css, errors } = build({ 'font-family': { text: value } });
+      expect(css).toBe('');
+      expect(errors).toEqual([
+        expect.objectContaining({ code: 'invalid-font-family', path: 'font-family.text' }),
+      ]);
+    });
+
+    test("a family that isn't text or display names the closest one", () => {
+      expect(build({ 'font-family': { txt: 'Assistant' } }).errors).toEqual([
+        expect.objectContaining({ code: 'unknown-token', suggestion: 'font-family.text' }),
+      ]);
+    });
+  });
+
+  describe('font-weight', () => {
+    test('the weights end up in the CSS', () => {
+      const { css, errors } = build({ 'font-weight': { medium: 600, bold: '800' } });
+      expect(errors).toEqual([]);
+      expect(css).toBe(`[data-theme='nybolig'] {
+  --gm-font-weight-medium: 600;
+  --gm-font-weight-bold: 800;
+}
+`);
+    });
+
+    test.for([1, 450, 1000, '600', { $value: 600 }])('%o is a font weight', (value) => {
+      expect(build({ 'font-weight': { medium: value } }).errors).toEqual([]);
+    });
+
+    test.for([0, 1001, 550.5, -100, 'bold', '600px', '', '600; } body { color: red'])(
+      '%o is not a font weight',
+      (value) => {
+        const { css, errors } = build({ 'font-weight': { medium: value } });
+        expect(css).toBe('');
+        expect(errors).toEqual([
+          expect.objectContaining({ code: 'invalid-font-weight', path: 'font-weight.medium' }),
+        ]);
+      },
+    );
+
+    test("a weight that isn't one of the four names the closest one", () => {
+      expect(build({ 'font-weight': { medum: 600 } }).errors).toEqual([
+        expect.objectContaining({ code: 'unknown-token', suggestion: 'font-weight.medium' }),
+      ]);
+    });
+  });
+
   test('"default" is not a theme name, it resets to the defaults', () => {
     expect(buildTheme({}, { name: 'default' }).errors).toEqual([
       expect.objectContaining({ code: 'invalid-name' }),

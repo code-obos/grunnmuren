@@ -1,7 +1,7 @@
 import type { Meta } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 
-import { UNSAFE_Pagination as Pagination } from './pagination';
+import { Pagination } from './pagination';
 
 const meta = {
   title: 'Pagination',

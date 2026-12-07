@@ -90,6 +90,8 @@ const variants = cva({
         '**:data-[slot=carousel-items-container]:absolute **:data-[slot=carousel-items-container]:inset-x-0 **:data-[slot=carousel-items-container]:h-[inherit]',
         // Positions the carousel controls inside the carousel
         '*:data-[slot=carousel]:flex *:data-[slot=carousel]:items-end *:data-[slot=carousel]:justify-end **:data-[slot=carousel-controls]:z-10 **:data-[slot=carousel-controls]:mb-4',
+        // The media breaks out of the carousel, so its rounded corner only clipped the controls in the bottom right
+        '*:data-[slot=carousel]:rounded-none',
       ],
       'two-column': [
         'lg:items-center lg:*:col-span-6',

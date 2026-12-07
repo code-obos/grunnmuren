@@ -1,5 +1,58 @@
 # @obosbbl/grunnmuren-tailwind
 
+## 2.14.0
+
+### Minor Changes
+
+- febef86: Themes can set font weights (`--gm-font-weight-regular`, `-medium`, `-semibold`, `-bold`, or `font-weight.*` in `grunnmuren-theme`). `font-normal`, `font-medium`, `font-semibold`, `font-bold`, `strong` and prose follow them. The defaults are unchanged.
+
+### Patch Changes
+
+- a6d5a49: The quote mark on `blockquote` is OBOS Text and follows the blockquote's weight (medium), instead of OBOS Display.
+- a6d5a49: The step numbers in Stepper and inline `code` in prose are `font-medium` instead of `font-semibold`. OBOS Text has no semibold, so they rendered as a faked bold of Medium.
+- a6d5a49: Bold text in prose headings (`h1` to `h4`) uses the same weight token as the matching heading class (`--gm-heading-xl-font-weight` and so on) instead of the bold weight. OBOS Display only has semibold, so it already rendered the same, but now it follows a theme's heading weights.
+
+## 2.13.0
+
+### Minor Changes
+
+- 9fa86bc: `generateRole` takes `{ base: 'light' }` for roles with a light base and dark text on it, like warning. Without it the base is always pulled down to a dark colour with white text, which turns a light amber brown. The default is unchanged. `{ base: 'auto' }` picks between the two from the colour you give, so a yellow primary gets dark text and a dark warning gets white.
+
+## 2.12.0
+
+### Minor Changes
+
+- 0bd152f: `grunnmuren-theme` and `buildTheme` take a theme's fonts as `{ "font-family": { "text": "Assistant, sans-serif", "display": "..." } }`. A value is font names split by commas, and anything else, like a `;` or `url(`, is an `invalid-font-family` error, since it goes straight into the CSS. The `@font-face` rules for the files are still the app's own.
+- 4fc37ad: A theme can set its own fonts with `--gm-font-family` and `--gm-font-family-display`. `font-text` and `font-display` read them, and so does text without a font class inside the theme, e.g. `[data-theme='x'] { --gm-font-family: Assistant, sans-serif; }`. The app loads the font files itself. Without a theme the fonts are the same as before.
+
+## 2.11.0
+
+### Minor Changes
+
+- b5cb8fb: Add `--gm-blockquote-*` tokens. `blockquote` reads them and grows smoothly from 19px to 21px with the viewport instead of jumping at lg, with the quote mark and its column in em so they follow the text. A theme can set the tokens too.
+- 4307bb1: `heading-s` (and `h4` in `prose`) uses the display font in semibold, like `heading-xl`, `heading-l` and `heading-m`.
+- 4352d04: Add `--gm-radius-base`. Every `rounded-*` step is now a multiple of it, so a theme can round or square off the whole scale with one value, e.g. `[data-theme='x'] { --gm-radius-base: 0; }`. A theme can still set a single step like `--gm-radius-lg`. Without a theme every corner is the same as before.
+  
+  For now that's for themes written in CSS. `grunnmuren-theme` and the theme builder in the docs only do colours, and radius support there comes later.
+  
+  `<ProgressBar>` uses `rounded-sm` instead of `rounded`, which is the same size but follows the theme.
+- 81134dd: `grunnmuren-theme` and `buildTheme` take radius too: `{ "radius": { "base": "0.5rem" } }`, and single steps like `radius.lg`. A value is a length in rem, px or em, or `0`, and anything else is an `invalid-dimension` error. The radius tokens are listed in `tokens/themeable.json`, which is where other kinds of tokens, like fonts, go later.
+- b86eae3: A theme can set its own fonts with `--gm-font-family` and `--gm-font-family-display`. `font-text` and `font-display` read them, and so does text without a font class inside the theme, e.g. `[data-theme='x'] { --gm-font-family: Assistant, sans-serif; }`. The app loads the font files itself. Without a theme the fonts are the same as before.
+- 81134dd: Add `--gm-opacity-scrim` (0.25) and `--gm-color-scrim`, the neutral base colour at that opacity, with a `bg-scrim` utility. `<Modal>` and `<Drawer>` use it for the dimmed page behind them, which looks exactly as before. A theme can set the opacity, and `grunnmuren-theme` takes it as `{ "opacity": { "scrim": 0.4 } }`.
+- f4598cc: Add `--gm-space-base` (0.25rem), which Tailwind's `--spacing` now reads, so a theme tightens or loosens every `p-*`, `m-*`, `gap-*`, `w-*`, `h-*` and so on with one value. The `--gm-space-*` steps are worked out from it too, apart from `--gm-space-px`. Nothing changes without a theme. `grunnmuren-theme` takes it as `{ "spacing": { "base": "0.3125rem" } }`.
+
+### Patch Changes
+
+- 25c5f54: `footnote` is deprecated, use `description` instead. It has no design token and isn't in Figma. It still works as before, and is removed in the next major.
+  
+  `<FileUpload>` uses `description` for the file extension and size, so that text is 14px instead of 12px.
+- b5cb8fb: `description` reads the `--gm-description-*` tokens, so its line height is 21px like in Figma, instead of 22px (23px from lg). It also follows a theme that sets those tokens.
+- 96496e0: The touch targets in the components are at least `44px` (`min-h-[44px]` and `min-w-[44px]`) instead of the 11 step. They keep WCAG's minimum even if `--spacing` changes later, and grow with bigger text instead of cutting it off. The text in the secondary Tabs sits 2px higher, centred in the tab.
+- f02ed16: - `<VideoLoop>` and `<Carousel>` read the reduced motion preference with `useSyncExternalStore`, so a client-side render gets the right value straight away instead of on the next render.
+  - `<Carousel>` numbers its items without changing a variable during render.
+- c322108: `paragraph` and paragraphs in `prose` read the `--gm-paragraph-*` tokens, so their line height is now 24px instead of 26px, the same as in Figma. They also follow a theme that sets those tokens.
+- ff66218: `prose` reads the `--gm-paragraph-*` tokens on its root too, so its line height is 24px instead of 28px and lists line up with the paragraphs. A theme that changes the paragraph tokens reaches lists and other body text in `prose`, not just paragraphs.
+
 ## 2.10.0
 
 ### Minor Changes

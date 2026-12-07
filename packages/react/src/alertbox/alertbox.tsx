@@ -25,11 +25,11 @@ const alertVariants = cva({
     // Icon styles:
     '[&:has([data-slot=heading])>svg]:mt-0.5',
     // Heading styles:
-    '**:data-[slot=heading]:text-base **:data-[slot=heading]:leading-7 **:data-[slot=heading]:font-medium',
+    '**:data-[slot=heading]:paragraph **:data-[slot=heading]:font-medium',
     // Content styles:
-    '**:data-[slot=content]:text-sm **:data-[slot=content]:leading-6 [&:has([data-slot=heading])_[data-slot=content]]:col-span-full',
+    '**:data-[slot=content]:description [&:has([data-slot=heading])_[data-slot=content]]:col-span-full',
     // Footer styles:
-    '**:data-[slot=footer]:col-span-full **:data-[slot=footer]:text-xs **:data-[slot=footer]:leading-6 **:data-[slot=footer]:font-light',
+    '**:data-[slot=footer]:description **:data-[slot=footer]:col-span-full',
   ],
   variants: {
     /**
@@ -103,11 +103,15 @@ const Alertbox = ({
   const [isUncontrolledVisible, setIsUncontrolledVisible] = useState(true);
   const isVisible = isDismissed !== undefined ? !isDismissed : isUncontrolledVisible;
 
-  if (!isVisible) return;
+  if (!isVisible) {
+    return;
+  }
 
   const close = () => {
     setIsUncontrolledVisible(false);
-    if (onDismiss) onDismiss();
+    if (onDismiss) {
+      onDismiss();
+    }
   };
 
   const isInDevMode = process.env.NODE_ENV !== 'production';
@@ -140,7 +144,7 @@ const Alertbox = ({
       {isDismissable && (
         <button
           className={cx(
-            '-m-2 grid size-11 place-items-center rounded-xl',
+            '-m-2 grid min-h-[44px] min-w-[44px] place-items-center rounded-xl',
             'focus-visible:outline-focus cursor-pointer focus-visible:-outline-offset-8',
           )}
           onClick={close}
@@ -153,7 +157,7 @@ const Alertbox = ({
       {isExpandable && (
         <button
           className={cx(
-            'relative col-span-full row-start-2 -my-3 inline-flex max-w-fit cursor-pointer items-center gap-1 py-3 text-sm/6',
+            'description relative col-span-full row-start-2 -my-3 inline-flex max-w-fit cursor-pointer items-center gap-1 py-3',
             // Focus styles:
             'outline-none after:absolute after:inset-x-0 after:bottom-3 after:h-0',
             'focus-visible:after:bg-neutral-border-strong focus-visible:after:h-0.5',

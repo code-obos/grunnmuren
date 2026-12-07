@@ -153,7 +153,7 @@ function RootLayout() {
             <div className="flex items-center gap-3">
               {isPreview ? (
                 <>
-                  <span className="rounded bg-white/15 px-2 py-1 text-xs font-semibold tracking-wide text-white/90 uppercase">
+                  <span className="rounded bg-white/15 px-2 py-1 text-xs font-medium tracking-wide text-white/90 uppercase">
                     Preview aktiv
                   </span>
                   <form method="post" action="/api/preview">

@@ -23,7 +23,9 @@ const preview: Preview = {
       // this is how we pass data to the parent window. The parent sends a data request
       // that we respond to
       useEffect(() => {
-        if (context.viewMode === 'docs') return;
+        if (context.viewMode === 'docs') {
+          return;
+        }
 
         const messageHandler = (event: MessageEvent) => {
           if (!ALLOWED_MESSAGE_ORIGINS.has(event.origin)) {

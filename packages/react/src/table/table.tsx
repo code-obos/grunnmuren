@@ -96,7 +96,9 @@ function ScrollWrapper({ children }: { children: React.ReactNode }) {
   const handleScroll = useCallback(
     (direction: ScrollDirection) => {
       const container = scrollContainerRef.current;
-      if (!container) return;
+      if (!container) {
+        return;
+      }
 
       const scrollAmount = container.clientWidth * 0.8;
       container.scrollBy({
@@ -223,7 +225,7 @@ function TableColumn(props: TableColumnProps) {
         className,
         'group/column',
         'data-allows-sorting:cursor-pointer',
-        'text-neutral-text-default px-4 py-3 text-left text-sm font-medium',
+        'text-neutral-text-default description px-4 py-3 text-left font-medium',
         'data-focus-visible:outline-focus-inset',
         '[&_:not([data-slot=table-column-resizer]):focus-visible]:outline-focus-offset',
         'min-w-fit whitespace-nowrap',
@@ -263,7 +265,7 @@ const TableColumnResizer = ({ className, ...restProps }: TableColumnResizerProps
     {...restProps}
     className={cx(
       className,
-      '-my-3 -mr-4.5 size-11 flex-none',
+      '-my-3 -mr-4.5 size-[44px] flex-none',
       'cursor-ew-resize',
       'after:bg-neutral-border-strong relative after:absolute after:inset-y-2 after:right-5 after:w-px',
       'data-focused:after:outline-focus-offset',
@@ -301,7 +303,7 @@ function TableCell(props: TableCellProps) {
       {...restProps}
       className={cx(
         className,
-        'text-neutral-text-default px-4 py-3 text-sm/relaxed',
+        'text-neutral-text-default description px-4 py-3',
         'min-w-fit whitespace-nowrap',
         'align-top',
         'data-focus-visible:outline-focus-inset',

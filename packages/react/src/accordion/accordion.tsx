@@ -79,13 +79,13 @@ function AccordionItem(props: AccordionItemProps) {
             HeadingContext,
             {
               // Negative margin to strech the button to the entire with of the accordion (to support containers with a background color)
-              className: 'font-medium leading-7 -mx-3.5 text-base',
+              className: 'paragraph font-medium -mx-3.5',
               // Supply a default level here to make this typecheck ok. Will be overwritten with the consumers set heading level anyways
               level: 3,
               _innerWrapper: (children) => (
                 <DisclosureButton
                   // Use outline with offset as focus indicator, this does not cover the left sky border on the expanded content and works with or without a background color on the accordion container
-                  className="focus-visible:outline-focus-inset! flex min-h-11 w-full gap-1.5 rounded-lg p-3.5 text-left"
+                  className="focus-visible:outline-focus-inset! flex min-h-[44px] w-full gap-1.5 rounded-lg p-3.5 text-left"
                   type="button"
                   withChevron
                   id={buttonId}
@@ -100,8 +100,10 @@ function AccordionItem(props: AccordionItemProps) {
             {
               className:
                 // Uses pseudo elements for vertical padding, since that doesn't affect the height when the accordion is closed
-                'text-sm font-light leading-6 px-3.5 data-[expanded]:after:h-3.5 relative overflow-hidden border-primary-border-subtle border-l-[3px] before:relative before:block before:h-1.5 after:relative after:block after:h-1.5',
+                'description px-3.5 data-[expanded]:after:h-3.5 relative overflow-hidden border-primary-border-subtle border-l-[3px] before:relative before:block before:h-1.5 after:relative after:block after:h-1.5',
               _outerWrapper: (children) => (
+                // DisclosurePanel renders its own element, role="region" is the supported way to make it one
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
                 <DisclosurePanel aria-labelledby={buttonId} role="region">
                   {children}
                 </DisclosurePanel>

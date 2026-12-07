@@ -64,21 +64,21 @@ export function DisplayStep({ onPrevious, sampleData }: StepProps) {
         {sampleData.firstName} {sampleData.lastName}
       </p>
       <p>
-        <span className="block font-semibold sm:inline">Født:</span> {sampleData.birthdate}
+        <span className="block font-medium sm:inline">Født:</span> {sampleData.birthdate}
       </p>
       <p>
-        <span className="block font-semibold sm:inline">Mobil:</span> {sampleData.phone}
+        <span className="block font-medium sm:inline">Mobil:</span> {sampleData.phone}
       </p>
       <p>
-        <span className="block font-semibold sm:inline">E-post:</span> {sampleData.email}
+        <span className="block font-medium sm:inline">E-post:</span> {sampleData.email}
       </p>
       <p>
-        <span className="block font-semibold sm:inline">Adresse:</span>{' '}
+        <span className="block font-medium sm:inline">Adresse:</span>{' '}
         {sampleData.address.streetAddress} {sampleData.address.houseNumber},{' '}
         {sampleData.address.postalCode}{' '}
       </p>
       <p>
-        <span className="block font-semibold sm:inline">c/o:</span> {sampleData.careOfName}
+        <span className="block font-medium sm:inline">c/o:</span> {sampleData.careOfName}
       </p>
     </>
   );
@@ -178,19 +178,19 @@ export function DisplayStep({ onPrevious, sampleData }: StepProps) {
               {sampleData.firstName} {sampleData.lastName}
             </p>
             <p>
-              <span className="block font-semibold sm:inline">Født:</span> {sampleData.birthdate}
+              <span className="block font-medium sm:inline">Født:</span> {sampleData.birthdate}
             </p>
             <p>
-              <span className="block font-semibold sm:inline">Mobil:</span> {sampleData.phone}
+              <span className="block font-medium sm:inline">Mobil:</span> {sampleData.phone}
             </p>
             <div className="mt-4 flex flex-col gap-1">
               <p className="heading-xs">Foresatt</p>
               <p>
-                <span className="block font-semibold sm:inline">Navn:</span>{' '}
+                <span className="block font-medium sm:inline">Navn:</span>{' '}
                 {sampleData.guardianFirstName} {sampleData.guardianLastName}
               </p>
               <p>
-                <span className="block font-semibold sm:inline">Mobil:</span>{' '}
+                <span className="block font-medium sm:inline">Mobil:</span>{' '}
                 {sampleData.guardianPhone}
               </p>
             </div>
@@ -232,10 +232,10 @@ export function DisplayStep({ onPrevious, sampleData }: StepProps) {
               </Link>{' '}
               <p className="mb-6">Feilkoden under vil brukes i henvendelsen din.</p>
               <p>
-                <span className="font-semibold">Feilkode:</span>
+                <span className="font-medium">Feilkode:</span>
                 <code>101</code>
               </p>
-              <Footer>{new Date().toISOString()}</Footer>
+              <Footer>2025-01-01T12:00:00.000Z</Footer>
             </Content>
           </Alertbox>
         </ExampleBlock>

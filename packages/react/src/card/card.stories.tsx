@@ -164,7 +164,7 @@ export const CardWithCoveringIllustration = () => (
         <small className="description">Bjerke - Oslo</small>
       </div>
       <small className="description -order-1">Forhåndsvarsling - Saksnr. F0347565</small>
-      <p className="font-semibold">100 m² | Prisantydning 9 600 000 kr</p>
+      <p className="font-medium">100 m² | Prisantydning 9 600 000 kr</p>
       <p className="flex gap-x-1.5">
         <House /> Rekkehus/småhus
       </p>
@@ -269,7 +269,7 @@ export const ClickableWithOtherClickableElements = () => (
           <small className="description">Bjerke - Oslo</small>
         </div>
         <small className="description -order-1">Forhåndsvarsling - Saksnr. F0347565</small>
-        <p className="font-semibold">100 m² | Prisantydning 9 600 000 kr</p>
+        <p className="font-medium">100 m² | Prisantydning 9 600 000 kr</p>
         <p className="flex gap-x-1.5">
           <House /> Rekkehus/småhus
         </p>
@@ -307,7 +307,7 @@ export const ClickableWithOtherClickableElementsAndBackgroundColor = () => (
         <small className="description">Bjerke - Oslo</small>
       </div>
       <small className="description -order-1">Forhåndsvarsling - Saksnr. F0347565</small>
-      <p className="font-semibold">100 m² | Prisantydning 9 600 000 kr</p>
+      <p className="font-medium">100 m² | Prisantydning 9 600 000 kr</p>
       <p className="flex gap-x-1.5">
         <House /> Rekkehus/småhus
       </p>
@@ -348,7 +348,7 @@ export const ClickableWithBadge = () => (
         <small className="description">Bjerke - Oslo</small>
       </div>
       <small className="description -order-1">Forhåndsvarsling - Saksnr. F0347565</small>
-      <p className="font-semibold">100 m² | Prisantydning 9 600 000 kr</p>
+      <p className="font-medium">100 m² | Prisantydning 9 600 000 kr</p>
       <p className="flex gap-x-1.5">
         <House /> Rekkehus/småhus
       </p>
@@ -389,7 +389,7 @@ export const ClickableWithBadgeRight = () => (
         <small className="description">Bjerke - Oslo</small>
       </div>
       <small className="description -order-1">Forhåndsvarsling - Saksnr. F0347565</small>
-      <p className="font-semibold">100 m² | Prisantydning 9 600 000 kr</p>
+      <p className="font-medium">100 m² | Prisantydning 9 600 000 kr</p>
       <p className="flex gap-x-1.5">
         <House /> Rekkehus/småhus
       </p>

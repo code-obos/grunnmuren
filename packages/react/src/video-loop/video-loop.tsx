@@ -45,6 +45,8 @@ export const VideoLoop = ({ src, format, alt, poster, className }: VideoLoopProp
 
   useEffect(() => {
     if (prefersReducedMotion === false) {
+      // Starts the video element, an external system, and play() has to set state to hide the button
+      // oxlint-disable-next-line react/set-state-in-effect
       play();
     } else if (prefersReducedMotion) {
       pause();
@@ -91,8 +93,11 @@ export const VideoLoop = ({ src, format, alt, poster, className }: VideoLoopProp
         poster={poster}
         preload="metadata"
         onClick={togglePlayback}
-        // The browser can pause the video on its own (e.g. iOS when it scrolls out of view), so the state follows the element
-        onPlaying={() => setIsPlaying(true)}
+        // The browser can pause and resume the video on its own (iOS out of view, background tabs), so the state follows the element
+        onPlaying={() => {
+          setIsPlaying(true);
+          setShouldPlay(true);
+        }}
         onPause={() => {
           setIsPlaying(false);
           setShouldPlay(false);
