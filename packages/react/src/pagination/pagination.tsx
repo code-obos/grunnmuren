@@ -206,4 +206,4 @@ const PageItem = ({ page, isActive, isOuter, getItemHref, onChange }: PageItemPr
   );
 };
 
-export { Pagination as UNSAFE_Pagination, type PaginationProps as UNSAFE_PaginationProps };
+export { Pagination, type PaginationProps };
