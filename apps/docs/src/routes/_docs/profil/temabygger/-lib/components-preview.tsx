@@ -42,7 +42,7 @@ import {
   TagList,
   TextArea,
   TextField,
-  UNSAFE_Pagination as Pagination,
+  Pagination,
   UNSAFE_Step as Step,
   UNSAFE_Stepper as Stepper,
   UNSAFE_Table as Table,
@@ -305,7 +305,7 @@ const Gallery = ({ role }: { role: BrandRole }) => {
         </TagGroup>
       </Section>
 
-      <Section title="Faner, steg og sider" components="Tabs · Stepper* · Pagination*">
+      <Section title="Faner, steg og sider" components="Tabs · Stepper* · Pagination">
         <Tabs defaultSelectedKey="leilighet">
           <TabList aria-label="Boligtyper">
             <Tab id="leilighet">Leilighet</Tab>
