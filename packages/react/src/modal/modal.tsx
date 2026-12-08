@@ -28,23 +28,25 @@ type DialogTriggerProps = RACDialogTriggerProps;
 
 const DialogTrigger = (props: DialogTriggerProps) => <RACDialogTrigger {...props} />;
 
-type ModalOverlayProps = Omit<RACModalOverlayProps, 'isDismissable' | 'style'> & {
-  /** Additional style properties for the element. */
+type ModalOverlayProps = Omit<
+  RACModalOverlayProps,
+  'isDismissable' | 'isKeyboardDismissDisabled' | 'style'
+> & {
+  /** Additional style properties for the modal element. */
   style?: React.CSSProperties;
   /** @default 10 Controls the z-index of the modal overlay */
   zIndex?: number;
-  /** @default true Makes the modal dismissable */
+  /** @default true Makes the modal dismissable by clicking outside it */
   isDismissable?: boolean;
+  /** Whether pressing the escape key to close the modal should be disabled. Defaults to `!isDismissable`. */
+  isKeyboardDismissDisabled?: boolean;
   /** @default false When true, the modal takes up the full screen */
   fullscreen?: boolean;
 };
 
-const _ModalOverlay = ({
-  style = {},
-  zIndex = 10,
-  fullscreen,
-  ...restProps
-}: ModalOverlayProps) => (
+type _ModalOverlayProps = Omit<ModalOverlayProps, 'className' | 'style'>;
+
+const _ModalOverlay = ({ zIndex = 10, fullscreen, ...restProps }: _ModalOverlayProps) => (
   <RACModalOverlay
     {...restProps}
     className={({ isEntering, isExiting }) =>
@@ -57,20 +59,27 @@ const _ModalOverlay = ({
         'motion-reduce:animate-none',
       )
     }
-    style={{ zIndex, ...style }}
+    style={{ zIndex }}
   />
 );
 
 type ModalProps = ModalOverlayProps;
 
 const Modal = ({
+  // Props that only take effect on the overlay. React Aria ignores them on a Modal nested in a ModalOverlay.
   isDismissable = true,
+  isKeyboardDismissDisabled = !isDismissable,
   isOpen,
   onOpenChange,
   defaultOpen,
-  className,
+  shouldCloseOnInteractOutside,
+  restoreFocus,
+  isEntering,
+  isExiting,
+  UNSTABLE_portalContainer,
   zIndex,
   fullscreen = false,
+  className,
   ...restProps
 }: ModalProps) => (
   <_ModalOverlay
@@ -78,19 +87,24 @@ const Modal = ({
     onOpenChange={onOpenChange}
     defaultOpen={defaultOpen}
     isDismissable={isDismissable}
-    isKeyboardDismissDisabled={!isDismissable}
+    isKeyboardDismissDisabled={isKeyboardDismissDisabled}
+    shouldCloseOnInteractOutside={shouldCloseOnInteractOutside}
+    restoreFocus={restoreFocus}
+    isEntering={isEntering}
+    isExiting={isExiting}
+    UNSTABLE_portalContainer={UNSTABLE_portalContainer}
     zIndex={zIndex}
     fullscreen={fullscreen}
   >
     <RACModal
       {...restProps}
-      className={({ isEntering, isExiting }) =>
+      className={(renderProps) =>
         cx(
-          className,
-          'bg-neutral-surface-default overflow-auto text-left shadow-xl',
+          typeof className === 'function' ? className(renderProps) : className,
+          'bg-neutral-surface-default overflow-auto text-start shadow-xl',
           fullscreen ? 'fixed inset-0' : 'w-full max-w-md rounded-2xl align-middle',
-          isEntering && 'zoom-in-95 animate-in duration-300 ease-out',
-          isExiting && 'zoom-out-95 animate-out duration-200 ease-in',
+          renderProps.isEntering && 'zoom-in-95 animate-in duration-300 ease-out',
+          renderProps.isExiting && 'zoom-out-95 animate-out duration-200 ease-in',
           // Using the motion-safe class does not work, so we use motion-reduce to overwrite instead
           'motion-reduce:animate-none',
         )
@@ -143,8 +157,11 @@ const HeaderTitle = ({ children }: { children: React.ReactNode }) => {
 };
 
 type DialogProps = RACDialogProps & {
-  children: React.ReactNode;
+  children: NonNullable<RACDialogProps['children']>;
 };
+
+const renderChildren = (children: DialogProps['children'], close: () => void) =>
+  typeof children === 'function' ? children({ close }) : children;
 
 const Dialog = ({ className, children, ...restProps }: DialogProps) => {
   // Inside a Drawer the dialog is the sheet's content and its scroll container. The padding then
@@ -187,7 +204,11 @@ const Dialog = ({ className, children, ...restProps }: DialogProps) => {
           ]}
         >
           <HeaderTitle>
-            {isInDrawer ? <div className={layout}>{children}</div> : children}
+            {isInDrawer ? (
+              <div className={layout}>{renderChildren(children, close)}</div>
+            ) : (
+              renderChildren(children, close)
+            )}
           </HeaderTitle>
         </Provider>
       )}
