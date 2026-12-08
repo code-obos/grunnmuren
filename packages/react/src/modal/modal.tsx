@@ -15,10 +15,12 @@ import {
   ModalOverlay as RACModalOverlay,
   type ModalOverlayProps as RACModalOverlayProps,
 } from 'react-aria-components/Modal';
+import { SheetContent as RACSheetContent } from 'react-aria-components/Sheet';
 import { DEFAULT_SLOT, Provider, useSlottedContext } from 'react-aria-components/slots';
 
 import { ButtonContext } from '../button';
 import { HeaderContext, HeadingContext } from '../content';
+import { _DrawerContext } from '../drawer/drawer';
 import { translations } from '../translations';
 import { useLocale } from '../use-locale';
 
@@ -144,44 +146,54 @@ type DialogProps = RACDialogProps & {
   children: React.ReactNode;
 };
 
-const Dialog = ({ className, children, ...restProps }: DialogProps) => (
-  <RACDialog
-    {...restProps}
-    className={cx(
-      className,
-      'relative flex flex-col gap-y-5 p-4 outline-none',
-      // Header
-      '**:data-[slot=header]:flex **:data-[slot=header]:items-center **:data-[slot=header]:justify-between **:data-[slot=header]:gap-x-2',
-      // Footer
-      '**:data-[slot=footer]:flex **:data-[slot=footer]:gap-x-2',
-    )}
-  >
-    {({ close }) => (
-      <Provider
-        values={[
-          [
-            RACButtonContext,
-            {
-              // This is necessary to support multiple close buttons
-              slots: {
-                // We need to define default slot in order to also support non-slotted buttons (i.e. buttons without slot prop)
-                [DEFAULT_SLOT]: {
-                  className: 'w-fit',
-                },
-                close: {
-                  onPress: close,
-                  className: 'w-fit',
+const Dialog = ({ className, children, ...restProps }: DialogProps) => {
+  // Inside a Drawer the dialog is the sheet's content and its scroll container. The padding then
+  // moves to an inner wrapper, since sticky headers and footers stop at the scroll container's padding.
+  const isInDrawer = useContext(_DrawerContext);
+  const DialogElement = isInDrawer ? RACSheetContent : RACDialog;
+  const layout = 'flex flex-col gap-y-5 p-4';
+  return (
+    <DialogElement
+      {...restProps}
+      className={cx(
+        className,
+        'relative outline-none',
+        isInDrawer ? 'overflow-y-auto' : layout,
+        // Header
+        '**:data-[slot=header]:flex **:data-[slot=header]:items-center **:data-[slot=header]:justify-between **:data-[slot=header]:gap-x-2',
+        // Footer
+        '**:data-[slot=footer]:flex **:data-[slot=footer]:gap-x-2',
+      )}
+    >
+      {({ close }) => (
+        <Provider
+          values={[
+            [
+              RACButtonContext,
+              {
+                // This is necessary to support multiple close buttons
+                slots: {
+                  // We need to define default slot in order to also support non-slotted buttons (i.e. buttons without slot prop)
+                  [DEFAULT_SLOT]: {
+                    className: 'w-fit',
+                  },
+                  close: {
+                    onPress: close,
+                    className: 'w-fit',
+                  },
                 },
               },
-            },
-          ],
-        ]}
-      >
-        <HeaderTitle>{children}</HeaderTitle>
-      </Provider>
-    )}
-  </RACDialog>
-);
+            ],
+          ]}
+        >
+          <HeaderTitle>
+            {isInDrawer ? <div className={layout}>{children}</div> : children}
+          </HeaderTitle>
+        </Provider>
+      )}
+    </DialogElement>
+  );
+};
 
 /**
  * Reset the ButtonContext from react-aria-components that Dialog provides

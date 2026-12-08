@@ -53,7 +53,7 @@ export const Left: Story = {
     <div className="p-4">
       <DialogTrigger>
         <Button>Åpne fra venstre</Button>
-        <Drawer placement="left">
+        <Drawer position="left">
           <Dialog>
             <Header>
               <Heading level={2}>Filter</Heading>
@@ -73,7 +73,7 @@ export const Top: Story = {
     <div className="p-4">
       <DialogTrigger>
         <Button>Åpne fra toppen</Button>
-        <Drawer placement="top">
+        <Drawer position="top">
           <Dialog>
             <Header>
               <Heading level={2}>Varsel</Heading>
@@ -93,7 +93,7 @@ export const Bottom: Story = {
     <div className="p-4">
       <DialogTrigger>
         <Button>Åpne fra bunnen</Button>
-        <Drawer placement="bottom">
+        <Drawer position="bottom">
           <Dialog>
             <Header>
               <Heading level={2}>Detaljer</Heading>
@@ -172,7 +172,7 @@ export const NotDismissable: Story = {
     return (
       <div className="p-4">
         <Button onPress={() => setIsOpen(true)}>Åpne</Button>
-        <Drawer isOpen={isOpen} onOpenChange={setIsOpen} isDismissable={false}>
+        <Drawer isOpen={isOpen} onOpenChange={setIsOpen} preventDismissal>
           <Dialog>
             <Header>
               <Heading level={2}>Bekreft handlingen</Heading>
