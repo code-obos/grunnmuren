@@ -30,7 +30,8 @@ const DialogTrigger = (props: DialogTriggerProps) => <RACDialogTrigger {...props
 
 type ModalOverlayProps = Omit<
   RACModalOverlayProps,
-  'isDismissable' | 'isKeyboardDismissDisabled' | 'style'
+  // UNSTABLE_portalContainer is deprecated, use a parent UNSAFE_PortalProvider instead
+  'isDismissable' | 'isKeyboardDismissDisabled' | 'style' | 'UNSTABLE_portalContainer'
 > & {
   /** Additional style properties for the modal element. */
   style?: React.CSSProperties;
@@ -76,7 +77,6 @@ const Modal = ({
   restoreFocus,
   isEntering,
   isExiting,
-  UNSTABLE_portalContainer,
   zIndex,
   fullscreen = false,
   className,
@@ -92,7 +92,6 @@ const Modal = ({
     restoreFocus={restoreFocus}
     isEntering={isEntering}
     isExiting={isExiting}
-    UNSTABLE_portalContainer={UNSTABLE_portalContainer}
     zIndex={zIndex}
     fullscreen={fullscreen}
   >
