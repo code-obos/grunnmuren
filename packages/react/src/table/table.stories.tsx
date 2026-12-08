@@ -1,5 +1,5 @@
 import type { Meta } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { Content } from '../content';
 import {
@@ -152,6 +152,41 @@ export const Simple = () => (
     </TableBody>
   </Table>
 );
+
+/**
+ * Table has no caption component: React Aria does not accept a `<caption>` as a
+ * child. Label the table with `aria-labelledby` pointing at a visible heading instead.
+ */
+export const LabelledByHeading = () => {
+  const headingId = useId();
+
+  return (
+    <>
+      <h3 id={headingId} className="mb-3 px-4 text-sm font-medium">
+        Eiendomsforvaltere i Oslo
+      </h3>
+      <Table aria-labelledby={headingId}>
+        <TableHeader>
+          <TableColumn>Navn</TableColumn>
+          <TableColumn>E-post</TableColumn>
+          <TableColumn>Område</TableColumn>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>Kari Hansen</TableCell>
+            <TableCell>kari.hansen@obos.no</TableCell>
+            <TableCell>Grünerløkka</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>Lars Olsen</TableCell>
+            <TableCell>lars.olsen@obos.no</TableCell>
+            <TableCell>Frogner</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </>
+  );
+};
 
 export const ZebraVariant = () => (
   <Table aria-label="Eiendomsforvaltere med zebra-stripete rader" variant="zebra-striped">
