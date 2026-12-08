@@ -1,86 +1,79 @@
-import { cva, cx, type VariantProps } from 'cva';
+import { cva } from 'cva';
+import { createContext } from 'react';
 import {
-  Modal as RACModal,
-  ModalOverlay as RACModalOverlay,
-  type ModalOverlayProps as RACModalOverlayProps,
-} from 'react-aria-components/Modal';
+  Sheet as RACSheet,
+  SheetBackdrop as RACSheetBackdrop,
+  SheetOverlay as RACSheetOverlay,
+  type SheetOverlayProps as RACSheetOverlayProps,
+  type SheetProps as RACSheetProps,
+} from 'react-aria-components/Sheet';
+
+/**
+ * Lets `Dialog` render React Aria's `SheetContent` instead of a plain `Dialog`
+ * when it sits inside a `Drawer`. The sheet needs that element to know when it
+ * has been swiped off screen, so consumers keep writing `<Drawer><Dialog>`.
+ */
+export const _DrawerContext = createContext(false);
 
 const drawerVariants = cva({
   base: [
-    'bg-neutral-surface-default fixed overflow-auto text-left shadow-xl',
-    'motion-reduce:animate-none',
+    'bg-neutral-surface-default flex flex-col text-left shadow-xl outline-none',
+    // Lets the dialog inside shrink to the max height and scroll on its own
+    '*:min-h-0',
   ],
   variants: {
-    placement: {
-      right: 'top-0 right-0 h-dvh w-full max-w-md rounded-l-2xl',
-      left: 'top-0 left-0 h-dvh w-full max-w-md rounded-r-2xl',
-      top: 'inset-x-0 top-0 max-h-[80dvh] w-full rounded-b-2xl',
-      bottom: 'inset-x-0 bottom-0 max-h-[80dvh] w-full rounded-t-2xl',
-    },
-    isEntering: {
-      true: 'animate-in duration-300 ease-out',
-    },
-    isExiting: {
-      true: 'animate-out duration-200 ease-in',
+    // `start` and `end` are already resolved to `left` or `right` here
+    position: {
+      right: 'h-dvh w-full max-w-md rounded-l-2xl',
+      left: 'h-dvh w-full max-w-md rounded-r-2xl',
+      top: 'max-h-[80dvh] w-full rounded-b-2xl',
+      bottom: 'max-h-[80dvh] w-full rounded-t-2xl',
+      center: '',
     },
   },
-  compoundVariants: [
-    { placement: 'right', isEntering: true, className: 'slide-in-from-right' },
-    { placement: 'right', isExiting: true, className: 'slide-out-to-right' },
-    { placement: 'left', isEntering: true, className: 'slide-in-from-left' },
-    { placement: 'left', isExiting: true, className: 'slide-out-to-left' },
-    { placement: 'top', isEntering: true, className: 'slide-in-from-top' },
-    { placement: 'top', isExiting: true, className: 'slide-out-to-top' },
-    { placement: 'bottom', isEntering: true, className: 'slide-in-from-bottom' },
-    { placement: 'bottom', isExiting: true, className: 'slide-out-to-bottom' },
-  ],
 });
 
-type DrawerProps = Omit<RACModalOverlayProps, 'isDismissable' | 'style'> &
-  Pick<VariantProps<typeof drawerVariants>, 'placement'> & {
-    /** Additional style properties for the element. */
+type DrawerProps = Omit<RACSheetOverlayProps, 'position' | 'className' | 'style' | 'children'> &
+  Pick<RACSheetProps, 'children'> & {
+    /**
+     * The edge the drawer slides in from. `start` and `end` are mirrored in right-to-left locales.
+     * @default 'right'
+     */
+    position?: Exclude<RACSheetOverlayProps['position'], 'center'>;
+    /** Additional CSS className for the drawer panel. */
+    className?: string;
+    /** Additional style properties for the overlay. */
     style?: React.CSSProperties;
     /** @default 10 Controls the z-index of the drawer overlay */
     zIndex?: number;
-    /** @default true Makes the drawer dismissable */
-    isDismissable?: boolean;
   };
 
 const Drawer = ({
-  isDismissable = true,
-  isOpen,
-  onOpenChange,
-  defaultOpen,
+  position = 'right',
   className,
   zIndex = 10,
-  placement = 'right',
   style = {},
+  children,
   ...restProps
 }: DrawerProps) => (
-  <RACModalOverlay
-    isOpen={isOpen}
-    onOpenChange={onOpenChange}
-    defaultOpen={defaultOpen}
-    isDismissable={isDismissable}
-    isKeyboardDismissDisabled={!isDismissable}
-    style={{ zIndex, ...style }}
-    className={({ isEntering, isExiting }) =>
-      cx(
-        'bg-scrim fixed inset-0 backdrop-blur-sm',
-        isEntering && 'fade-in animate-in duration-300 ease-out',
-        isExiting && 'fade-out animate-out duration-200 ease-in',
-        // Using the motion-safe class does not work, so we use motion-reduce to overwrite instead
-        'motion-reduce:animate-none',
-      )
-    }
-  >
-    <RACModal
-      {...restProps}
-      className={({ isEntering, isExiting }) =>
-        drawerVariants({ placement, isEntering, isExiting, className })
-      }
+  <RACSheetOverlay {...restProps} position={position} style={{ zIndex, ...style }}>
+    <RACSheetBackdrop
+      className="bg-scrim backdrop-blur-sm"
+      // Fades the backdrop in step with the sheet, also while the user swipes it away
+      swipeAnimation="gm-drawer-backdrop"
     />
-  </RACModalOverlay>
+    <RACSheet
+      className={({ position: resolvedPosition }) =>
+        drawerVariants({ position: resolvedPosition, className })
+      }
+    >
+      {(renderProps) => (
+        <_DrawerContext.Provider value={true}>
+          {typeof children === 'function' ? children(renderProps) : children}
+        </_DrawerContext.Provider>
+      )}
+    </RACSheet>
+  </RACSheetOverlay>
 );
 
 export { Drawer as UNSAFE_Drawer, type DrawerProps as UNSAFE_DrawerProps };

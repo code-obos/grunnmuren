@@ -617,3 +617,10 @@
     }
   }
 }
+
+/* Drives the Drawer backdrop as the sheet slides in, out and is swiped (see Sheet's `swipeAnimation`) */
+@keyframes gm-drawer-backdrop {
+  from {
+    opacity: 0;
+  }
+}
