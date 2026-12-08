@@ -3,7 +3,7 @@
 '@obosbbl/grunnmuren-tailwind': patch
 ---
 
-`UNSAFE_Drawer` is now built on react-aria-components `Sheet`, so it can be swiped away (on touch, and with a trackpad or mouse wheel on desktop). Requires `react-aria-components` 1.23.
+`UNSAFE_Drawer` is now built on react-aria-components `Sheet`, so it can be swiped away (on touch, and with a trackpad or mouse wheel on desktop). Requires `react-aria-components` 1.23. If your app also depends on it directly, bump it too so you don't end up with two copies (`pnpm why react-aria-components` shows it).
 
 Breaking: `Drawer` now takes Sheet's own props instead of our Modal-style ones.
 
