@@ -3,15 +3,15 @@ import { useState } from 'react';
 
 import { Content } from '../content';
 import {
-  UNSAFE_Table as Table,
-  UNSAFE_TableBody as TableBody,
-  UNSAFE_TableCell as TableCell,
-  UNSAFE_TableColumn as TableColumn,
-  UNSAFE_TableColumnResizer as TableColumnResizer,
-  UNSAFE_ResizableTableContainer as ResizableTableContainer,
-  UNSAFE_TableHeader as TableHeader,
-  UNSAFE_TableRow as TableRow,
-  type UNSAFE_SortDescriptor as SortDescriptor,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableColumnResizer,
+  ResizableTableContainer,
+  TableHeader,
+  TableRow,
+  type SortDescriptor,
 } from './table';
 
 const meta = {

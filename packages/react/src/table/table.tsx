@@ -334,32 +334,22 @@ function TableCell(props: TableCellProps) {
   );
 }
 
-// Deprecated aliases kept for backwards compatibility during the UNSAFE_ phase.
-// Remove these once the Table component is stabilized and the UNSAFE_ prefix
-// is dropped.
-/** @deprecated Use `UNSAFE_ResizableTableContainer` instead. */
-const UNSAFE_TableContainer = ResizableTableContainer;
-/** @deprecated Use `UNSAFE_ResizableTableContainerProps` instead. */
-type UNSAFE_TableContainerProps = ResizableTableContainerProps;
-
 export {
-  TableColumnResizer as UNSAFE_TableColumnResizer,
-  Table as UNSAFE_Table,
-  TableBody as UNSAFE_TableBody,
-  TableCell as UNSAFE_TableCell,
-  TableColumn as UNSAFE_TableColumn,
-  ResizableTableContainer as UNSAFE_ResizableTableContainer,
-  UNSAFE_TableContainer,
-  TableHeader as UNSAFE_TableHeader,
-  TableRow as UNSAFE_TableRow,
-  type SortDescriptor as UNSAFE_SortDescriptor,
-  type TableColumnResizerProps as UNSAFE_TableColumnResizerProps,
-  type TableBodyProps as UNSAFE_TableBodyProps,
-  type TableCellProps as UNSAFE_TableCellProps,
-  type TableColumnProps as UNSAFE_TableColumnProps,
-  type ResizableTableContainerProps as UNSAFE_ResizableTableContainerProps,
-  type UNSAFE_TableContainerProps,
-  type TableHeaderProps as UNSAFE_TableHeaderProps,
-  type TableProps as UNSAFE_TableProps,
-  type TableRowProps as UNSAFE_TableRowProps,
+  TableColumnResizer,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  ResizableTableContainer,
+  TableHeader,
+  TableRow,
+  type SortDescriptor,
+  type TableColumnResizerProps,
+  type TableBodyProps,
+  type TableCellProps,
+  type TableColumnProps,
+  type ResizableTableContainerProps,
+  type TableHeaderProps,
+  type TableProps,
+  type TableRowProps,
 };
