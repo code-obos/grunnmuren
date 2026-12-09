@@ -54,6 +54,11 @@ type ToggletipContentProps = Omit<RACPopoverProps, 'children' | 'className'> & {
   children: React.ReactNode;
   /** Additional class name for the popover. */
   className?: string;
+  /**
+   * Distance in px between the trigger and the popover.
+   * @default 8
+   */
+  offset?: number;
 };
 
 /** The popover content of the toggletip: a `Dialog` (with `aria-label`) and a close button. */
@@ -65,7 +70,7 @@ const ToggletipContent = ({
 }: ToggletipContentProps) => {
   const locale = useLocale();
   return (
-    <RACPopover {...restProps} className={cx('gm-toggletip', className)} offset={8}>
+    <RACPopover offset={8} {...restProps} className={cx('gm-toggletip', className)}>
       <RACOverlayArrow data-slot="toggletip-arrow" />
       <RACDialog aria-label={ariaLabel} data-slot="toggletip-dialog">
         {({ close }) => (
