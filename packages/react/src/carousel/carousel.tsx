@@ -19,12 +19,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ButtonContext as RACButtonContext } from 'react-aria-components/Button';
 import { DEFAULT_SLOT, Provider } from 'react-aria-components/slots';
 
 import { Button, ButtonContext, type ButtonProps } from '../button';
 import { MediaContext } from '../content';
 import { HeroContext } from '../hero';
-import { _ModalButtonContextReset } from '../modal/modal';
 import { translations } from '../translations';
 import { useLocale } from '../use-locale';
 import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
@@ -336,46 +336,44 @@ const Carousel = ({
       ref={carouselRef}
       onKeyDown={handleKeyDown}
     >
-      {/* Reset the ButtonContext from react-aria-components that Dialog
-          provides (only allows "close" slot) so the Carousel can set up
-          its own "prev" / "next" button slots. */}
-      <_ModalButtonContextReset>
-        <Provider
-          values={[
-            [
-              CarouselContext,
-              {
-                slidesInView,
-                '~emblaRef': emblaRef,
-                orientation,
-                '~shouldUseAriaCarouselPattern': shouldUseAriaCarouselPattern,
-              },
-            ],
-            [
-              ButtonContext,
-              {
-                slots: {
-                  [DEFAULT_SLOT]: {},
-                  prev: {
-                    'aria-label': translations.previous[locale],
-                    isDisabled: !canScrollPrev,
-                    onPress: handlePrevPress,
-                    ...nextPrevStyles,
-                  },
-                  next: {
-                    'aria-label': translations.next[locale],
-                    isDisabled: !canScrollNext,
-                    onPress: handleNextPress,
-                    ...nextPrevStyles,
-                  },
+      <Provider
+        values={[
+          // Reset any parent RAC ButtonContext with fixed slots (e.g. Dialog's "close"). Our Button forwards
+          // `slot` to the RAC Button, so "prev" / "next" would otherwise throw on a missing slot.
+          [RACButtonContext, null],
+          [
+            CarouselContext,
+            {
+              slidesInView,
+              '~emblaRef': emblaRef,
+              orientation,
+              '~shouldUseAriaCarouselPattern': shouldUseAriaCarouselPattern,
+            },
+          ],
+          [
+            ButtonContext,
+            {
+              slots: {
+                [DEFAULT_SLOT]: {},
+                prev: {
+                  'aria-label': translations.previous[locale],
+                  isDisabled: !canScrollPrev,
+                  onPress: handlePrevPress,
+                  ...nextPrevStyles,
+                },
+                next: {
+                  'aria-label': translations.next[locale],
+                  isDisabled: !canScrollNext,
+                  onPress: handleNextPress,
+                  ...nextPrevStyles,
                 },
               },
-            ],
-          ]}
-        >
-          {children}
-        </Provider>
-      </_ModalButtonContextReset>
+            },
+          ],
+        ]}
+      >
+        {children}
+      </Provider>
     </div>
   );
 };

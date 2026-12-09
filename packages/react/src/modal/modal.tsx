@@ -3,7 +3,6 @@ import { cx } from 'cva';
 import { useContext } from 'react';
 import { ButtonContext as RACButtonContext } from 'react-aria-components/Button';
 import {
-  OverlayTriggerStateContext,
   Dialog as RACDialog,
   type DialogProps as RACDialogProps,
   DialogTrigger as RACDialogTrigger,
@@ -30,8 +29,12 @@ const DialogTrigger = (props: DialogTriggerProps) => <RACDialogTrigger {...props
 
 type ModalOverlayProps = Omit<
   RACModalOverlayProps,
-  // UNSTABLE_portalContainer is deprecated, use a parent UNSAFE_PortalProvider instead
-  'isDismissable' | 'isKeyboardDismissDisabled' | 'style' | 'UNSTABLE_portalContainer'
+  | 'isDismissable'
+  | 'isKeyboardDismissDisabled'
+  | 'style'
+  // Unstable overlay props are left out on purpose. UNSTABLE_portalContainer is deprecated, use a parent UNSAFE_PortalProvider instead
+  | 'UNSTABLE_portalContainer'
+  | 'UNSTABLE_deferUntilEntered'
 > & {
   /** Additional style properties for the modal element. */
   style?: React.CSSProperties;
@@ -117,6 +120,7 @@ const Modal = ({
  * its HeadingContext). Builds the contexts the header content needs and hands them
  * to `Header` through `HeaderContext`, so `Header` only has to render a `Provider`
  * around its own children — no knowledge of the dialog, close icon or locale.
+ * Outside a `Header`, `<Heading slot="title">` gets the title id, like in React Aria.
  */
 const HeaderTitle = ({ children }: { children: React.ReactNode }) => {
   const racTitle = useSlottedContext(RACHeadingContext, 'title');
@@ -124,6 +128,7 @@ const HeaderTitle = ({ children }: { children: React.ReactNode }) => {
   return (
     <Provider
       values={[
+        [HeadingContext, { slots: { [DEFAULT_SLOT]: {}, title: { id: racTitle?.id } } }],
         [
           HeaderContext,
           {
@@ -212,20 +217,6 @@ const Dialog = ({ className, children, ...restProps }: DialogProps) => {
         </Provider>
       )}
     </DialogElement>
-  );
-};
-
-/**
- * Reset the ButtonContext from react-aria-components that Dialog provides
- * (only allows "close" slot) so nested components can set up their own
- * button slots (e.g. Carousel's "prev" / "next").
- */
-export const _ModalButtonContextReset = ({ children }: { children: React.ReactNode }) => {
-  const isInsideOverlay = !!useContext(OverlayTriggerStateContext);
-  return isInsideOverlay ? (
-    <Provider values={[[RACButtonContext, null]]}>{children}</Provider>
-  ) : (
-    children
   );
 };
 
