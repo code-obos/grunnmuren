@@ -1,11 +1,16 @@
 import { LoadingSpinner } from '@obosbbl/grunnmuren-icons-react';
 import { cva, type VariantProps } from 'cva';
-import { createContext, type Ref } from 'react';
+import { createContext, type Ref, useContext } from 'react';
 import {
   Button as RACButton,
+  ButtonContext as RACButtonContext,
   type ButtonProps as RACButtonProps,
 } from 'react-aria-components/Button';
-import { Link as RACLink, type LinkProps as RACLinkProps } from 'react-aria-components/Link';
+import {
+  Link as RACLink,
+  LinkContext as RACLinkContext,
+  type LinkProps as RACLinkProps,
+} from 'react-aria-components/Link';
 import { type ContextValue, useContextProps } from 'react-aria-components/slots';
 import { useProgressBar } from 'react-aria/useProgressBar';
 
@@ -191,6 +196,26 @@ const ButtonContext = createContext<
   ContextValue<ButtonProps, HTMLButtonElement | HTMLAnchorElement>
 >({});
 
+/**
+ * `slot` is passed on to the RAC Button/Link, which looks it up in RAC's own context too. A slot that
+ * context doesn't know (e.g. Carousel's "prev" / "next" inside a Dialog, which only knows "close") is
+ * one of ours and already resolved through our ButtonContext, so RAC would throw on it for nothing.
+ * `null` tells RAC to skip its context for this button.
+ */
+function racSlot(racContext: unknown, slot: string | null | undefined) {
+  if (
+    slot &&
+    racContext &&
+    typeof racContext === 'object' &&
+    'slots' in racContext &&
+    racContext.slots &&
+    !(racContext.slots as Record<string, unknown>)[slot]
+  ) {
+    return null;
+  }
+  return slot;
+}
+
 function isLinkProps(props: ButtonProps): props is ButtonOrLinkProps & RACLinkProps {
   return !!props.href;
 }
@@ -220,6 +245,8 @@ function Button({ ref = null, ...props }: ButtonProps) {
   });
 
   const locale = useLocale();
+  const racButtonContext = useContext(RACButtonContext);
+  const racLinkContext = useContext(RACLinkContext);
 
   const { progressBarProps } = useProgressBar({
     isIndeterminate: true,
@@ -239,6 +266,7 @@ function Button({ ref = null, ...props }: ButtonProps) {
     <RACLink
       data-color={role}
       {...(restProps as RACLinkProps)}
+      slot={racSlot(racLinkContext, restProps.slot)}
       className={className}
       data-slot="button"
       ref={ref as Ref<HTMLAnchorElement>}
@@ -249,6 +277,7 @@ function Button({ ref = null, ...props }: ButtonProps) {
     <RACButton
       data-color={role}
       {...(restProps as RACButtonProps)}
+      slot={racSlot(racButtonContext, restProps.slot)}
       className={className}
       data-slot="button"
       isPending={isPending}

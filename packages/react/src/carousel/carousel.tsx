@@ -19,7 +19,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ButtonContext as RACButtonContext } from 'react-aria-components/Button';
 import { DEFAULT_SLOT, Provider } from 'react-aria-components/slots';
 
 import { Button, ButtonContext, type ButtonProps } from '../button';
@@ -338,9 +337,6 @@ const Carousel = ({
     >
       <Provider
         values={[
-          // Reset any parent RAC ButtonContext with fixed slots (e.g. Dialog's "close"). Our Button forwards
-          // `slot` to the RAC Button, so "prev" / "next" would otherwise throw on a missing slot.
-          [RACButtonContext, null],
           [
             CarouselContext,
             {

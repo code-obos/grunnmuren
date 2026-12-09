@@ -12,4 +12,4 @@ The deprecated `UNSTABLE_portalContainer` and `UNSTABLE_deferUntilEntered` are r
 
 `<Heading slot="title">` now labels the `Dialog` when it's not inside a `Header`, like in React Aria. Before, the dialog got its name from the trigger button.
 
-Carousel: the prev/next buttons no longer crash inside other React Aria components that limit button slots. The reset used to only happen inside overlays.
+Button: slots you set up through our `ButtonContext` (like Carousel's `prev` / `next`, or your own) no longer crash with "Invalid slot" inside a `Dialog`, `Drawer` or other React Aria components that limit button slots. `slot="close"` and other slots React Aria knows about work as before.
