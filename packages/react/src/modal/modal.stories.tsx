@@ -12,12 +12,19 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
   },
-  render: () => {
+  args: {
+    isDismissable: true,
+    fullscreen: false,
+  },
+  argTypes: {
+    zIndex: { control: { type: 'number' } },
+  },
+  render: (props) => {
     return (
       <div className="p-4">
         <DialogTrigger>
           <Button>Åpne</Button>
-          <Modal>
+          <Modal {...props}>
             <Dialog>
               <Header>
                 <Heading level={2}>Hvitevarer</Heading>
