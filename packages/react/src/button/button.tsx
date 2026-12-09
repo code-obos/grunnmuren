@@ -202,10 +202,9 @@ const getSlots = (context: unknown) =>
     : null;
 
 /**
- * `slot` is passed on to the RAC Button/Link, which looks it up in RAC's own context too. A slot our
- * ButtonContext resolved but RAC's doesn't know (e.g. Carousel's "prev" / "next" inside a Dialog, which
- * only knows "close") would throw there for nothing, so `null` tells RAC to skip its context. Slots we
- * don't know are still passed on, so RAC keeps throwing on typos like `slot="clsoe"`.
+ * RAC looks `slot` up in its own context too. A slot only our ButtonContext knows (e.g. Carousel's
+ * "prev" inside a Dialog, which only knows "close") would throw there, so `null` makes RAC skip its
+ * context. Other slots are passed on, so typos still throw.
  */
 function racSlot(slot: string | null | undefined, ownContext: unknown, racContext: unknown) {
   const racSlots = getSlots(racContext);

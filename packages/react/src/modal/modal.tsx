@@ -32,7 +32,7 @@ type ModalOverlayProps = Omit<
   | 'isDismissable'
   | 'isKeyboardDismissDisabled'
   | 'style'
-  // Unstable overlay props are left out on purpose. UNSTABLE_portalContainer is deprecated, use a parent UNSAFE_PortalProvider instead
+  // Unstable props are left out on purpose
   | 'UNSTABLE_portalContainer'
   | 'UNSTABLE_deferUntilEntered'
 > & {
@@ -42,7 +42,7 @@ type ModalOverlayProps = Omit<
   zIndex?: number;
   /** @default true Makes the modal dismissable by clicking outside it */
   isDismissable?: boolean;
-  /** Whether pressing the escape key to close the modal should be disabled. Defaults to `!isDismissable`. */
+  /** @default !isDismissable Disables closing the modal with the Escape key */
   isKeyboardDismissDisabled?: boolean;
   /** @default false When true, the modal takes up the full screen */
   fullscreen?: boolean;
@@ -121,7 +121,6 @@ const Modal = ({
  * to `Header` through `HeaderContext`, so `Header` only has to render a `Provider`
  * around its own children — no knowledge of the dialog, close icon or locale.
  * Outside a `Header`, `<Heading slot="title">` gets the title id, like in React Aria.
- * Use one or the other: both get the same id.
  */
 const HeaderTitle = ({ children }: { children: React.ReactNode }) => {
   const racTitle = useSlottedContext(RACHeadingContext, 'title');
