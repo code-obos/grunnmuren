@@ -29,12 +29,7 @@ const DialogTrigger = (props: DialogTriggerProps) => <RACDialogTrigger {...props
 
 type ModalOverlayProps = Omit<
   RACModalOverlayProps,
-  | 'isDismissable'
-  | 'isKeyboardDismissDisabled'
-  | 'style'
-  // Unstable props are left out on purpose
-  | 'UNSTABLE_portalContainer'
-  | 'UNSTABLE_deferUntilEntered'
+  'isDismissable' | 'isKeyboardDismissDisabled' | 'style'
 > & {
   /** Additional style properties for the modal element. */
   style?: React.CSSProperties;
@@ -71,6 +66,7 @@ type ModalProps = ModalOverlayProps;
 
 const Modal = ({
   // Props that only take effect on the overlay. React Aria ignores them on a Modal nested in a ModalOverlay.
+  // Unstable overlay props (e.g. UNSTABLE_portalContainer) aren't forwarded on purpose, so they're ignored.
   isDismissable = true,
   isKeyboardDismissDisabled = !isDismissable,
   isOpen,
