@@ -196,21 +196,20 @@ const ButtonContext = createContext<
   ContextValue<ButtonProps, HTMLButtonElement | HTMLAnchorElement>
 >({});
 
+const getSlots = (context: unknown) =>
+  context && typeof context === 'object' && 'slots' in context && context.slots
+    ? (context.slots as Record<string, unknown>)
+    : null;
+
 /**
- * `slot` is passed on to the RAC Button/Link, which looks it up in RAC's own context too. A slot that
- * context doesn't know (e.g. Carousel's "prev" / "next" inside a Dialog, which only knows "close") is
- * one of ours and already resolved through our ButtonContext, so RAC would throw on it for nothing.
- * `null` tells RAC to skip its context for this button.
+ * `slot` is passed on to the RAC Button/Link, which looks it up in RAC's own context too. A slot our
+ * ButtonContext resolved but RAC's doesn't know (e.g. Carousel's "prev" / "next" inside a Dialog, which
+ * only knows "close") would throw there for nothing, so `null` tells RAC to skip its context. Slots we
+ * don't know are still passed on, so RAC keeps throwing on typos like `slot="clsoe"`.
  */
-function racSlot(racContext: unknown, slot: string | null | undefined) {
-  if (
-    slot &&
-    racContext &&
-    typeof racContext === 'object' &&
-    'slots' in racContext &&
-    racContext.slots &&
-    !(racContext.slots as Record<string, unknown>)[slot]
-  ) {
+function racSlot(slot: string | null | undefined, ownContext: unknown, racContext: unknown) {
+  const racSlots = getSlots(racContext);
+  if (slot && getSlots(ownContext)?.[slot] && racSlots && !racSlots[slot]) {
     return null;
   }
   return slot;
@@ -221,6 +220,7 @@ function isLinkProps(props: ButtonProps): props is ButtonOrLinkProps & RACLinkPr
 }
 
 function Button({ ref = null, ...props }: ButtonProps) {
+  const ownContext = useContext(ButtonContext);
   [props, ref] = useContextProps(props, ref, ButtonContext);
   const {
     animateIcon,
@@ -266,7 +266,7 @@ function Button({ ref = null, ...props }: ButtonProps) {
     <RACLink
       data-color={role}
       {...(restProps as RACLinkProps)}
-      slot={racSlot(racLinkContext, restProps.slot)}
+      slot={racSlot(restProps.slot, ownContext, racLinkContext)}
       className={className}
       data-slot="button"
       ref={ref as Ref<HTMLAnchorElement>}
@@ -277,7 +277,7 @@ function Button({ ref = null, ...props }: ButtonProps) {
     <RACButton
       data-color={role}
       {...(restProps as RACButtonProps)}
-      slot={racSlot(racButtonContext, restProps.slot)}
+      slot={racSlot(restProps.slot, ownContext, racButtonContext)}
       className={className}
       data-slot="button"
       isPending={isPending}

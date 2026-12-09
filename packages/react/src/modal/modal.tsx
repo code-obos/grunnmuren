@@ -121,6 +121,7 @@ const Modal = ({
  * to `Header` through `HeaderContext`, so `Header` only has to render a `Provider`
  * around its own children — no knowledge of the dialog, close icon or locale.
  * Outside a `Header`, `<Heading slot="title">` gets the title id, like in React Aria.
+ * Use one or the other: both get the same id.
  */
 const HeaderTitle = ({ children }: { children: React.ReactNode }) => {
   const racTitle = useSlottedContext(RACHeadingContext, 'title');
@@ -128,7 +129,13 @@ const HeaderTitle = ({ children }: { children: React.ReactNode }) => {
   return (
     <Provider
       values={[
-        [HeadingContext, { slots: { [DEFAULT_SLOT]: {}, title: { id: racTitle?.id } } }],
+        [
+          HeadingContext,
+          {
+            // Same look as a Heading in Header
+            slots: { [DEFAULT_SLOT]: {}, title: { className: 'heading-s', id: racTitle?.id } },
+          },
+        ],
         [
           HeaderContext,
           {
@@ -161,6 +168,10 @@ const HeaderTitle = ({ children }: { children: React.ReactNode }) => {
 };
 
 type DialogProps = RACDialogProps & {
+  /**
+   * The dialog's content. Give it one title, either a `Heading` in a `Header` or a
+   * `<Heading slot="title">`, since both get the id the dialog is labelled by.
+   */
   children: NonNullable<RACDialogProps['children']>;
 };
 

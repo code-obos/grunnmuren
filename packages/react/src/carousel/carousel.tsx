@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ButtonContext as RACButtonContext } from 'react-aria-components/Button';
 import { DEFAULT_SLOT, Provider } from 'react-aria-components/slots';
 
 import { Button, ButtonContext, type ButtonProps } from '../button';
@@ -281,6 +282,13 @@ const Carousel = ({
   }, [emblaApi, prefersReducedMotion, loop]);
 
   const locale = useLocale();
+  const racButtonContext = useContext(RACButtonContext);
+  // Keeps named RAC slots like a Dialog's "close" working on the slides' buttons, but doesn't pass on
+  // the parent's default-slot props (e.g. the Dialog's `w-fit`) to buttons inside the carousel.
+  const slideRACButtonContext =
+    racButtonContext && 'slots' in racButtonContext && racButtonContext.slots
+      ? { ...racButtonContext, slots: { ...racButtonContext.slots, [DEFAULT_SLOT]: {} } }
+      : null;
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -337,6 +345,7 @@ const Carousel = ({
     >
       <Provider
         values={[
+          [RACButtonContext, slideRACButtonContext],
           [
             CarouselContext,
             {
@@ -351,6 +360,8 @@ const Carousel = ({
             {
               slots: {
                 [DEFAULT_SLOT]: {},
+                // Passed through, so a close button on a slide still closes the surrounding Dialog
+                close: {},
                 prev: {
                   'aria-label': translations.previous[locale],
                   isDisabled: !canScrollPrev,

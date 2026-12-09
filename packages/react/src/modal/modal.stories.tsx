@@ -1,7 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_SLOT, Provider } from 'react-aria-components/slots';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { Button } from '../button';
+import { Button, ButtonContext } from '../button';
+import {
+  UNSAFE_Carousel as Carousel,
+  UNSAFE_CarouselButton as CarouselButton,
+  UNSAFE_CarouselControls as CarouselControls,
+  UNSAFE_CarouselItem as CarouselItem,
+  UNSAFE_CarouselItems as CarouselItems,
+  UNSAFE_CarouselItemsContainer as CarouselItemsContainer,
+} from '../carousel';
 import { TabbedImageGallery } from '../carousel/carousel.stories';
 import { Footer, Header, Heading } from '../content';
 import { Dialog, DialogTrigger, Modal } from './modal';
@@ -228,4 +238,134 @@ export const ImageGalleryModal: Story = {
       </DialogTrigger>
     </div>
   ),
+};
+
+const body = within(document.body);
+const isClosed = () => waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+
+export const OverlayProps: Story = {
+  render: function Render() {
+    const inputRef = useRef<HTMLInputElement>(null);
+    return (
+      <div className="flex gap-4 p-4">
+        <input ref={inputRef} aria-label="Fokus etter lukking" className="border px-2" />
+        <DialogTrigger>
+          <Button>Åpne</Button>
+          {/* Escape closes it even though clicking outside doesn't */}
+          <Modal
+            isDismissable={false}
+            isKeyboardDismissDisabled={false}
+            restoreFocus={inputRef}
+            className={({ isEntering }) => (isEntering ? 'is-entering' : 'is-open')}
+          >
+            <Dialog>
+              {({ close }) => (
+                <>
+                  <Heading level={2} slot="title">
+                    Tittel uten header
+                  </Heading>
+                  <p>Lukkes med Escape, eller knappen under.</p>
+                  <Button onPress={close}>Lukk via render-funksjon</Button>
+                </>
+              )}
+            </Dialog>
+          </Modal>
+        </DialogTrigger>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Åpne' }));
+    const dialog = await body.findByRole('dialog');
+    await expect(dialog).toHaveAccessibleName('Tittel uten header');
+    await expect(dialog.closest('.is-open, .is-entering')).not.toBeNull();
+
+    await userEvent.keyboard('{Escape}');
+    await isClosed();
+    await expect(canvas.getByLabelText('Fokus etter lukking')).toHaveFocus();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Åpne' }));
+    await userEvent.click(await body.findByRole('button', { name: 'Lukk via render-funksjon' }));
+    await isClosed();
+  },
+};
+
+/** A consumer's own button slots, set up with grunnmuren's ButtonContext */
+const Counter = () => {
+  const [count, setCount] = useState(0);
+  return (
+    <Provider
+      values={[
+        [
+          ButtonContext,
+          { slots: { [DEFAULT_SLOT]: {}, increment: { onPress: () => setCount((c) => c + 1) } } },
+        ],
+      ]}
+    >
+      <p>Antall: {count}</p>
+      <Button slot="increment">Pluss én</Button>
+    </Provider>
+  );
+};
+
+export const ButtonSlots: Story = {
+  render: () => (
+    <div className="p-4">
+      <DialogTrigger>
+        <Button>Åpne</Button>
+        <Modal>
+          <Dialog>
+            <Header>
+              <Heading level={2}>Egne knappeslots</Heading>
+              <Button slot="close" />
+            </Header>
+            <Counter />
+            <Carousel>
+              <CarouselItemsContainer>
+                <CarouselItems>
+                  <CarouselItem className="grid h-24 shrink-0 grow-0 basis-full place-items-center">
+                    <Button className="w-full">Full bredde</Button>
+                  </CarouselItem>
+                  <CarouselItem className="grid h-24 shrink-0 grow-0 basis-full place-items-center">
+                    <Button slot="close">Lukk fra slide</Button>
+                  </CarouselItem>
+                </CarouselItems>
+              </CarouselItemsContainer>
+              <CarouselControls>
+                <CarouselButton slot="prev" />
+                <CarouselButton slot="next" />
+              </CarouselControls>
+            </Carousel>
+          </Dialog>
+        </Modal>
+      </DialogTrigger>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Åpne' }));
+    const dialog = within(await body.findByRole('dialog'));
+
+    // Own slots work inside a Dialog, which only knows "close"
+    await userEvent.click(dialog.getByRole('button', { name: 'Pluss én' }));
+    await expect(dialog.getByText('Antall: 1')).toBeInTheDocument();
+
+    // The Dialog's default button styles don't leak into the carousel
+    await expect(dialog.getByRole('button', { name: 'Full bredde' })).not.toHaveClass('w-fit');
+
+    // Carousel controls keep their behaviour from the carousel's own slots
+    // A disabled control is invisible, so it has no accessible name to query by
+    const prev = document.querySelector<HTMLButtonElement>('[role=dialog] [aria-label="Forrige"]');
+    const next = dialog.getByRole('button', { name: 'Neste' });
+    await expect(prev).toBeDisabled();
+    await userEvent.click(next);
+    await waitFor(() => expect(prev).toBeEnabled());
+
+    // A close button on a slide still closes the Dialog
+    await userEvent.click(dialog.getByRole('button', { name: 'Lukk fra slide' }));
+    await isClosed();
+  },
 };
