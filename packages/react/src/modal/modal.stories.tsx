@@ -284,7 +284,8 @@ export const OverlayProps: Story = {
 
     await userEvent.keyboard('{Escape}');
     await isClosed();
-    await expect(canvas.getByLabelText('Fokus etter lukking')).toHaveFocus();
+    // React Aria restores focus a frame after the dialog unmounts
+    await waitFor(() => expect(canvas.getByLabelText('Fokus etter lukking')).toHaveFocus());
 
     await userEvent.click(canvas.getByRole('button', { name: 'Åpne' }));
     await userEvent.click(await body.findByRole('button', { name: 'Lukk via render-funksjon' }));
