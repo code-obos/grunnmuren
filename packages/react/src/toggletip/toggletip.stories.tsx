@@ -1,5 +1,6 @@
 import { InfoCircle } from '@obosbbl/grunnmuren-icons-react';
-import type { Meta } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import {
   UNSAFE_Toggletip as Toggletip,
@@ -17,43 +18,76 @@ const meta = {
 
 export default meta;
 
+type Story = StoryObj;
+
+// The popover portals into document.body, outside the story canvas
+const body = within(document.body);
+const isClosed = () => waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+
 /**
  * The `definition` variant renders an inline term with a dashed underline. It is
  * meant for explaining a word in running text — clicking the term opens a small
  * dialog with the explanation. The term is highlighted yellow while open.
  */
-export const Definition = () => (
-  <p className="max-w-prose text-base">
-    Boligen selges som et{' '}
-    <Toggletip>
-      <ToggletipTrigger variant="definition">borettslag</ToggletipTrigger>
-      <ToggletipContent aria-label="Forklaring av borettslag">
-        Et borettslag er et selskap som eier en eller flere boligeiendommer, der du kjøper en andel
-        som gir deg borett til en bestemt bolig.
-      </ToggletipContent>
-    </Toggletip>
-    , og du kjøper derfor en andel framfor en selveierbolig.
-  </p>
-);
+export const Definition: Story = {
+  render: () => (
+    <p className="max-w-prose text-base">
+      Boligen selges som et{' '}
+      <Toggletip>
+        <ToggletipTrigger variant="definition">borettslag</ToggletipTrigger>
+        <ToggletipContent aria-label="Forklaring av borettslag">
+          Et borettslag er et selskap som eier en eller flere boligeiendommer, der du kjøper en
+          andel som gir deg borett til en bestemt bolig.
+        </ToggletipContent>
+      </Toggletip>
+      , og du kjøper derfor en andel framfor en selveierbolig.
+    </p>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'borettslag' }));
+    await expect(
+      await body.findByRole('dialog', { name: 'Forklaring av borettslag' }),
+    ).toBeVisible();
+  },
+};
 
 /**
  * The `info` variant is an icon button (44x44 click area). Pass the icon as
  * children and remember an `aria-label`, since the button has no visible text.
  */
-export const IconTrigger = () => (
-  <span className="inline-flex items-center gap-1 text-base">
-    Felleskostnader
-    <Toggletip>
-      <ToggletipTrigger aria-label="Mer om felleskostnader" variant="info">
-        <InfoCircle />
-      </ToggletipTrigger>
-      <ToggletipContent aria-label="Mer om felleskostnader">
-        Felleskostnader dekker borettslagets felles utgifter, som vedlikehold, forsikring,
-        renovasjon og eventuell felles gjeld.
-      </ToggletipContent>
-    </Toggletip>
-  </span>
-);
+export const IconTrigger: Story = {
+  render: () => (
+    <span className="inline-flex items-center gap-1 text-base">
+      Felleskostnader
+      <Toggletip>
+        <ToggletipTrigger aria-label="Mer om felleskostnader" variant="info">
+          <InfoCircle />
+        </ToggletipTrigger>
+        <ToggletipContent aria-label="Mer om felleskostnader">
+          Felleskostnader dekker borettslagets felles utgifter, som vedlikehold, forsikring,
+          renovasjon og eventuell felles gjeld.
+        </ToggletipContent>
+      </Toggletip>
+    </span>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: 'Mer om felleskostnader' });
+
+    // The close button closes it and hands focus back to the trigger
+    await userEvent.click(trigger);
+    const dialog = await body.findByRole('dialog', { name: 'Mer om felleskostnader' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Lukk' }));
+    await isClosed();
+    await waitFor(() => expect(trigger).toHaveFocus());
+
+    // So does Escape
+    await userEvent.click(trigger);
+    await body.findByRole('dialog', { name: 'Mer om felleskostnader' });
+    await userEvent.keyboard('{Escape}');
+    await isClosed();
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
 
 /**
  * The popover positions itself relative to the trigger and flips automatically
@@ -79,6 +113,31 @@ export const Placement = () => (
     </Toggletip>
   </div>
 );
+
+/**
+ * The popover sits 8px from the trigger by default. Pass `offset` to change it.
+ */
+export const Offset: Story = {
+  render: () => (
+    <Toggletip>
+      <ToggletipTrigger aria-label="Vis med større avstand" variant="info">
+        <InfoCircle />
+      </ToggletipTrigger>
+      <ToggletipContent aria-label="Større avstand" offset={32} placement="bottom">
+        Denne toggletippen åpner 32px under triggeren.
+      </ToggletipContent>
+    </Toggletip>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: 'Vis med større avstand' });
+    await userEvent.click(trigger);
+    const dialog = await body.findByRole('dialog', { name: 'Større avstand' });
+    const popover = dialog.closest('.gm-toggletip');
+    await expect(popover).not.toBeNull();
+    const gap = popover!.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom;
+    await expect(Math.round(gap)).toBe(32);
+  },
+};
 
 /**
  * The content may include a link. Tabbing past the last focusable element closes
