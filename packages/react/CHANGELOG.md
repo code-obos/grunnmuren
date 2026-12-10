@@ -1,5 +1,107 @@
 # @obosbbl/grunnmuren-react
 
+## 3.15.0
+
+### Minor Changes
+
+- 2fdeb7a: Pagination: out of BETA 🚀
+  
+  The `UNSAFE_` prefix has been removed from `Pagination` (and its props type). Update your imports:
+  
+  ### Before
+  ``` tsx
+  import { UNSAFE_Pagination as Pagination } from '@obosbbl/grunnmuren-react';
+  ```
+  
+  ### Now
+  ``` tsx
+  import { Pagination } from '@obosbbl/grunnmuren-react';
+  ```
+- d070141: Table: out of BETA 🚀
+  
+  The `UNSAFE_` prefix has been removed from `Table` and its related components and types (`TableHeader`, `TableColumn`, `TableBody`, `TableRow`, `TableCell`, `TableColumnResizer`, `ResizableTableContainer`, `SortDescriptor`). Update your imports, for example `import { Table } from '@obosbbl/grunnmuren-react';`. The deprecated `UNSAFE_TableContainer` and `UNSAFE_TableContainerProps` are removed, use `ResizableTableContainer` and `ResizableTableContainerProps` instead.
+- 0b3bfa1: ToggleButtonGroup: out of BETA 🚀
+  
+  The `UNSAFE_` prefix has been removed from `ToggleButtonGroup` and `ToggleButton` (and their props types). Update your imports:
+  
+  ### Before
+  ``` tsx
+  import {
+    UNSAFE_ToggleButtonGroup as ToggleButtonGroup,
+    UNSAFE_ToggleButton as ToggleButton,
+  } from '@obosbbl/grunnmuren-react';
+  ```
+  
+  ### Now
+  ``` tsx
+  import { ToggleButtonGroup, ToggleButton } from '@obosbbl/grunnmuren-react';
+  ```
+  
+  `id` on `ToggleButton` now accepts `Key` (`string | number`), same as `selectedKeys` on the group.
+- c0e0df6: Toggletip: out of BETA 🚀
+  
+  The `UNSAFE_` prefix has been removed from `Toggletip`, `ToggletipTrigger` and `ToggletipContent` (and their props types). Update your imports:
+  
+  ### Before
+  ``` tsx
+  import {
+    UNSAFE_Toggletip as Toggletip,
+    UNSAFE_ToggletipTrigger as ToggletipTrigger,
+    UNSAFE_ToggletipContent as ToggletipContent,
+  } from '@obosbbl/grunnmuren-react';
+  ```
+  
+  ### Now
+  ``` tsx
+  import { Toggletip, ToggletipTrigger, ToggletipContent } from '@obosbbl/grunnmuren-react';
+  ```
+  
+  `offset` on `ToggletipContent` can now be overridden. It was always 8px before, whatever you passed.
+
+### Patch Changes
+
+- 93305a6: `UNSAFE_Drawer` is now built on react-aria-components `Sheet`, so it can be swiped away (on touch, and with a trackpad or mouse wheel on desktop). Requires `react-aria-components` 1.23 (and `react-aria` 3.54, `react-stately` 3.52). If your app also depends on any of them directly, bump them too so you don't end up with two copies (`pnpm why react-aria-components` shows it).
+  
+  Breaking: `Drawer` now takes Sheet's own props instead of our Modal-style ones. Sheet props like `swipeDirection` and `snapPoints` are passed straight through. Inside a drawer, `Dialog` is now the scroll container.
+  
+  Migration (beta):
+  
+  | Before                  | After                                                                                     |
+  | ----------------------- | ----------------------------------------------------------------------------------------- |
+  | `placement`             | `position`, same values (`right` is still the default), plus `start`/`end` that flip in RTL |
+  | `isDismissable={false}` | `preventDismissal` (also blocks swiping)                                                  |
+  | `isDismissable={true}`  | remove it, dismissable is the default                                                     |
+  | `zIndex`                | unchanged                                                                                 |
+  
+  ```diff
+  - <Drawer placement="left" isDismissable={false}>
+  + <Drawer position="left" preventDismissal>
+      <Dialog>...</Dialog>
+    </Drawer>
+  ```
+- 70b7f8c: FileUpload: add `UNSAFE_FileUploadDropZone` for drag and drop
+  
+  Put it inside `UNSAFE_FileUpload`, above or below the button. Dropped files end up in the same list as files picked with the button, and `acceptedFileTypes` and `allowsMultiple` apply to them as well. Files that get left out show an error under the box.
+  
+  ```tsx
+  <UNSAFE_FileUpload allowsMultiple>
+    <Label>Last opp filer</Label>
+    <UNSAFE_FileUploadDropZone />
+    <Button>Velg filer</Button>
+  </UNSAFE_FileUpload>
+  ```
+- 71ee18d: Modal: fix props that were silently ignored
+  
+  `isKeyboardDismissDisabled`, `shouldCloseOnInteractOutside`, `restoreFocus`, `isEntering` and `isExiting` now work on `Modal`. They were passed to the inner modal, where React Aria ignores them. `isKeyboardDismissDisabled` still defaults to `!isDismissable`, but can now be overridden.
+  
+  `className` on `Modal` now supports the function form, and `Dialog` supports render-function children (`{({ close }) => ...}`).
+  
+  `<Heading slot="title">` now labels the `Dialog` when it's not inside a `Header`, like in React Aria. Before, the dialog got its name from the trigger button.
+  
+  Button: slots you set up through our `ButtonContext` (like Carousel's `prev` / `next`, or your own) no longer crash with "Invalid slot" inside a `Dialog`, `Drawer` or other React Aria components that limit button slots. `slot="close"` and other slots React Aria knows about work as before, and typos in slots still throw.
+  
+  Carousel: a `<Button slot="close">` on a slide now closes the surrounding `Dialog` instead of throwing.
+
 ## 3.14.2
 
 ### Patch Changes
