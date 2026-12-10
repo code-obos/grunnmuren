@@ -5,6 +5,7 @@ import {
   type ToggleButtonProps as RACToggleButtonProps,
 } from 'react-aria-components/ToggleButton';
 import {
+  type Key,
   ToggleButtonGroup as RACToggleButtonGroup,
   type ToggleButtonGroupProps as RACToggleButtonGroupProps,
 } from 'react-aria-components/ToggleButtonGroup';
@@ -45,7 +46,7 @@ type ToggleButtonProps = Omit<RACToggleButtonProps, 'className' | 'id' | 'childr
   VariantProps<typeof toggleButtonVariants> &
   RefAttributes<HTMLButtonElement> & {
     /** Unique key of the button within its group. Used for `selectedKeys`. */
-    id: string;
+    id: Key;
     /** Text, icon and text, or only an icon. An icon-only button needs an `aria-label`. */
     children: React.ReactNode;
     /** CSS classes to apply to the button */
@@ -82,9 +83,4 @@ function ToggleButton(props: ToggleButtonProps) {
   );
 }
 
-export {
-  ToggleButtonGroup as UNSAFE_ToggleButtonGroup,
-  ToggleButton as UNSAFE_ToggleButton,
-  type ToggleButtonGroupProps as UNSAFE_ToggleButtonGroupProps,
-  type ToggleButtonProps as UNSAFE_ToggleButtonProps,
-};
+export { ToggleButtonGroup, ToggleButton, type ToggleButtonGroupProps, type ToggleButtonProps };

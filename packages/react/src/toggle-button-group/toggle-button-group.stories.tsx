@@ -11,10 +11,7 @@ import { useState } from 'react';
 import type { Key } from 'react-aria-components';
 import { expect, userEvent, within } from 'storybook/test';
 
-import {
-  UNSAFE_ToggleButton as ToggleButton,
-  UNSAFE_ToggleButtonGroup as ToggleButtonGroup,
-} from './toggle-button-group';
+import { ToggleButton, ToggleButtonGroup } from './toggle-button-group';
 
 const meta = {
   title: 'ToggleButtonGroup',
