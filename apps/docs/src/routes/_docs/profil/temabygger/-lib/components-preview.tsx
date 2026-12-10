@@ -51,9 +51,9 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
-  UNSAFE_Toggletip as Toggletip,
-  UNSAFE_ToggletipContent as ToggletipContent,
-  UNSAFE_ToggletipTrigger as ToggletipTrigger,
+  Toggletip,
+  ToggletipContent,
+  ToggletipTrigger,
 } from '@obosbbl/grunnmuren-react';
 import { type ReactNode, useState } from 'react';
 import { UNSAFE_PortalProvider as PortalProvider } from 'react-aria';

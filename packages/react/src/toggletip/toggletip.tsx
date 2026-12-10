@@ -93,10 +93,10 @@ const ToggletipContent = ({
 };
 
 export {
-  Toggletip as UNSAFE_Toggletip,
-  ToggletipContent as UNSAFE_ToggletipContent,
-  ToggletipTrigger as UNSAFE_ToggletipTrigger,
-  type ToggletipContentProps as UNSAFE_ToggletipContentProps,
-  type ToggletipProps as UNSAFE_ToggletipProps,
-  type ToggletipTriggerProps as UNSAFE_ToggletipTriggerProps,
+  Toggletip,
+  ToggletipContent,
+  ToggletipTrigger,
+  type ToggletipContentProps,
+  type ToggletipProps,
+  type ToggletipTriggerProps,
 };

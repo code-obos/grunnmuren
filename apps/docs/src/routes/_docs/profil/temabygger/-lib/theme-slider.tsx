@@ -1,9 +1,5 @@
 import { InfoCircle } from '@obosbbl/grunnmuren-icons-react';
-import {
-  UNSAFE_Toggletip as Toggletip,
-  UNSAFE_ToggletipContent as ToggletipContent,
-  UNSAFE_ToggletipTrigger as ToggletipTrigger,
-} from '@obosbbl/grunnmuren-react';
+import { Toggletip, ToggletipContent, ToggletipTrigger } from '@obosbbl/grunnmuren-react';
 import { type ReactNode, startTransition, useId } from 'react';
 import { Label, Slider, SliderOutput, SliderThumb, SliderTrack } from 'react-aria-components';
 
