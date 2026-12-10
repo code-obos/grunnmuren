@@ -2,11 +2,7 @@ import { InfoCircle } from '@obosbbl/grunnmuren-icons-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import {
-  UNSAFE_Toggletip as Toggletip,
-  UNSAFE_ToggletipContent as ToggletipContent,
-  UNSAFE_ToggletipTrigger as ToggletipTrigger,
-} from './toggletip';
+import { Toggletip, ToggletipContent, ToggletipTrigger } from './toggletip';
 
 const meta = {
   title: 'Toggletip',

@@ -1,8 +1,8 @@
 export {
-  UNSAFE_Toggletip,
-  UNSAFE_ToggletipContent,
-  UNSAFE_ToggletipTrigger,
-  type UNSAFE_ToggletipContentProps,
-  type UNSAFE_ToggletipProps,
-  type UNSAFE_ToggletipTriggerProps,
+  Toggletip,
+  ToggletipContent,
+  ToggletipTrigger,
+  type ToggletipContentProps,
+  type ToggletipProps,
+  type ToggletipTriggerProps,
 } from './toggletip';
