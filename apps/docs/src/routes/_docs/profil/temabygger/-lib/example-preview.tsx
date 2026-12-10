@@ -1,7 +1,4 @@
-import {
-  UNSAFE_ToggleButton as ToggleButton,
-  UNSAFE_ToggleButtonGroup as ToggleButtonGroup,
-} from '@obosbbl/grunnmuren-react';
+import { ToggleButton, ToggleButtonGroup } from '@obosbbl/grunnmuren-react';
 import { cx } from 'cva';
 import { useEffect, useRef, useState } from 'react';
 

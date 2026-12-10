@@ -10,8 +10,8 @@ import {
   TabPanel,
   Tabs,
   TextField,
-  UNSAFE_ToggleButton as ToggleButton,
-  UNSAFE_ToggleButtonGroup as ToggleButtonGroup,
+  ToggleButton,
+  ToggleButtonGroup,
 } from '@obosbbl/grunnmuren-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button as RACButton } from 'react-aria-components';
