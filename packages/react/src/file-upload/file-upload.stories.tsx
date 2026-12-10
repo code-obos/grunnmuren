@@ -15,10 +15,17 @@ const meta = {
     // disable built in padding in story, because we provide our own
     layout: 'fullscreen',
   },
-  render: () => {
+  args: {
+    allowsMultiple: false,
+    acceptDirectory: false,
+    isRequired: false,
+    isInvalid: false,
+    errorMessage: '',
+  },
+  render: (props) => {
     return (
       <div className="container p-4">
-        <FileUpload>
+        <FileUpload {...props}>
           <Label>Last opp fil</Label>
           <Description>Du kan laste opp én fil.</Description>
           <Button>Velg fil</Button>

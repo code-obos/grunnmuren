@@ -6,7 +6,7 @@ import {
   InfoCircle,
   PiggyBank,
 } from '@obosbbl/grunnmuren-icons-react';
-import type { Meta } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { cx } from 'cva';
 
 import { newApartmentBlocks, obosLogoBlue, portrait } from '../__stories__/media';
@@ -20,8 +20,25 @@ import { Card, CardLink } from './card';
 const meta = {
   title: 'Card',
   component: Card,
-  render: () => (
-    <Card>
+  args: {
+    variant: 'subtle',
+    layout: 'vertical',
+  },
+  argTypes: {
+    variant: {
+      control: { type: 'radio' },
+      options: ['subtle', 'outlined'],
+    },
+    layout: {
+      control: { type: 'radio' },
+      options: ['vertical', 'horizontal'],
+    },
+  },
+  render: (props) => (
+    <Card {...props}>
+      <Media>
+        <img src={newApartmentBlocks} alt="" />
+      </Media>
       <Content>
         <Heading level={3}>Min bolig</Heading>
         <p>
@@ -34,6 +51,10 @@ const meta = {
 } satisfies Meta<typeof Card>;
 
 export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
 
 const Cards = ({ children }: { children: React.ReactNode }) => (
   <div className="grid gap-4">{children}</div>

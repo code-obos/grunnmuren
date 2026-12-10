@@ -12,11 +12,21 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
   },
-  render: () => (
+  args: {
+    position: 'right',
+  },
+  argTypes: {
+    position: {
+      control: { type: 'select' },
+      options: ['left', 'right', 'top', 'bottom', 'start', 'end'],
+    },
+    zIndex: { control: { type: 'number' } },
+  },
+  render: (props) => (
     <div className="p-4">
       <DialogTrigger>
         <Button>Åpne</Button>
-        <Drawer>
+        <Drawer {...props}>
           <Dialog>
             <Header>
               <Heading level={2}>Hvitevarer</Heading>
