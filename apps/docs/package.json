@@ -28,7 +28,7 @@
     "@portabletext/react": "8.0.2",
     "@react-aria/utils": "3.34.1",
     "@sanity/asset-utils": "2.3.0",
-    "@sanity/assist": "6.3.1",
+    "@sanity/assist": "7.0.1",
     "@sanity/client": "8.17.0",
     "@sanity/code-input": "7.3.17",
     "@sanity/image-url": "2.2.0",
