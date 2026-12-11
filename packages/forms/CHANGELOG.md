@@ -1,5 +1,11 @@
 # @obosbbl/grunnmuren-forms
 
+## 0.2.1
+
+### Patch Changes
+
+- 93305a6: Adds `react-stately` and bumps `@react-types/shared` so the type declarations still build with `react-aria-components` 1.23.
+
 ## 0.2.0
 
 ### Minor Changes
