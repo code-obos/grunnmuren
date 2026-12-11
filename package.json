@@ -30,11 +30,11 @@
     "@arethetypeswrong/core": "0.18.5",
     "@changesets/cli": "3.1.0",
     "@obosbbl/grunnmuren-tailwind": "workspace:*",
-    "@react-aria/optimize-locales-plugin": "2.1.0",
-    "@storybook/addon-docs": "10.6.9",
-    "@storybook/addon-vitest": "10.6.9",
-    "@storybook/builder-vite": "10.6.9",
-    "@storybook/react-vite": "10.6.9",
+    "@react-aria/optimize-locales-plugin": "2.1.1",
+    "@storybook/addon-docs": "10.6.10",
+    "@storybook/addon-vitest": "10.6.10",
+    "@storybook/builder-vite": "10.6.10",
+    "@storybook/react-vite": "10.6.10",
     "@tailwindcss/node": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/bun": "1.4.4",
@@ -48,19 +48,19 @@
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "0.25.0",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "publint": "0.3.25",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "storybook": "10.6.9",
+    "storybook": "10.6.10",
     "tailwindcss": "catalog:",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.9",
     "typescript": "5.9.3",
-    "vite": "8.4.0",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   },
   "devDependencies": {
-    "lefthook": "2.2.4"
+    "lefthook": "2.3.2"
   },
   "devEngines": {
     "runtime": {
@@ -69,5 +69,5 @@
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@12.25.1+sha512.a6c677d7034d3d79af136f33db33cd6d4133d73fa565a06bd64a8f096d2537dd87a08d68e18ff377771ff51c18e2ec31be03b44670eb19e241890eae3aed016a"
+  "packageManager": "pnpm@12.28.0+sha512.1dbe73bc3b975a92803cb58b5e65e761ac22e60990e6bc5b5d89b73df616eec74aaee5f83290ddd628fec2988fe869fbfb88117f68a2c86c5d125bdab7321369"
 }
