@@ -14,13 +14,17 @@ import {
   type FontRole,
   type FontFile,
   type FontWeight,
+  DEFAULT_WEIGHTS,
   fontFaceCss,
   familyToken,
   guessFamily,
   guessItalic,
   guessWeight,
   type ThemeFont,
+  type ThemeWeights,
   toFamilyName,
+  type WeightToken,
+  WEIGHT_TOKENS,
 } from './fonts';
 
 export type Role = (typeof colors.roles)[number]['role'];
@@ -39,9 +43,12 @@ export const ROLE_LABELS: Record<Role, string> = {
 // The order the design has them in, brand roles first
 export const ROLES = Object.keys(ROLE_LABELS) as Array<Role>;
 
-/** The roles a brand sets with one colour each. The status roles stay Grunnmuren's */
+/** The roles that make up a brand's identity */
 export const BRAND_ROLES = ['primary', 'accent', 'neutral'] as const satisfies Array<Role>;
 export type BrandRole = (typeof BRAND_ROLES)[number];
+
+/** The roles that carry a meaning (info, success, warning, danger), also set with one colour each */
+export const STATUS_ROLES = ROLES.filter((role) => !(BRAND_ROLES as Array<Role>).includes(role));
 
 /** `{ group: 'surface', variants: ['surface-default', …] }`, the same for every role */
 export const GROUPS = colors.roles[0].groups.map(({ group, tokens }) => ({
@@ -58,9 +65,9 @@ export const DEFAULTS = Object.fromEntries(
   ]),
 ) as Record<Role, RoleColors>;
 
-const DEFAULT_BRAND = Object.fromEntries(
-  BRAND_ROLES.map((role) => [role, DEFAULTS[role]['base-default']]),
-) as Record<BrandRole, string>;
+const DEFAULT_BASE_COLORS = Object.fromEntries(
+  ROLES.map((role) => [role, DEFAULTS[role]['base-default']]),
+) as Record<Role, string>;
 
 export type Mode = 'generate' | 'manual';
 
@@ -75,6 +82,10 @@ export const DEFAULT_SCRIM = 0.25;
 
 /** `0` or `0.5rem`, what the theme file and the CSS get for a length in px */
 const toRem = (px: number) => (px === 0 ? '0' : `${px / 16}rem`);
+
+/** The weights the theme sets differently from Grunnmuren, which are all a theme file needs */
+const changedWeights = (weights: ThemeWeights) =>
+  WEIGHT_TOKENS.filter((token) => weights[token] !== DEFAULT_WEIGHTS[token]);
 
 export type ContrastFailure = { background: string; ratio: number; minimum: number };
 
@@ -145,7 +156,7 @@ const useBlobUrls = () => {
 export const useThemeBuilder = () => {
   const [name, setName] = useState('');
   const [mode, setMode] = useState<Mode>('generate');
-  const [brand, setBrand] = useState(DEFAULT_BRAND);
+  const [baseColors, setBaseColors] = useState(DEFAULT_BASE_COLORS);
   // Kept when going back to Generer, so a value from the design manual isn't lost
   const [overrides, setOverrides] = useState<Partial<Record<Role, RoleColors>>>({});
   const [radius, setRadius] = useState(DEFAULT_RADIUS);
@@ -155,6 +166,8 @@ export const useThemeBuilder = () => {
   // Only what's set by hand. The rest is guessed from the file names
   const [fontFamilies, setFontFamilies] = useState<Partial<Record<FontRole, string>>>({});
   const [fontWeights, setFontWeights] = useState<Record<string, FontWeight>>({});
+  // What font-normal, font-medium and so on are, not the weight of an uploaded file
+  const [weights, setWeights] = useState<ThemeWeights>(DEFAULT_WEIGHTS);
 
   const fontUrls = useBlobUrls();
 
@@ -184,17 +197,17 @@ export const useThemeBuilder = () => {
     () =>
       Object.fromEntries(
         ROLES.map((role) => {
-          const color = (brand as Partial<Record<Role, string>>)[role];
-          // Grunnmuren's own values until the brand colour changes, since they aren't generated
+          const color = baseColors[role];
+          // Grunnmuren's own values until the base colour changes, since they aren't generated
           return [
             role,
-            color && color !== DEFAULT_BRAND[role as BrandRole]
-              ? generateRole(color)
-              : DEFAULTS[role],
+            color === DEFAULT_BASE_COLORS[role]
+              ? DEFAULTS[role]
+              : generateRole(color, { base: 'auto' }),
           ];
         }),
       ) as Record<Role, RoleColors>,
-    [brand],
+    [baseColors],
   );
 
   const final = useMemo(
@@ -231,8 +244,18 @@ export const useThemeBuilder = () => {
                 ),
               ],
             ]),
+        ...(changedWeights(weights).length === 0
+          ? []
+          : [
+              [
+                'font-weight',
+                Object.fromEntries(
+                  changedWeights(weights).map((token) => [token, String(weights[token])]),
+                ),
+              ],
+            ]),
       ]) as Record<string, Record<string, string>>,
-    [final, radius, spacing, scrim, fonts],
+    [final, radius, spacing, scrim, fonts, weights],
   );
 
   const themeName = toThemeName(name) || 'grunnmuren';
@@ -319,10 +342,10 @@ export const useThemeBuilder = () => {
     themeName,
     mode,
     setMode,
-    brand,
-    setBrand: (role: BrandRole, color: string) =>
-      setBrand((current) => ({ ...current, [role]: color })),
-    isDefaultBrand: (role: BrandRole) => brand[role] === DEFAULT_BRAND[role],
+    baseColors,
+    setBaseColor: (role: Role, color: string) =>
+      setBaseColors((current) => ({ ...current, [role]: color })),
+    isDefaultBaseColor: (role: Role) => baseColors[role] === DEFAULT_BASE_COLORS[role],
     overrides,
     setOverride,
     resetOverrides: () => setOverrides({}),
@@ -354,6 +377,11 @@ export const useThemeBuilder = () => {
       setFontFamilies((current) => ({ ...current, [role]: family })),
     setFontWeight: (file: File, weight: FontWeight) =>
       setFontWeights((current) => ({ ...current, [fileKey(file)]: weight })),
+    weights,
+    hasChangedWeights: changedWeights(weights).length > 0,
+    setWeight: (token: WeightToken, weight: number) =>
+      setWeights((current) => ({ ...current, [token]: weight })),
+    resetWeights: () => setWeights(DEFAULT_WEIGHTS),
     generated,
     final,
     tokens,

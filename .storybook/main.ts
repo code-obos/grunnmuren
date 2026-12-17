@@ -4,7 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { mergeConfig } from 'vite';
 
 const config: StorybookConfig = {
-  stories: ['../packages/react/src/**/*.stories.@(js|jsx|ts|tsx|mdx)'],
+  stories: [
+    '../packages/react/src/**/*.stories.@(js|jsx|ts|tsx|mdx)',
+    '../packages/forms/src/**/*.stories.@(ts|tsx)',
+  ],
   addons: ['@storybook/addon-docs', '@storybook/addon-vitest'],
 
   framework: {
@@ -16,9 +19,7 @@ const config: StorybookConfig = {
     builder: '@storybook/builder-vite',
     disableTelemetry: true,
   },
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-  },
+  storySorts: [{ order: ['Home', '*'] }],
 
   viteFinal(config) {
     // Merge custom configuration into the default config

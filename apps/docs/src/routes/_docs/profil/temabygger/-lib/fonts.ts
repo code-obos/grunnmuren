@@ -33,15 +33,37 @@ export const WEIGHT_LABELS: Record<number, string> = {
   900: 'Black',
 };
 
+/** The weights a theme can set, `--gm-font-weight-*`, and what Grunnmuren has them at */
+export const DEFAULT_WEIGHTS = {
+  regular: 400,
+  medium: 500,
+  semibold: 600,
+  bold: 700,
+};
+export type WeightToken = keyof typeof DEFAULT_WEIGHTS;
+export type ThemeWeights = Record<WeightToken, number>;
+export const WEIGHT_TOKENS = Object.keys(DEFAULT_WEIGHTS) as Array<WeightToken>;
+
 /**
  * The weights each role is drawn in. Without a file for one, the browser fakes it from
  * another weight. Text is regular and `font-medium`, the headings that use the display
  * font are semibold.
  */
-export const NEEDED_WEIGHTS: Record<FontRole, Array<number>> = {
+const NEEDED_WEIGHTS: Record<FontRole, Array<WeightToken>> = {
+  text: ['regular', 'medium'],
+  display: ['semibold'],
+};
+
+/** The weights OBOS Text and OBOS Display come in */
+export const OBOS_WEIGHTS: Record<FontRole, Array<number>> = {
   text: [400, 500],
   display: [600],
 };
+
+/** What a role is drawn in with the theme's weights, without duplicates */
+export const neededWeights = (role: FontRole, weights: ThemeWeights) => [
+  ...new Set(NEEDED_WEIGHTS[role].map((token) => weights[token])),
+];
 
 // The compound names before the plain ones, or ExtraBold would read as Bold
 const WEIGHT_NAMES: Array<[RegExp, number]> = [
@@ -137,10 +159,10 @@ export const fontFaceCss = (family: string, files: Array<FontFile>, src: (file: 
 export const familyToken = (family: string) => `${cssString(family)}, sans-serif`;
 
 /** The weights a role needs that none of its upright files has */
-export const missingWeights = (role: FontRole, files: Array<FontFile>) =>
+export const missingWeights = (role: FontRole, files: Array<FontFile>, weights: ThemeWeights) =>
   files.some(({ weight, italic }) => weight === 'variable' && !italic)
     ? []
-    : NEEDED_WEIGHTS[role].filter(
+    : neededWeights(role, weights).filter(
         (needed) => !files.some(({ weight, italic }) => weight === needed && !italic),
       );
 

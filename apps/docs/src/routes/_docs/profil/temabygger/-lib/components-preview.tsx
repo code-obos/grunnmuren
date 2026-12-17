@@ -42,18 +42,18 @@ import {
   TagList,
   TextArea,
   TextField,
-  UNSAFE_Pagination as Pagination,
+  Pagination,
   UNSAFE_Step as Step,
   UNSAFE_Stepper as Stepper,
-  UNSAFE_Table as Table,
-  UNSAFE_TableBody as TableBody,
-  UNSAFE_TableCell as TableCell,
-  UNSAFE_TableColumn as TableColumn,
-  UNSAFE_TableHeader as TableHeader,
-  UNSAFE_TableRow as TableRow,
-  UNSAFE_Toggletip as Toggletip,
-  UNSAFE_ToggletipContent as ToggletipContent,
-  UNSAFE_ToggletipTrigger as ToggletipTrigger,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
+  Toggletip,
+  ToggletipContent,
+  ToggletipTrigger,
 } from '@obosbbl/grunnmuren-react';
 import { type ReactNode, useState } from 'react';
 import { UNSAFE_PortalProvider as PortalProvider } from 'react-aria';
@@ -305,7 +305,7 @@ const Gallery = ({ role }: { role: BrandRole }) => {
         </TagGroup>
       </Section>
 
-      <Section title="Faner, steg og sider" components="Tabs · Stepper* · Pagination*">
+      <Section title="Faner, steg og sider" components="Tabs · Stepper* · Pagination">
         <Tabs defaultSelectedKey="leilighet">
           <TabList aria-label="Boligtyper">
             <Tab id="leilighet">Leilighet</Tab>

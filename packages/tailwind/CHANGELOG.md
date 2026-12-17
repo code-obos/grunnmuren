@@ -1,5 +1,47 @@
 # @obosbbl/grunnmuren-tailwind
 
+## 2.14.1
+
+### Patch Changes
+
+- 93305a6: `UNSAFE_Drawer` is now built on react-aria-components `Sheet`, so it can be swiped away (on touch, and with a trackpad or mouse wheel on desktop). Requires `react-aria-components` 1.23 (and `react-aria` 3.54, `react-stately` 3.52). If your app also depends on any of them directly, bump them too so you don't end up with two copies (`pnpm why react-aria-components` shows it).
+  
+  Breaking: `Drawer` now takes Sheet's own props instead of our Modal-style ones. Sheet props like `swipeDirection` and `snapPoints` are passed straight through. Inside a drawer, `Dialog` is now the scroll container.
+  
+  Migration (beta):
+  
+  | Before                  | After                                                                                     |
+  | ----------------------- | ----------------------------------------------------------------------------------------- |
+  | `placement`             | `position`, same values (`right` is still the default), plus `start`/`end` that flip in RTL |
+  | `isDismissable={false}` | `preventDismissal` (also blocks swiping)                                                  |
+  | `isDismissable={true}`  | remove it, dismissable is the default                                                     |
+  | `zIndex`                | unchanged                                                                                 |
+  
+  ```diff
+  - <Drawer placement="left" isDismissable={false}>
+  + <Drawer position="left" preventDismissal>
+      <Dialog>...</Dialog>
+    </Drawer>
+  ```
+
+## 2.14.0
+
+### Minor Changes
+
+- febef86: Themes can set font weights (`--gm-font-weight-regular`, `-medium`, `-semibold`, `-bold`, or `font-weight.*` in `grunnmuren-theme`). `font-normal`, `font-medium`, `font-semibold`, `font-bold`, `strong` and prose follow them. The defaults are unchanged.
+
+### Patch Changes
+
+- a6d5a49: The quote mark on `blockquote` is OBOS Text and follows the blockquote's weight (medium), instead of OBOS Display.
+- a6d5a49: The step numbers in Stepper and inline `code` in prose are `font-medium` instead of `font-semibold`. OBOS Text has no semibold, so they rendered as a faked bold of Medium.
+- a6d5a49: Bold text in prose headings (`h1` to `h4`) uses the same weight token as the matching heading class (`--gm-heading-xl-font-weight` and so on) instead of the bold weight. OBOS Display only has semibold, so it already rendered the same, but now it follows a theme's heading weights.
+
+## 2.13.0
+
+### Minor Changes
+
+- 9fa86bc: `generateRole` takes `{ base: 'light' }` for roles with a light base and dark text on it, like warning. Without it the base is always pulled down to a dark colour with white text, which turns a light amber brown. The default is unchanged. `{ base: 'auto' }` picks between the two from the colour you give, so a yellow primary gets dark text and a dark warning gets white.
+
 ## 2.12.0
 
 ### Minor Changes

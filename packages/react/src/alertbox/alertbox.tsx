@@ -29,7 +29,7 @@ const alertVariants = cva({
     // Content styles:
     '**:data-[slot=content]:description [&:has([data-slot=heading])_[data-slot=content]]:col-span-full',
     // Footer styles:
-    '**:data-[slot=footer]:description **:data-[slot=footer]:col-span-full **:data-[slot=footer]:font-light',
+    '**:data-[slot=footer]:description **:data-[slot=footer]:col-span-full',
   ],
   variants: {
     /**

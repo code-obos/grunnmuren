@@ -77,7 +77,7 @@ const PropRows = ({ props, heading }: { props?: Array<PropItem>; heading?: strin
     <>
       {heading && (
         <TableRow>
-          <th colSpan={3} className="text-left font-bold">
+          <th colSpan={3} className="text-left font-medium">
             {heading}
           </th>
         </TableRow>

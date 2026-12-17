@@ -102,11 +102,11 @@
   }
 
   b {
-    font-weight: 500;
+    font-weight: var(--gm-font-weight-medium);
   }
 
   strong {
-    font-weight: 500;
+    font-weight: var(--gm-font-weight-medium);
   }
 
   a {
@@ -318,14 +318,14 @@
  * is 3× the text and the column is 2.25×, which is what the old fixed sizes worked out to.
  */
 @utility blockquote {
-  @apply before:font-display grid grid-cols-[2.25em_1fr] gap-x-[0.3em] pt-4 italic before:text-[3em]/[0.45] before:not-italic before:content-["“"];
+  @apply grid grid-cols-[2.25em_1fr] gap-x-[0.3em] pt-4 italic before:text-[3em]/[0.45] before:not-italic before:content-["“"];
   font-size: var(--gm-blockquote-font-size);
   line-height: var(--gm-blockquote-line-height);
   font-weight: var(--gm-blockquote-font-weight);
   letter-spacing: var(--gm-blockquote-letter-spacing);
 }
 
-/* No font-weight, same as paragraph: it's used with font-medium and font-light */
+/* No font-weight, same as paragraph: it's used with font-medium */
 @utility description {
   font-size: var(--gm-description-font-size);
   line-height: var(--gm-description-line-height);
@@ -640,7 +640,7 @@
 
       &::before {
         content: counter(step-counter);
-        @apply border-primary-base-default grid size-8 shrink-0 place-content-center rounded-full border-2 font-semibold;
+        @apply border-primary-base-default grid size-8 shrink-0 place-content-center rounded-full border-2 font-medium;
       }
 
       /** Place the focus styles on the ::before element instead of the link, since the link text is not visible on smaller screens */
@@ -682,5 +682,12 @@
         @apply w-4 max-lg:grow lg:absolute lg:-bottom-[calc(100%-2px)] lg:-left-3 lg:w-14 lg:rotate-90 lg:px-1.5;
       }
     }
+  }
+}
+
+/* Drives the Drawer backdrop as the sheet slides in, out and is swiped (see Sheet's `swipeAnimation`) */
+@keyframes gm-drawer-backdrop {
+  from {
+    opacity: 0;
   }
 }

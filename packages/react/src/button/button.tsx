@@ -1,11 +1,16 @@
 import { LoadingSpinner } from '@obosbbl/grunnmuren-icons-react';
 import { cva, type VariantProps } from 'cva';
-import { createContext, type Ref } from 'react';
+import { createContext, type Ref, useContext } from 'react';
 import {
   Button as RACButton,
+  ButtonContext as RACButtonContext,
   type ButtonProps as RACButtonProps,
 } from 'react-aria-components/Button';
-import { Link as RACLink, type LinkProps as RACLinkProps } from 'react-aria-components/Link';
+import {
+  Link as RACLink,
+  LinkContext as RACLinkContext,
+  type LinkProps as RACLinkProps,
+} from 'react-aria-components/Link';
 import { type ContextValue, useContextProps } from 'react-aria-components/slots';
 import { useProgressBar } from 'react-aria/useProgressBar';
 
@@ -191,11 +196,30 @@ const ButtonContext = createContext<
   ContextValue<ButtonProps, HTMLButtonElement | HTMLAnchorElement>
 >({});
 
+const getSlots = (context: unknown) =>
+  context && typeof context === 'object' && 'slots' in context && context.slots
+    ? (context.slots as Record<string, unknown>)
+    : null;
+
+/**
+ * RAC looks `slot` up in its own context too. A slot only our ButtonContext knows (e.g. Carousel's
+ * "prev" inside a Dialog, which only knows "close") would throw there, so `null` makes RAC skip its
+ * context. Other slots are passed on, so typos still throw.
+ */
+function racSlot(slot: string | null | undefined, ownContext: unknown, racContext: unknown) {
+  const racSlots = getSlots(racContext);
+  if (slot && getSlots(ownContext)?.[slot] && racSlots && !racSlots[slot]) {
+    return null;
+  }
+  return slot;
+}
+
 function isLinkProps(props: ButtonProps): props is ButtonOrLinkProps & RACLinkProps {
   return !!props.href;
 }
 
 function Button({ ref = null, ...props }: ButtonProps) {
+  const ownContext = useContext(ButtonContext);
   [props, ref] = useContextProps(props, ref, ButtonContext);
   const {
     animateIcon,
@@ -220,6 +244,8 @@ function Button({ ref = null, ...props }: ButtonProps) {
   });
 
   const locale = useLocale();
+  const racButtonContext = useContext(RACButtonContext);
+  const racLinkContext = useContext(RACLinkContext);
 
   const { progressBarProps } = useProgressBar({
     isIndeterminate: true,
@@ -239,6 +265,7 @@ function Button({ ref = null, ...props }: ButtonProps) {
     <RACLink
       data-color={role}
       {...(restProps as RACLinkProps)}
+      slot={racSlot(restProps.slot, ownContext, racLinkContext)}
       className={className}
       data-slot="button"
       ref={ref as Ref<HTMLAnchorElement>}
@@ -249,6 +276,7 @@ function Button({ ref = null, ...props }: ButtonProps) {
     <RACButton
       data-color={role}
       {...(restProps as RACButtonProps)}
+      slot={racSlot(restProps.slot, ownContext, racButtonContext)}
       className={className}
       data-slot="button"
       isPending={isPending}

@@ -8,6 +8,8 @@ type TableProps = {
   'aria-labelledby'?: string;
 };
 
+// No caption component: the library Table cannot take a caption child (React Aria
+// rejects it), so label tables with aria-labelledby and a visible heading instead.
 const Table = ({ children, className, ...restProps }: TableProps) => (
   <table className={cx(className, 'not-prose mb-8 w-full text-sm')} {...restProps}>
     {children}

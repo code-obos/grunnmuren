@@ -93,6 +93,7 @@ const isSpacingStep = (token: TransformedToken) =>
   isSpacing(token) && !isSpacingBase(token) && !FIXED_SPACING.has(token.path[2]);
 const isScrimOpacity = (token: TransformedToken) => isIn(token, 'primitives', 'opacity', 'scrim');
 const isFontFamily = (token: TransformedToken) => isIn(token, 'primitives', 'font-family');
+const isFontWeight = (token: TransformedToken) => isIn(token, 'primitives', 'font-weight');
 // The steps `rounded-*` reads, worked out from the base in radius.css
 const isRadiusStep = (token: TransformedToken) => isRadius(token) && !isRadiusBase(token);
 const isPrimitive = (token: TransformedToken) =>
@@ -358,7 +359,14 @@ ${durations}
         const fonts = dictionary.allTokens
           .filter(isFontFamily)
           .map((token): [string, string] => [`font-${token.path[2]}`, `var(--${token.name})`]);
-        const ownScales = [...radii, ...spacing, ...fonts];
+        // `font-normal`, `font-medium` and so on. Tailwind calls 400 `normal`, the source `regular`
+        const weights = dictionary.allTokens
+          .filter(isFontWeight)
+          .map((token): [string, string] => [
+            `font-weight-${token.path[2] === 'regular' ? 'normal' : token.path[2]}`,
+            `var(--${token.name})`,
+          ]);
+        const ownScales = [...radii, ...spacing, ...fonts, ...weights];
 
         return `${HEADER}
 /*
@@ -373,12 +381,13 @@ ${declarations(colors)}
 }
 
 /*
- * Radius, spacing and the font families are Tailwind keys an app may read as variables,
- * so they can't be \`inline\`: that would stop Tailwind emitting \`--radius-*\`, \`--spacing\`
- * and \`--font-*\`, and anything reading \`var(--radius-lg)\`, \`var(--spacing)\` or
- * \`var(--font-text)\` would break. Plain \`@theme\` resolves on :root instead, so the mapping
- * is declared again on every [data-theme] for a theme's \`--gm-radius-*\`, \`--gm-space-base\`
- * and \`--gm-font-family*\` to reach the utilities.
+ * Radius, spacing, the font families and the font weights are Tailwind keys an app may
+ * read as variables, so they can't be \`inline\`: that would stop Tailwind emitting
+ * \`--radius-*\`, \`--spacing\`, \`--font-*\` and \`--font-weight-*\`, and anything reading
+ * \`var(--radius-lg)\`, \`var(--spacing)\` or \`var(--font-text)\` would break. Plain \`@theme\`
+ * resolves on :root instead, so the mapping is declared again on every [data-theme] for a
+ * theme's \`--gm-radius-*\`, \`--gm-space-base\`, \`--gm-font-family*\` and
+ * \`--gm-font-weight-*\` to reach the utilities.
  */
 @theme {
 ${declarations(ownScales)}
@@ -503,6 +512,7 @@ ${variables(dictionary)}
             isRadiusStep(token) ||
             isSpacingBase(token) ||
             isFontFamily(token) ||
+            isFontWeight(token) ||
             isScrimOpacity(token),
         },
         {
@@ -516,7 +526,11 @@ ${variables(dictionary)}
           format: 'gm/themeable',
           // Only the spacing base: a single step would only change var(--gm-space-4), not p-4
           filter: (token) =>
-            isRadius(token) || isSpacingBase(token) || isScrimOpacity(token) || isFontFamily(token),
+            isRadius(token) ||
+            isSpacingBase(token) ||
+            isScrimOpacity(token) ||
+            isFontFamily(token) ||
+            isFontWeight(token),
         },
         { destination: 'themes/colors.json', format: 'gm/theme-colors', filter: isThemeColor },
         ...THEMES.map((theme) => ({

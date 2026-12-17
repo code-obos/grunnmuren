@@ -59,7 +59,7 @@ export function AddressStep({ onNext, onPrevious, sampleData }: StepProps) {
   </Combobox>
 
   <div>
-    <p className="font-semibold">
+    <p className="font-medium">
       <Trans>Adressen du har valgt</Trans>
     </p>
     <div className="flex flex-col rounded-lg bg-gray-lightest p-4">
@@ -152,7 +152,7 @@ export function AddressStep({ onNext, onPrevious, sampleData }: StepProps) {
             ))}
           </Combobox>
           <div>
-            <p className="font-semibold">Adressen du har valgt</p>
+            <p className="font-medium">Adressen du har valgt</p>
             <div className="bg-gray-lightest flex flex-col rounded-lg p-4">
               <span>
                 {sampleData.address.streetAddress} {sampleData.address.houseNumber}
@@ -202,7 +202,7 @@ export function AddressStep({ onNext, onPrevious, sampleData }: StepProps) {
             ))}
           </Combobox>
           <div>
-            <p className="font-semibold">Adressen du har valgt</p>
+            <p className="font-medium">Adressen du har valgt</p>
             <div className="bg-gray-lightest flex flex-col rounded-lg p-4">
               <span>
                 {sampleData.address.streetAddress} {sampleData.address.houseNumber}

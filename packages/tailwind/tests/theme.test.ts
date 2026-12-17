@@ -329,6 +329,39 @@ describe('buildTheme', () => {
     });
   });
 
+  describe('font-weight', () => {
+    test('the weights end up in the CSS', () => {
+      const { css, errors } = build({ 'font-weight': { medium: 600, bold: '800' } });
+      expect(errors).toEqual([]);
+      expect(css).toBe(`[data-theme='nybolig'] {
+  --gm-font-weight-medium: 600;
+  --gm-font-weight-bold: 800;
+}
+`);
+    });
+
+    test.for([1, 450, 1000, '600', { $value: 600 }])('%o is a font weight', (value) => {
+      expect(build({ 'font-weight': { medium: value } }).errors).toEqual([]);
+    });
+
+    test.for([0, 1001, 550.5, -100, 'bold', '600px', '', '600; } body { color: red'])(
+      '%o is not a font weight',
+      (value) => {
+        const { css, errors } = build({ 'font-weight': { medium: value } });
+        expect(css).toBe('');
+        expect(errors).toEqual([
+          expect.objectContaining({ code: 'invalid-font-weight', path: 'font-weight.medium' }),
+        ]);
+      },
+    );
+
+    test("a weight that isn't one of the four names the closest one", () => {
+      expect(build({ 'font-weight': { medum: 600 } }).errors).toEqual([
+        expect.objectContaining({ code: 'unknown-token', suggestion: 'font-weight.medium' }),
+      ]);
+    });
+  });
+
   test('"default" is not a theme name, it resets to the defaults', () => {
     expect(buildTheme({}, { name: 'default' }).errors).toEqual([
       expect.objectContaining({ code: 'invalid-name' }),

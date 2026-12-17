@@ -34,9 +34,18 @@ const meta = {
     // disable built in padding in story, because we provide our own
     variant: 'fullscreen',
   },
-  render: () => (
+  args: {
+    variant: 'standard',
+  },
+  argTypes: {
+    variant: {
+      control: { type: 'select' },
+      options: ['standard', 'full-bleed', 'two-column'],
+    },
+  },
+  render: (props) => (
     <main className="container grid gap-y-8">
-      <Hero>
+      <Hero {...props}>
         <Content>
           <Heading level={1} size="xl">
             Jobb i OBOS

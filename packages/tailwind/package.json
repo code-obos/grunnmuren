@@ -1,6 +1,6 @@
 {
   "name": "@obosbbl/grunnmuren-tailwind",
-  "version": "2.12.0",
+  "version": "2.14.1",
   "description": "Grunnmuren Tailwind preset",
   "license": "MIT",
   "repository": {
@@ -34,6 +34,7 @@
     "tw-animate-css": "^1.2.5"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "style-dictionary": "5.8.0",
     "tailwindcss": "catalog:"
   },

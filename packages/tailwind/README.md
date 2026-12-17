@@ -66,7 +66,7 @@ Themes live in your app, not in Grunnmuren. A theme is a `[data-theme='…']` ru
 
 These are public API, and renaming or removing one is a breaking change:
 
-- the primitives in `tokens/primitives.css`: colours (`--gm-blue-500`), the spacing base (`--gm-space-base`), the radius base (`--gm-radius-base`), the scrim opacity behind Modal and Drawer (`--gm-opacity-scrim`), border widths, icon stroke widths, the font families (`--gm-font-family`, `--gm-font-family-display`) and the other type primitives (weights, line heights, letter spacing). The weights, line heights and letter spacing only reach the headings and `lead` for now
+- the primitives in `tokens/primitives.css`: colours (`--gm-blue-500`), the spacing base (`--gm-space-base`), the radius base (`--gm-radius-base`), the scrim opacity behind Modal and Drawer (`--gm-opacity-scrim`), border widths, icon stroke widths, the font families (`--gm-font-family`, `--gm-font-family-display`) and the other type primitives (weights, line heights, letter spacing). The weights reach the type styles and `font-normal`, `font-medium`, `font-semibold` and `font-bold` (see [Fonts](#fonts)). Line heights and letter spacing only reach the headings and `lead` for now
 - the radius steps in `tokens/radius.css`: `--gm-radius-xs` to `--gm-radius-4xl`
 - the spacing steps in `tokens/space.css`: `--gm-space-0` to `--gm-space-96`
 - the role colours: `--gm-color-{role}-{group}-{variant}` for `primary`, `accent`, `neutral`, `success`, `danger`, `warning` and `info`
@@ -118,13 +118,23 @@ Tailwind's `--spacing` overridden in your own `@theme` doesn't reach inside a `d
 }
 ```
 
-Your app loads the font files itself, with its own `@font-face`. The fallback metrics in `font.css`, which stop the page jumping while the font loads, are only made for OBOS Text and OBOS Display. Font sizes and weights aren't made for themes yet.
+Your app loads the font files itself, with its own `@font-face`. The fallback metrics in `font.css`, which stop the page jumping while the font loads, are only made for OBOS Text and OBOS Display. Font sizes aren't made for themes yet.
+
+The weights are `--gm-font-weight-regular`, `-medium`, `-semibold` and `-bold` (400, 500, 600 and 700). `font-normal`, `font-medium`, `font-semibold` and `font-bold` read them, and so do the headings, `lead`, `blockquote`, `strong` and prose:
+
+```css
+[data-theme='my-project'] {
+  --gm-font-weight-medium: 600; /* font-medium is semibold here */
+}
+```
+
+OBOS Text only comes in 400 and 500, and OBOS Display in 600. Any other weight is faked by the browser, so change the weights together with the font family. `font-light` isn't a token and stays 300.
 
 The docs have a [guide to writing a theme](https://grunnmuren.obos.no/profil/temaer), where you can build one from your colours and see how it looks.
 
 ### Building a theme from tokens
 
-A typo in a custom property silently does nothing, and nothing checks a theme's contrast. `grunnmuren-theme` builds the colours, radius, spacing, scrim and fonts of a theme from a JSON file with Grunnmuren's token names, and checks both:
+A typo in a custom property silently does nothing, and nothing checks a theme's contrast. `grunnmuren-theme` builds the colours, radius, spacing, scrim, fonts and font weights of a theme from a JSON file with Grunnmuren's token names, and checks both:
 
 ```json
 {
@@ -147,8 +157,9 @@ npx grunnmuren-theme my-project.json --out my-project.css
 - Spacing is `spacing.base`, a length like for radius (see [Spacing](#spacing)). There are no single steps.
 - The scrim behind Modal and Drawer is `opacity.scrim`, a number from 0 to 1. It's the neutral base colour at that opacity, `0.25` by default.
 - Fonts are `font-family.text` and `font-family.display`, font names split by commas like `"Assistant, sans-serif"` (see [Fonts](#fonts)). The file only has the names, so the `@font-face` rules are yours to write.
+- Font weights are `font-weight.regular`, `font-weight.medium`, `font-weight.semibold` and `font-weight.bold`, a whole number from 1 to 1000 (see [Fonts](#fonts)).
 - Only what the file sets ends up in the CSS.
-- An unknown token, an invalid colour, length or opacity, a circular reference or a token set twice is an error, and exits with 1.
+- An unknown token, an invalid colour, length, opacity, font family or font weight, a circular reference or a token set twice is an error, and exits with 1.
 - Contrast is checked with the same pairs as Grunnmuren's own roles, for the pairs where the theme changes a colour. A pair below WCAG 2.2 AA is a warning, and with `--strict` an error and no CSS.
 - The theme is named after the file, lowercased and with anything but letters, digits, `-` and `_` turned into `-`. `--name` sets something else. `default` can't be a name, since it resets to Grunnmuren's own values.
 - `--example` prints every role token pointing at its default, to start from.

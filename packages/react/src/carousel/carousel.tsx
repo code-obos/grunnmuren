@@ -19,12 +19,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ButtonContext as RACButtonContext } from 'react-aria-components/Button';
 import { DEFAULT_SLOT, Provider } from 'react-aria-components/slots';
 
 import { Button, ButtonContext, type ButtonProps } from '../button';
 import { MediaContext } from '../content';
 import { HeroContext } from '../hero';
-import { _ModalButtonContextReset } from '../modal/modal';
 import { translations } from '../translations';
 import { useLocale } from '../use-locale';
 import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
@@ -282,6 +282,13 @@ const Carousel = ({
   }, [emblaApi, prefersReducedMotion, loop]);
 
   const locale = useLocale();
+  const racButtonContext = useContext(RACButtonContext);
+  // Keeps named RAC slots like a Dialog's "close" working on the slides' buttons, but doesn't pass on
+  // the parent's default-slot props (e.g. the Dialog's `w-fit`) to buttons inside the carousel.
+  const slideRACButtonContext =
+    racButtonContext && 'slots' in racButtonContext && racButtonContext.slots
+      ? { ...racButtonContext, slots: { ...racButtonContext.slots, [DEFAULT_SLOT]: {} } }
+      : null;
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -336,46 +343,44 @@ const Carousel = ({
       ref={carouselRef}
       onKeyDown={handleKeyDown}
     >
-      {/* Reset the ButtonContext from react-aria-components that Dialog
-          provides (only allows "close" slot) so the Carousel can set up
-          its own "prev" / "next" button slots. */}
-      <_ModalButtonContextReset>
-        <Provider
-          values={[
-            [
-              CarouselContext,
-              {
-                slidesInView,
-                '~emblaRef': emblaRef,
-                orientation,
-                '~shouldUseAriaCarouselPattern': shouldUseAriaCarouselPattern,
-              },
-            ],
-            [
-              ButtonContext,
-              {
-                slots: {
-                  [DEFAULT_SLOT]: {},
-                  prev: {
-                    'aria-label': translations.previous[locale],
-                    isDisabled: !canScrollPrev,
-                    onPress: handlePrevPress,
-                    ...nextPrevStyles,
-                  },
-                  next: {
-                    'aria-label': translations.next[locale],
-                    isDisabled: !canScrollNext,
-                    onPress: handleNextPress,
-                    ...nextPrevStyles,
-                  },
+      <Provider
+        values={[
+          [RACButtonContext, slideRACButtonContext],
+          [
+            CarouselContext,
+            {
+              slidesInView,
+              '~emblaRef': emblaRef,
+              orientation,
+              '~shouldUseAriaCarouselPattern': shouldUseAriaCarouselPattern,
+            },
+          ],
+          [
+            ButtonContext,
+            {
+              slots: {
+                [DEFAULT_SLOT]: {},
+                // Passed through, so a close button on a slide still closes the surrounding Dialog
+                close: {},
+                prev: {
+                  'aria-label': translations.previous[locale],
+                  isDisabled: !canScrollPrev,
+                  onPress: handlePrevPress,
+                  ...nextPrevStyles,
+                },
+                next: {
+                  'aria-label': translations.next[locale],
+                  isDisabled: !canScrollNext,
+                  onPress: handleNextPress,
+                  ...nextPrevStyles,
                 },
               },
-            ],
-          ]}
-        >
-          {children}
-        </Provider>
-      </_ModalButtonContextReset>
+            },
+          ],
+        ]}
+      >
+        {children}
+      </Provider>
     </div>
   );
 };

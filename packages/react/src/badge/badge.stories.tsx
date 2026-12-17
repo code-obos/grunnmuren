@@ -8,6 +8,16 @@ import { Badge } from './badge';
 const meta = {
   title: 'Badge',
   component: Badge,
+  argTypes: {
+    color: {
+      control: { type: 'select' },
+      options: ['mint', 'sky', 'blue-dark', 'green-dark', 'gray-dark', 'white'],
+    },
+    size: {
+      control: { type: 'radio' },
+      options: ['small', 'medium', 'large'],
+    },
+  },
   render: (props) => {
     return (
       <div className="space-x-4">
@@ -28,6 +38,15 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {
+  args: {
+    color: 'mint',
+    size: 'medium',
+    children: 'Badge',
+  },
+  render: (props) => <Badge {...props} />,
+};
 
 export const Sandbox = () => {
   const colors = ['mint', 'sky', 'blue-dark', 'green-dark', 'gray-dark', 'white'] as const;

@@ -6,8 +6,8 @@ import {
   type SetStateAction,
   useCallback,
   useContext,
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -31,6 +31,7 @@ import { ErrorMessage } from '../label';
 import { ErrorMessageOrFieldError } from '../label/error-messsage-or-field-error';
 import { type Locale, useLocale } from '../use-locale';
 import { FileTrigger, type FileTriggerProps } from './file-trigger';
+import { FileUploadDropZoneContext } from './file-upload-drop-zone';
 
 type FileUploadProps = Omit<FileTriggerProps, 'onSelect'> & {
   children: ReactNode;
@@ -163,6 +164,7 @@ const FileUploadField = ({
   isRequired,
   allowsMultiple,
   ref,
+  validationBehavior: _validationBehavior,
   ...fileTriggerProps
 }: FileUploadProps) => {
   const [files, setFiles] = useState<File[]>(_files ?? []);
@@ -170,14 +172,14 @@ const FileUploadField = ({
   const isInvalid = !!errorMessage || _isInvalid;
 
   const id = useId();
+  const labelId = useId();
   const locale = useLocale();
 
   const _inputRef = useRef<HTMLInputElement | null>(null);
   const inputRef = ref ?? _inputRef;
 
   const slottedContext = useSlottedContext(FormContext) || {};
-  const validationBehavior =
-    fileTriggerProps.validationBehavior ?? slottedContext.validationBehavior ?? 'native';
+  const validationBehavior = _validationBehavior ?? slottedContext.validationBehavior ?? 'native';
 
   const validateFiles = useCallback(
     (files: File[]) => {
@@ -216,7 +218,8 @@ const FileUploadField = ({
   const controlledOrUncontrolledFiles =
     // Use controlled files if they are provided, otherwise use internal files - but map them to File objects (remove validation prop)
     _files ?? files;
-  useEffect(() => {
+  // A layout effect, so the input has its files before useFormValidation reads its validity
+  useLayoutEffect(() => {
     // Keep the native file input in sync with the internal file state
     if (inputRef.current) {
       inputRef.current.files = filesToDataTransfer(controlledOrUncontrolledFiles);
@@ -225,6 +228,8 @@ const FileUploadField = ({
 
   const { fieldProps } = useField({
     ...fileTriggerProps,
+    // The visible <Label> gets its id through LabelContext, so react-aria doesn't know about it otherwise
+    'aria-labelledby': fileTriggerProps['aria-labelledby'] ?? labelId,
     validate: validateFiles,
     validationBehavior,
     isInvalid,
@@ -248,6 +253,36 @@ const FileUploadField = ({
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
+  const [dropError, setDropError] = useState<string>();
+
+  // Used by the button, and by the drop zone when it's clicked
+  const openFileDialog = () => {
+    // Reset the value first, so picking the same file twice still fires onChange
+    if (inputRef.current?.value) {
+      inputRef.current.value = '';
+    }
+    inputRef.current?.click();
+  };
+
+  // Shared by the file dialog and the drop zone, so both end up in the same list
+  const addFiles = (newFiles: File[]) => {
+    // Any rejected drop is old news once new files are in. A drop sets a new error right after.
+    setDropError(undefined);
+
+    // For controlled component
+    onChange?.((prevFiles) =>
+      allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
+    );
+
+    // For internal file state
+    setFiles((prevFiles) =>
+      allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
+    );
+
+    // The file dialog fires a native change event that updates the validation, a drop doesn't
+    validationState.commitValidation();
+  };
+
   const { displayValidation } = validationState;
 
   useUpdateEffect(() => {
@@ -269,6 +304,7 @@ const FileUploadField = ({
             [
               LabelContext,
               {
+                id: labelId,
                 htmlFor: id,
               },
             ],
@@ -283,16 +319,22 @@ const FileUploadField = ({
                 // Opens the file dialog. Not react-aria's PressResponder, since that breaks
                 // silently if an app has two react-aria copies. useContextProps merges with
                 // mergeProps, so a consumer's own onPress on the button still runs.
-                onPress: () => {
-                  // Reset the value first, so picking the same file twice still fires onChange
-                  if (inputRef.current?.value) {
-                    inputRef.current.value = '';
-                  }
-                  inputRef.current?.click();
-                },
+                onPress: openFileDialog,
               },
             ],
             [InputContext, fieldProps],
+            [
+              FileUploadDropZoneContext,
+              {
+                addFiles,
+                openFileDialog,
+                dropError,
+                setDropError,
+                acceptedFileTypes: fileTriggerProps.acceptedFileTypes,
+                allowsMultiple,
+                acceptDirectory: fileTriggerProps.acceptDirectory,
+              },
+            ],
           ]}
         >
           <FileTrigger
@@ -304,17 +346,7 @@ const FileUploadField = ({
                 return;
               }
 
-              const newFiles = Array.from(selectedFiles);
-
-              // For controlled component
-              onChange?.((prevFiles) =>
-                allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
-              );
-
-              // For internal file state
-              setFiles((prevFiles) =>
-                allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
-              );
+              addFiles(Array.from(selectedFiles));
             }}
             isInvalid={isInvalid || validationState.displayValidation.isInvalid}
             ref={inputRef}

@@ -1,1 +1,1 @@
-export { UNSAFE_Pagination, type UNSAFE_PaginationProps } from './pagination';
+export { Pagination, type PaginationProps } from './pagination';

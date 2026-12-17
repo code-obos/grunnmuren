@@ -215,6 +215,25 @@ describe('font family', () => {
   });
 });
 
+describe('font weight', () => {
+  const WEIGHTS = [
+    ['--font-weight-normal', '--gm-font-weight-regular', '400'],
+    ['--font-weight-medium', '--gm-font-weight-medium', '500'],
+    ['--font-weight-semibold', '--gm-font-weight-semibold', '600'],
+    ['--font-weight-bold', '--gm-font-weight-bold', '700'],
+  ];
+
+  // font-medium and friends must look the same as before they read the tokens
+  test.for(WEIGHTS)('%s is %2$s by default', async ([tailwind, , weight]) => {
+    expect(await resolveToken(tailwind)).toBe(weight);
+  });
+
+  test.for(WEIGHTS)("a theme's %2$s reaches %1$s", async ([tailwind, token]) => {
+    const theme = new Map([[token, '800']]);
+    expect(await resolveToken(tailwind, theme)).toBe('800');
+  });
+});
+
 const TYPE_UTILITIES = [
   'heading-xl',
   'heading-l',

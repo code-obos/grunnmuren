@@ -3,12 +3,12 @@ import {
   Tag,
   TagGroup,
   TagList,
-  UNSAFE_Table as Table,
-  UNSAFE_TableBody as TableBody,
-  UNSAFE_TableCell as TableCell,
-  UNSAFE_TableColumn as TableColumn,
-  UNSAFE_TableHeader as TableHeader,
-  UNSAFE_TableRow as TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableHeader,
+  TableRow,
 } from '@obosbbl/grunnmuren-react';
 import { cx } from 'cva';
 import { Fragment, useState } from 'react';

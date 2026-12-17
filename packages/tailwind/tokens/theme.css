@@ -143,12 +143,13 @@
 }
 
 /*
- * Radius, spacing and the font families are Tailwind keys an app may read as variables,
- * so they can't be `inline`: that would stop Tailwind emitting `--radius-*`, `--spacing`
- * and `--font-*`, and anything reading `var(--radius-lg)`, `var(--spacing)` or
- * `var(--font-text)` would break. Plain `@theme` resolves on :root instead, so the mapping
- * is declared again on every [data-theme] for a theme's `--gm-radius-*`, `--gm-space-base`
- * and `--gm-font-family*` to reach the utilities.
+ * Radius, spacing, the font families and the font weights are Tailwind keys an app may
+ * read as variables, so they can't be `inline`: that would stop Tailwind emitting
+ * `--radius-*`, `--spacing`, `--font-*` and `--font-weight-*`, and anything reading
+ * `var(--radius-lg)`, `var(--spacing)` or `var(--font-text)` would break. Plain `@theme`
+ * resolves on :root instead, so the mapping is declared again on every [data-theme] for a
+ * theme's `--gm-radius-*`, `--gm-space-base`, `--gm-font-family*` and
+ * `--gm-font-weight-*` to reach the utilities.
  */
 @theme {
   --radius-xs: var(--gm-radius-xs);
@@ -162,6 +163,10 @@
   --spacing: var(--gm-space-base);
   --font-display: var(--gm-font-family-display);
   --font-text: var(--gm-font-family);
+  --font-weight-normal: var(--gm-font-weight-regular);
+  --font-weight-medium: var(--gm-font-weight-medium);
+  --font-weight-semibold: var(--gm-font-weight-semibold);
+  --font-weight-bold: var(--gm-font-weight-bold);
 }
 
 :where([data-theme]) {
@@ -176,4 +181,8 @@
   --spacing: var(--gm-space-base);
   --font-display: var(--gm-font-family-display);
   --font-text: var(--gm-font-family);
+  --font-weight-normal: var(--gm-font-weight-regular);
+  --font-weight-medium: var(--gm-font-weight-medium);
+  --font-weight-semibold: var(--gm-font-weight-semibold);
+  --font-weight-bold: var(--gm-font-weight-bold);
 }

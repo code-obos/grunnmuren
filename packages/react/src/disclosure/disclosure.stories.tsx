@@ -12,6 +12,10 @@ const meta = {
     // disable built in padding in story, because we provide our own
     layout: 'fullscreen',
   },
+  args: {
+    isDisabled: false,
+    defaultExpanded: false,
+  },
   render: (props) => {
     return (
       <div className="p-4">

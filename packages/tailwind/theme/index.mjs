@@ -75,6 +75,11 @@ const VALUE_TYPES = {
     code: 'invalid-opacity',
     expected: 'a number from 0 to 1, like 0.4',
   },
+  fontWeight: {
+    isValid: (value) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 1000,
+    code: 'invalid-font-weight',
+    expected: 'a whole number from 1 to 1000, like 600',
+  },
   fontFamily: {
     isValid: (value) => FONT_FAMILY.test(value),
     code: 'invalid-font-family',
