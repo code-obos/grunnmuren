@@ -1,5 +1,11 @@
 # @obosbbl/grunnmuren-forms
 
+## 0.3.0
+
+### Minor Changes
+
+- 520dda2: Add `dropZone` and `dropZoneText` to `FileField`, so files can be dragged into a box as well as picked with the button.
+
 ## 0.2.1
 
 ### Patch Changes
