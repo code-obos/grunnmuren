@@ -206,6 +206,27 @@ export const DropZone = {
 
     // Dropped files must reach the native input, or they won't be submitted with the form
     await waitFor(() => expect(input.files?.[0]?.name).toBe('kontrakt.pdf'));
+
+    // The remove button says which file it removes, and the change is announced
+    const liveRegion = await canvas.findByText('kontrakt.pdf lagt til');
+    await expect(liveRegion).toHaveAttribute('aria-live', 'polite');
+    await userEvent.click(canvas.getByRole('button', { name: 'Fjern kontrakt.pdf' }));
+    await expect(liveRegion).toHaveTextContent('kontrakt.pdf fjernet');
+    await expect(canvas.queryByText('kontrakt.pdf')).not.toBeInTheDocument();
+
+    // Restore the state the screenshot is taken in: the same drop again, so the PDF is listed,
+    // the .txt error shows, and nothing has focus
+    dropFiles(dropZone, [
+      new File(['pdf'], 'kontrakt.pdf', { type: 'application/pdf' }),
+      new File(['txt'], 'budsjett-for-styremote-i-borettslaget-mars-2026-endelig-versjon-v3.txt', {
+        type: 'text/plain',
+      }),
+    ]);
+    await canvas.findByText('kontrakt.pdf');
+    await canvas.findByText(
+      'Filtypen støttes ikke: budsjett-for-styremote-i-borettslaget-mars-2026-endelig-versjon-v3.txt',
+    );
+    (document.activeElement as HTMLElement | null)?.blur();
   },
 };
 
@@ -463,8 +484,7 @@ export const RemoveInvalidFile = {
     await canvas.findByText('Ugyldig fil');
     await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'));
 
-    const row = canvas.getByText('b.png').closest('li') as HTMLElement;
-    await userEvent.click(within(row).getByRole('button', { name: 'Fjern' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Fjern b.png' }));
 
     // The only invalid file is gone, so the field must not stay invalid
     await waitFor(() => expect(canvas.queryByText('b.png')).not.toBeInTheDocument());
@@ -495,8 +515,7 @@ export const RemoveKeepsFocus = {
     ]);
     await canvas.findByText('a.png');
 
-    const row = canvas.getByText('a.png').closest('li') as HTMLElement;
-    await userEvent.click(within(row).getByRole('button', { name: 'Fjern' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Fjern a.png' }));
 
     await waitFor(() => expect(canvas.queryByText('a.png')).not.toBeInTheDocument());
     // Otherwise focus is lost with the removed button, and screen readers jump to the top
