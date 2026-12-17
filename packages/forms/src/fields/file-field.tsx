@@ -1,5 +1,11 @@
 'use client';
-import { Button, Description, Label, UNSAFE_FileUpload } from '@obosbbl/grunnmuren-react';
+import {
+  Button,
+  Description,
+  Label,
+  UNSAFE_FileUpload,
+  UNSAFE_FileUploadDropZone,
+} from '@obosbbl/grunnmuren-react';
 import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -20,6 +26,10 @@ export type FileFieldProps = Omit<
   description?: ReactNode;
   /** Text on the upload button. */
   buttonText?: ReactNode;
+  /** Adds a box files can be dragged into, above the upload button. */
+  dropZone?: boolean;
+  /** Overrides the default text in the drop zone. */
+  dropZoneText?: ReactNode;
 };
 
 export function FileInput({
@@ -27,6 +37,8 @@ export function FileInput({
   label,
   description,
   buttonText,
+  dropZone,
+  dropZoneText,
   onChange,
   isRequired,
   ...props
@@ -51,6 +63,7 @@ export function FileInput({
     >
       <Label>{optionalLabel(label ?? translations.label, isRequired)}</Label>
       {description && <Description>{description}</Description>}
+      {dropZone && <UNSAFE_FileUploadDropZone>{dropZoneText}</UNSAFE_FileUploadDropZone>}
       <Button className="w-fit" variant="secondary">
         {buttonText ?? translations.buttonText}
       </Button>

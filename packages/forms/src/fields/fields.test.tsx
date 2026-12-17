@@ -404,6 +404,35 @@ test('validationBehavior is owned by the form', () => {
   expect(Test).toBeTypeOf('function');
 });
 
+test('FileField: renders a drop zone only when asked', () => {
+  const { useAppForm } = hook;
+  function Test({ dropZone }: { dropZone?: boolean }) {
+    const form = useAppForm({ defaultValues: { files: [] as File[] } });
+    return (
+      <form.Field name="files">
+        {(f) => <f.FileField allowsMultiple dropZone={dropZone} />}
+      </form.Field>
+    );
+  }
+  expect(renderToStaticMarkup(withLocale('nb', <Test />))).not.toContain('file-upload-drop-zone');
+  const html = renderToStaticMarkup(withLocale('nb', <Test dropZone />));
+  expect(html).toContain('data-slot="file-upload-drop-zone"');
+  expect(html).toContain('Dra filene over denne boksen for å laste opp');
+});
+
+test('FileField: drop zone text is overridable', () => {
+  const { useAppForm } = hook;
+  function Test() {
+    const form = useAppForm({ defaultValues: { files: [] as File[] } });
+    return (
+      <form.Field name="files">
+        {(f) => <f.FileField dropZone dropZoneText="Slipp vedlegg her" />}
+      </form.Field>
+    );
+  }
+  expect(renderToStaticMarkup(withLocale('nb', <Test />))).toContain('Slipp vedlegg her');
+});
+
 test('FileField: other FileUpload props pass through', () => {
   const { useAppForm } = hook;
   function Test() {
