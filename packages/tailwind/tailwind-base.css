@@ -481,7 +481,7 @@
     @apply fade-out animate-out;
   }
 
-  --toggletip-border: 2px;
+  --toggletip-border: var(--gm-border-width-2);
   /* Distance from the arrow's apex to the inner triangle's apex: the border
      width divided by sin(45°), since the arrow's sides are 45° slopes. */
   --toggletip-apex: calc(var(--toggletip-border) * 1.4142);
