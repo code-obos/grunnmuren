@@ -57,6 +57,16 @@ const translations: Translations = {
     sv: 'Ta bort',
     en: 'Remove',
   },
+  added: {
+    nb: 'lagt til',
+    sv: 'tillagd',
+    en: 'added',
+  },
+  removed: {
+    nb: 'fjernet',
+    sv: 'borttagen',
+    en: 'removed',
+  },
 };
 
 /**
@@ -255,6 +265,15 @@ const FileUploadField = ({
 
   const [dropError, setDropError] = useState<string>();
 
+  // Text for the live region, so screen reader users hear what changed in the list
+  const [announcement, setAnnouncement] = useState('');
+
+  // Matches the name shown in the list
+  const getDisplayName = (file: File) =>
+    fileTriggerProps.acceptDirectory && file.webkitRelativePath !== ''
+      ? file.webkitRelativePath
+      : file.name;
+
   // Used by the button, and by the drop zone when it's clicked
   const openFileDialog = () => {
     // Reset the value first, so picking the same file twice still fires onChange
@@ -268,6 +287,8 @@ const FileUploadField = ({
   const addFiles = (newFiles: File[]) => {
     // Any rejected drop is old news once new files are in. A drop sets a new error right after.
     setDropError(undefined);
+
+    setAnnouncement(`${newFiles.map(getDisplayName).join(', ')} ${translations.added[locale]}`);
 
     // For controlled component
     onChange?.((prevFiles) =>
@@ -359,10 +380,7 @@ const FileUploadField = ({
         {controlledOrUncontrolledFiles.length > 0 && (
           <ul className="mt-4 grid max-w-fit gap-y-2">
             {controlledOrUncontrolledFiles.map((file, fileIndex) => {
-              let fileName = file.name;
-              if (fileTriggerProps.acceptDirectory && file.webkitRelativePath !== '') {
-                fileName = file.webkitRelativePath;
-              }
+              const fileName = getDisplayName(file);
 
               const validation = validate?.(file) ?? true;
               const hasError = validation !== true;
@@ -390,13 +408,15 @@ const FileUploadField = ({
                     </div>
                     <button
                       type="button"
-                      aria-label={translations.remove[locale]}
+                      aria-label={`${translations.remove[locale]} ${fileName}`}
                       className={cx(
                         '-m-2 grid min-h-[44px] min-w-[44px] shrink-0 cursor-pointer place-items-center rounded-xl',
                         // Focus styles
                         'focus-visible:outline-focus focus-visible:-outline-offset-8',
                       )}
                       onClick={() => {
+                        setAnnouncement(`${fileName} ${translations.removed[locale]}`);
+
                         // For controlled component
                         onChange?.((prevFiles) =>
                           prevFiles.filter((_, index) => index !== fileIndex),
@@ -423,6 +443,10 @@ const FileUploadField = ({
             })}
           </ul>
         )}
+        {/* Always rendered, since a live region added together with its text isn't reliably announced */}
+        <div aria-live="polite" className="sr-only">
+          {announcement}
+        </div>
         {/*
           This is necessary since we want to display individual errors for each file based on the validate prop.
           But the FieldErrorContext is used to display the general error message for the entire component

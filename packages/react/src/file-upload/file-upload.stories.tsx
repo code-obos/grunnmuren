@@ -206,6 +206,18 @@ export const DropZone = {
 
     // Dropped files must reach the native input, or they won't be submitted with the form
     await waitFor(() => expect(input.files?.[0]?.name).toBe('kontrakt.pdf'));
+
+    // The remove button says which file it removes, and the change is announced
+    const liveRegion = await canvas.findByText('kontrakt.pdf lagt til');
+    await expect(liveRegion).toHaveAttribute('aria-live', 'polite');
+    await userEvent.click(canvas.getByRole('button', { name: 'Fjern kontrakt.pdf' }));
+    await expect(liveRegion).toHaveTextContent('kontrakt.pdf fjernet');
+    await expect(canvas.queryByText('kontrakt.pdf')).not.toBeInTheDocument();
+
+    // Restore the state the screenshot is taken in: the file is back and nothing has focus
+    dropFiles(dropZone, [new File(['pdf'], 'kontrakt.pdf', { type: 'application/pdf' })]);
+    await canvas.findByText('kontrakt.pdf');
+    (document.activeElement as HTMLElement | null)?.blur();
   },
 };
 
