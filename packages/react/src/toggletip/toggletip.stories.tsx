@@ -90,7 +90,7 @@ export const OnDarkBackground = () => (
     <Toggletip defaultOpen>
       <ToggletipTrigger
         aria-label="Mer om månedlig kostnad"
-        className="text-primary-base-contrast-default"
+        className="text-primary-base-contrast-default!"
         variant="info"
       >
         <InfoCircle />
