@@ -30,6 +30,9 @@ const defineSnapshotProject = (variant: SnapshotVariant): TestProjectConfigurati
   test: {
     name: `storybook:${variant.name}`,
     setupFiles: ['./.storybook/vitest.setup.ts'],
+    // Storybook's Vitest plugin turns off file writes unless asked, and without them no
+    // baseline or diff image can be saved. Localhost only, so the write access isn't exposed.
+    api: { host: '127.0.0.1', allowWrite: true },
     browser: {
       enabled: true,
       // The stories render in an iframe inside this page, scaled down to fit when the page
