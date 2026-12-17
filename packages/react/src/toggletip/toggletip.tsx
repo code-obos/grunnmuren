@@ -72,7 +72,6 @@ const ToggletipContent = ({
           <>
             <Button
               aria-label={translations.close[locale]}
-              color="contrast"
               isIconOnly
               onPress={close}
               variant="tertiary"
