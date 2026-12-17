@@ -400,3 +400,106 @@ export const ServerValidationWithDuplicateReactStately = {
     await expect(within(canvasElement).getByText('The membership card has expired')).toBeVisible();
   },
 };
+
+/**
+ * Picks files the way a browser does after the file dialog closes. userEvent.upload isn't used,
+ * since it replaces input.files with a read-only property, which FileUpload can't keep in sync.
+ */
+function pickFiles(input: HTMLInputElement, files: File[]) {
+  input.files = filesToDataTransfer(files).files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+export const FormReset = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <RACForm className="flex w-72 max-w-full flex-col items-start gap-4 p-4">
+      <FileUpload name="file">
+        <Label>Last opp fil</Label>
+        <Button variant="secondary">Velg fil</Button>
+      </FileUpload>
+      <Button type="reset">Nullstill</Button>
+    </RACForm>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) {
+      throw new Error('FileUpload did not render a file input');
+    }
+
+    pickFiles(input, [new File(['a'], 'a.png', { type: 'image/png' })]);
+    await canvas.findByText('a.png');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Nullstill' }));
+
+    // Both the visible list and the native input (what gets submitted) must be emptied
+    await waitFor(() => expect(canvas.queryByText('a.png')).not.toBeInTheDocument());
+    await expect(input.files).toHaveLength(0);
+  },
+};
+
+export const RemoveInvalidFile = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="w-72 max-w-full p-4">
+      <FileUpload allowsMultiple validate={(file) => file.name !== 'b.png' || 'Ugyldig fil'}>
+        <Label>Last opp filer</Label>
+        <Button variant="secondary">Velg filer</Button>
+      </FileUpload>
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) {
+      throw new Error('FileUpload did not render a file input');
+    }
+
+    pickFiles(input, [
+      new File(['a'], 'a.png', { type: 'image/png' }),
+      new File(['b'], 'b.png', { type: 'image/png' }),
+    ]);
+    await canvas.findByText('Ugyldig fil');
+    await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'));
+
+    const row = canvas.getByText('b.png').closest('li') as HTMLElement;
+    await userEvent.click(within(row).getByRole('button', { name: 'Fjern' }));
+
+    // The only invalid file is gone, so the field must not stay invalid
+    await waitFor(() => expect(canvas.queryByText('b.png')).not.toBeInTheDocument());
+    await waitFor(() => expect(input).not.toHaveAttribute('aria-invalid', 'true'));
+  },
+};
+
+export const RemoveKeepsFocus = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div className="w-72 max-w-full p-4">
+      <FileUpload allowsMultiple>
+        <Label>Last opp filer</Label>
+        <Button variant="secondary">Velg filer</Button>
+      </FileUpload>
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) {
+      throw new Error('FileUpload did not render a file input');
+    }
+
+    pickFiles(input, [
+      new File(['a'], 'a.png', { type: 'image/png' }),
+      new File(['b'], 'b.png', { type: 'image/png' }),
+    ]);
+    await canvas.findByText('a.png');
+
+    const row = canvas.getByText('a.png').closest('li') as HTMLElement;
+    await userEvent.click(within(row).getByRole('button', { name: 'Fjern' }));
+
+    await waitFor(() => expect(canvas.queryByText('a.png')).not.toBeInTheDocument());
+    // Otherwise focus is lost with the removed button, and screen readers jump to the top
+    await expect(canvas.getByRole('button', { name: 'Last opp filer' })).toHaveFocus();
+  },
+};

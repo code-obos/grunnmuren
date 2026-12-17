@@ -154,10 +154,12 @@ function uniqueFileNames(files: File[]) {
   });
 }
 
+const emptyFiles: File[] = [];
+
 const FileUploadField = ({
   children,
   files: _files,
-  onChange,
+  onChange: _onChange,
   validate,
   isInvalid: _isInvalid,
   errorMessage,
@@ -167,8 +169,6 @@ const FileUploadField = ({
   validationBehavior: _validationBehavior,
   ...fileTriggerProps
 }: FileUploadProps) => {
-  const [files, setFiles] = useState<File[]>(_files ?? []);
-
   const isInvalid = !!errorMessage || _isInvalid;
 
   const id = useId();
@@ -180,6 +180,9 @@ const FileUploadField = ({
 
   const slottedContext = useSlottedContext(FormContext) || {};
   const validationBehavior = _validationBehavior ?? slottedContext.validationBehavior ?? 'native';
+
+  // One source of truth for the list, the native input and form reset
+  const [files, setFiles] = useControlledState<File[]>(_files, emptyFiles, _onChange);
 
   const validateFiles = useCallback(
     (files: File[]) => {
@@ -212,19 +215,16 @@ const FileUploadField = ({
     validate: validateFiles,
     isRequired,
     isInvalid,
-    value: _files ?? files ?? null,
+    value: files,
   });
 
-  const controlledOrUncontrolledFiles =
-    // Use controlled files if they are provided, otherwise use internal files - but map them to File objects (remove validation prop)
-    _files ?? files;
   // A layout effect, so the input has its files before useFormValidation reads its validity
   useLayoutEffect(() => {
     // Keep the native file input in sync with the internal file state
     if (inputRef.current) {
-      inputRef.current.files = filesToDataTransfer(controlledOrUncontrolledFiles);
+      inputRef.current.files = filesToDataTransfer(files);
     }
-  }, [controlledOrUncontrolledFiles, inputRef]);
+  }, [files, inputRef]);
 
   const { fieldProps } = useField({
     ...fileTriggerProps,
@@ -236,8 +236,9 @@ const FileUploadField = ({
     errorMessage,
   });
 
-  const [value, setValue] = useControlledState<File[]>(_files, [], onChange);
-  useFormReset(inputRef, value, setValue);
+  // useFormReset hands this value to setFiles on reset, so it has to be the empty default,
+  // not the current files (which would leave the list as it was)
+  useFormReset(inputRef, emptyFiles, setFiles);
 
   useFormValidation(
     {
@@ -269,12 +270,6 @@ const FileUploadField = ({
     // Any rejected drop is old news once new files are in. A drop sets a new error right after.
     setDropError(undefined);
 
-    // For controlled component
-    onChange?.((prevFiles) =>
-      allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
-    );
-
-    // For internal file state
     setFiles((prevFiles) =>
       allowsMultiple ? uniqueFileNames(prevFiles.concat(newFiles)) : newFiles,
     );
@@ -288,13 +283,10 @@ const FileUploadField = ({
   useUpdateEffect(() => {
     // Fixes a bug where validation state is not reset after being set to customError
     // This happens if the file upload ends up in an invalid state and then is emptied: the old valdiations is still lingering
-    if (
-      controlledOrUncontrolledFiles.length === 0 &&
-      validationState.displayValidation.validationDetails.customError
-    ) {
+    if (files.length === 0 && validationState.displayValidation.validationDetails.customError) {
       validationState.commitValidation();
     }
-  }, [controlledOrUncontrolledFiles]);
+  }, [files]);
 
   return (
     <Provider values={[[FieldErrorContext, displayValidation]]}>
@@ -356,9 +348,9 @@ const FileUploadField = ({
             {children}
           </FileTrigger>
         </Provider>
-        {controlledOrUncontrolledFiles.length > 0 && (
+        {files.length > 0 && (
           <ul className="mt-4 grid max-w-fit gap-y-2">
-            {controlledOrUncontrolledFiles.map((file, fileIndex) => {
+            {files.map((file, fileIndex) => {
               let fileName = file.name;
               if (fileTriggerProps.acceptDirectory && file.webkitRelativePath !== '') {
                 fileName = file.webkitRelativePath;
@@ -397,15 +389,13 @@ const FileUploadField = ({
                         'focus-visible:outline-focus focus-visible:-outline-offset-8',
                       )}
                       onClick={() => {
-                        // For controlled component
-                        onChange?.((prevFiles) =>
-                          prevFiles.filter((_, index) => index !== fileIndex),
-                        );
-
-                        // For internal file state
                         setFiles((prevFiles) =>
                           prevFiles.filter((_, index) => index !== fileIndex),
                         );
+
+                        // Removing doesn't fire a native change event, so without this a
+                        // removed invalid file keeps the field invalid
+                        validationState.commitValidation();
 
                         // Make sure screen readers doesn't loose track of focus
                         // (without this, the focus will be set to the top of the page for screen readers)
@@ -429,7 +419,7 @@ const FileUploadField = ({
           (this is the best way to leverage the built-in RAC form validation)
           We also want to enable the display of the general error message when there are no files selected (e.g. required but empty).
         */}
-        {(controlledOrUncontrolledFiles.length === 0 || !!errorMessage) && (
+        {(files.length === 0 || !!errorMessage) && (
           <ErrorMessageOrFieldError errorMessage={errorMessage} />
         )}
       </div>
