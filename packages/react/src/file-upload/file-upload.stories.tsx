@@ -214,9 +214,18 @@ export const DropZone = {
     await expect(liveRegion).toHaveTextContent('kontrakt.pdf fjernet');
     await expect(canvas.queryByText('kontrakt.pdf')).not.toBeInTheDocument();
 
-    // Restore the state the screenshot is taken in: the file is back and nothing has focus
-    dropFiles(dropZone, [new File(['pdf'], 'kontrakt.pdf', { type: 'application/pdf' })]);
+    // Restore the state the screenshot is taken in: the same drop again, so the PDF is listed,
+    // the .txt error shows, and nothing has focus
+    dropFiles(dropZone, [
+      new File(['pdf'], 'kontrakt.pdf', { type: 'application/pdf' }),
+      new File(['txt'], 'budsjett-for-styremote-i-borettslaget-mars-2026-endelig-versjon-v3.txt', {
+        type: 'text/plain',
+      }),
+    ]);
     await canvas.findByText('kontrakt.pdf');
+    await canvas.findByText(
+      'Filtypen støttes ikke: budsjett-for-styremote-i-borettslaget-mars-2026-endelig-versjon-v3.txt',
+    );
     (document.activeElement as HTMLElement | null)?.blur();
   },
 };
