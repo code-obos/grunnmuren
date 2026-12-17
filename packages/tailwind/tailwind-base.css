@@ -481,20 +481,60 @@
     @apply fade-out animate-out;
   }
 
-  /* Arrow drawn in CSS (no inline SVG). The element is sized per orientation
-     and the ::before is clipped to a triangle pointing at the trigger. Default
-     is placement=bottom (popover below the trigger, arrow points up). */
+  --toggletip-border: var(--gm-border-width-2);
+  /* Distance from the arrow's apex to the inner triangle's apex: the border
+     width divided by sin(45°), since the arrow's sides are 45° slopes. */
+  --toggletip-apex: calc(var(--toggletip-border) * 1.4142);
+  /* How far the inner triangle's base is inset from the arrow's corners. */
+  --toggletip-inset: calc(var(--toggletip-apex) - var(--toggletip-border));
+
+  /* Arrow drawn in CSS (no inline SVG), in two layers: ::before is the full
+     triangle in the border colour, ::after a smaller one in the surface colour
+     that also covers the bubble's border where the two meet (hence the z-index:
+     the dialog comes later in the DOM), so the border runs
+     unbroken from bubble to arrow. Default is placement=bottom (popover below
+     the trigger, arrow points up). The arrow overlaps the bubble by 1px to hide
+     the sub-pixel seam at the join. */
   & [data-slot='toggletip-arrow'] {
-    @apply h-2 w-4;
+    @apply z-10 h-2 w-4;
+    translate: 0 1px;
+
+    &::before,
+    &::after {
+      content: '';
+      @apply absolute;
+    }
 
     &::before {
-      content: '';
-      @apply bg-primary-base-default block size-full;
+      @apply bg-primary-base-default size-full;
       clip-path: polygon(0 100%, 50% 0, 100% 100%); /* points up */
     }
+
+    &::after {
+      @apply bg-primary-surface-default;
+      inset: 0 0 calc(var(--toggletip-border) * -1) 0;
+      clip-path: polygon(
+        50% var(--toggletip-apex),
+        var(--toggletip-inset) 100%,
+        calc(100% - var(--toggletip-inset)) 100%
+      );
+    }
   }
-  & [data-slot='toggletip-arrow'][data-placement='top']::before {
-    clip-path: polygon(0 0, 50% 100%, 100% 0); /* points down */
+  & [data-slot='toggletip-arrow'][data-placement='top'] {
+    translate: 0 -1px;
+
+    &::before {
+      clip-path: polygon(0 0, 50% 100%, 100% 0); /* points down */
+    }
+
+    &::after {
+      inset: calc(var(--toggletip-border) * -1) 0 0 0;
+      clip-path: polygon(
+        50% calc(100% - var(--toggletip-apex)),
+        var(--toggletip-inset) 0,
+        calc(100% - var(--toggletip-inset)) 0
+      );
+    }
   }
   /* Side placements: swap the box to 8x16 so the triangle base sits flush
      against the popover edge (no gap). */
@@ -502,20 +542,47 @@
   & [data-slot='toggletip-arrow'][data-placement='right'] {
     @apply h-4 w-2;
   }
-  & [data-slot='toggletip-arrow'][data-placement='left']::before {
-    clip-path: polygon(0 0, 100% 50%, 0 100%); /* points right */
+  & [data-slot='toggletip-arrow'][data-placement='left'] {
+    translate: -1px 0;
+
+    &::before {
+      clip-path: polygon(0 0, 100% 50%, 0 100%); /* points right */
+    }
+
+    &::after {
+      inset: 0 0 0 calc(var(--toggletip-border) * -1);
+      clip-path: polygon(
+        calc(100% - var(--toggletip-apex)) 50%,
+        0 var(--toggletip-inset),
+        0 calc(100% - var(--toggletip-inset))
+      );
+    }
   }
-  & [data-slot='toggletip-arrow'][data-placement='right']::before {
-    clip-path: polygon(100% 0, 0 50%, 100% 100%); /* points left */
+  & [data-slot='toggletip-arrow'][data-placement='right'] {
+    translate: 1px 0;
+
+    &::before {
+      clip-path: polygon(100% 0, 0 50%, 100% 100%); /* points left */
+    }
+
+    &::after {
+      inset: 0 calc(var(--toggletip-border) * -1) 0 0;
+      clip-path: polygon(
+        var(--toggletip-apex) 50%,
+        100% var(--toggletip-inset),
+        100% calc(100% - var(--toggletip-inset))
+      );
+    }
   }
 
   /* Dialog body. */
   & [data-slot='toggletip-dialog'] {
-    @apply bg-primary-base-default text-primary-base-contrast-default relative rounded-lg p-4 pr-12 outline-none;
+    @apply bg-primary-surface-default text-primary-text-default border-primary-base-default relative rounded-lg border-solid p-4 pr-12 outline-none;
+    border-width: var(--toggletip-border);
   }
 
-  /* Close button — positioned top-right with an inset white focus ring (white
-     from color="white") so it sits inside the button, clear of the popover edge. */
+  /* Close button — positioned top-right with an inset focus ring so it sits
+     inside the button, clear of the popover edge. */
   & [data-slot='toggletip-dialog'] > [data-slot='button'] {
     @apply absolute top-1 right-1;
 

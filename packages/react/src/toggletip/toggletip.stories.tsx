@@ -111,6 +111,60 @@ export const Placement = () => (
 );
 
 /**
+ * The toggletip is white with a blue border, so it reads on any surface. Shown
+ * open here on a dark blue surface, with a white trigger icon.
+ */
+export const OnDarkBackground = () => (
+  <div className="bg-primary-base-default text-primary-base-contrast-default flex items-center gap-1 rounded-lg px-6 pt-6 pb-40 text-base">
+    Månedlig kostnad
+    <Toggletip defaultOpen>
+      <ToggletipTrigger
+        aria-label="Mer om månedlig kostnad"
+        className="text-primary-base-contrast-default!"
+        variant="info"
+      >
+        <InfoCircle />
+      </ToggletipTrigger>
+      <ToggletipContent aria-label="Mer om månedlig kostnad" placement="bottom">
+        Månedlig kostnad er terminbeløpet pluss felleskostnadene.
+      </ToggletipContent>
+    </Toggletip>
+  </div>
+);
+
+/** The same toggletip open on a coloured (mint) surface. */
+export const OnColoredBackground = () => (
+  <div className="bg-accent-base-contrast-subtle flex items-center gap-1 rounded-lg px-6 pt-6 pb-40 text-base">
+    Felleskostnader
+    <Toggletip defaultOpen>
+      <ToggletipTrigger aria-label="Mer om felleskostnader" variant="info">
+        <InfoCircle />
+      </ToggletipTrigger>
+      <ToggletipContent aria-label="Mer om felleskostnader" placement="bottom">
+        Felleskostnader dekker borettslagets felles utgifter, som vedlikehold, forsikring,
+        renovasjon og eventuell felles gjeld.
+      </ToggletipContent>
+    </Toggletip>
+  </div>
+);
+
+/** All four placements, open at once on a white surface, to check the border runs unbroken into each arrow. */
+export const AllPlacementsOpen = () => (
+  <div className="flex flex-wrap items-center justify-center gap-x-80 gap-y-32 rounded-lg p-32">
+    {(['top', 'bottom', 'left', 'right'] as const).map((placement) => (
+      <Toggletip key={placement} defaultOpen>
+        <ToggletipTrigger aria-label={`Vis ${placement}`} variant="info">
+          <InfoCircle />
+        </ToggletipTrigger>
+        <ToggletipContent aria-label={`Plassering ${placement}`} placement={placement}>
+          Plassering: {placement}.
+        </ToggletipContent>
+      </Toggletip>
+    ))}
+  </div>
+);
+
+/**
  * The popover sits 8px from the trigger by default. Pass `offset` to change it.
  */
 export const Offset: Story = {
