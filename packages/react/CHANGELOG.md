@@ -1,5 +1,11 @@
 # @obosbbl/grunnmuren-react
 
+## 3.16.0
+
+### Minor Changes
+
+- f30e380: Toggletip is now white with a blue border and dark blue text, so it is readable on any background. This changes the look of every toggletip (visual change).
+
 ## 3.15.0
 
 ### Minor Changes
