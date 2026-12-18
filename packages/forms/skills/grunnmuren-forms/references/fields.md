@@ -25,7 +25,7 @@ Select/Combobox props are Grunnmuren's `SelectProps<object>` / `ComboboxProps<ob
 
 ## Overriding props
 
-Every Grunnmuren prop passes through and wins over the field's defaults. `onChange`/`onBlur` (`onSelectionChange` on Select and Combobox) are chained after the form's own handlers and receive the raw Grunnmuren value. `name`, `value`/`selectedKey`, `errorMessage` and `validationBehavior` are owned by the form and are type errors if passed. `FileField` takes `FileUpload` props (minus `files`, `children`, `errorMessage`, `name`) plus `label`, `description`, `buttonText`, `dropZone` (a box files can be dragged into) and `dropZoneText`.
+Every Grunnmuren prop passes through and wins over the field's defaults. `onChange`/`onBlur` (`onSelectionChange` on Select and Combobox) are chained after the form's own handlers and receive the raw Grunnmuren value. `name`, `value`/`selectedKey`, `errorMessage` and `validationBehavior` are owned by the form and are type errors if passed. `FileField` takes `FileUpload` props (minus `value`, `defaultValue`, `children`, `errorMessage`, `name`) plus `label`, `description`, `buttonText`, `dropZone` (a box files can be dragged into) and `dropZoneText`.
 
 ## Domain fields
 

@@ -18,7 +18,13 @@ type FileUploadProps = ComponentProps<typeof UNSAFE_FileUpload>;
 
 export type FileFieldProps = Omit<
   FileUploadProps,
-  'files' | 'errorMessage' | 'validationBehavior' | 'children' | 'name' | 'onChange'
+  | 'value'
+  | 'defaultValue'
+  | 'errorMessage'
+  | 'validationBehavior'
+  | 'children'
+  | 'name'
+  | 'onChange'
 > & {
   /** Called with the new list of files, after the form value is updated. */
   onChange?: (files: File[]) => void;
@@ -51,9 +57,8 @@ export function FileInput({
       validationBehavior="aria"
       isRequired={isRequired}
       name={field.name}
-      files={field.value}
-      onChange={(next) => {
-        const files = typeof next === 'function' ? next(field.value) : next;
+      value={field.value}
+      onChange={(files) => {
         field.handleChange(files);
         // FileUpload has no onBlur, so mark the field as touched on every change.
         field.handleBlur();

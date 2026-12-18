@@ -1,9 +1,7 @@
 import { Trash } from '@obosbbl/grunnmuren-icons-react';
 import { cx } from 'cva';
 import {
-  type Dispatch,
   type ReactNode,
-  type SetStateAction,
   useCallback,
   useContext,
   useId,
@@ -33,11 +31,20 @@ import { type Locale, useLocale } from '../use-locale';
 import { FileTrigger, type FileTriggerProps } from './file-trigger';
 import { FileUploadDropZoneContext } from './file-upload-drop-zone';
 
-type FileUploadProps = Omit<FileTriggerProps, 'onSelect'> & {
+type FileUploadProps = Omit<
+  FileTriggerProps,
+  // FileUpload sets these on the hidden input itself, and defaultValue is replaced by our own
+  'onSelect' | 'onFocus' | 'tabIndex' | 'aria-hidden' | 'aria-invalid' | 'defaultValue'
+> & {
   children: ReactNode;
-  files?: File[];
-  onChange?: Dispatch<SetStateAction<File[]>>;
-  validate?: (files: File) => true | string;
+  /** The files, when the component is controlled */
+  value?: File[];
+  /** The files to start with, when the component is uncontrolled. A form reset goes back to these. */
+  defaultValue?: File[];
+  /** Called with the new list of files when one is added or removed */
+  onChange?: (files: File[]) => void;
+  /** Runs once per file. Return an error message to mark that file as invalid. */
+  validate?: (file: File) => true | string;
   isRequired?: boolean;
   isInvalid?: boolean;
   errorMessage?: string;
@@ -164,12 +171,11 @@ function uniqueFileNames(files: File[]) {
   });
 }
 
-const emptyFiles: File[] = [];
-
 const FileUploadField = ({
   children,
-  files: _files,
-  onChange: _onChange,
+  value,
+  defaultValue,
+  onChange,
   validate,
   isInvalid: _isInvalid,
   errorMessage,
@@ -191,8 +197,11 @@ const FileUploadField = ({
   const slottedContext = useSlottedContext(FormContext) || {};
   const validationBehavior = _validationBehavior ?? slottedContext.validationBehavior ?? 'native';
 
+  // Captured once, so a form reset goes back to what the component started with
+  const [initialFiles] = useState(() => defaultValue ?? []);
+
   // One source of truth for the list, the native input and form reset
-  const [files, setFiles] = useControlledState<File[]>(_files, emptyFiles, _onChange);
+  const [files, setFiles] = useControlledState<File[]>(value, initialFiles, onChange);
 
   const validateFiles = useCallback(
     (files: File[]) => {
@@ -246,9 +255,9 @@ const FileUploadField = ({
     errorMessage,
   });
 
-  // useFormReset hands this value to setFiles on reset, so it has to be the empty default,
-  // not the current files (which would leave the list as it was)
-  useFormReset(inputRef, emptyFiles, setFiles);
+  // useFormReset hands this value to setFiles on reset, so it has to be the starting files,
+  // not the current ones (which would leave the list as it was)
+  useFormReset(inputRef, initialFiles, setFiles);
 
   useFormValidation(
     {
