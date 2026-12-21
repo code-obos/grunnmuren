@@ -1,8 +1,9 @@
 'use client';
 import { Select, type SelectProps } from '@obosbbl/grunnmuren-react';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { type ReactFormField, getFormHookHelpers } from '@tanstack/react-form';
 
 import { firstErrorMessage } from '../first-error-message';
+import type { StrictFieldComponent } from './field-component';
 import { optionalLabel } from './optional-label';
 
 export type SelectFieldProps = Omit<
@@ -17,7 +18,7 @@ function SelectInput({
   onSelectionChange,
   onBlur,
   ...props
-}: SelectFieldProps & { field: FieldWithValue<string> }) {
+}: SelectFieldProps & { field: ReactFormField<string> }) {
   return (
     <Select
       {...props}
@@ -40,4 +41,8 @@ function SelectInput({
   );
 }
 
-export const SelectField = getFormHookHelpers().fieldComponent.strict(SelectInput, 'field');
+export const SelectField: StrictFieldComponent<SelectFieldProps, string> =
+  getFormHookHelpers().fieldComponent.strict()({
+    component: SelectInput,
+    replaceProperty: 'field',
+  });

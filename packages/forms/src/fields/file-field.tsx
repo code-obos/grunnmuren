@@ -6,12 +6,13 @@ import {
   UNSAFE_FileUpload,
   UNSAFE_FileUploadDropZone,
 } from '@obosbbl/grunnmuren-react';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { type ReactFormField, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { firstErrorMessage } from '../first-error-message';
 import { fieldTranslations } from '../translations';
 import { useFormsLocale } from '../use-forms-locale';
+import type { StrictFieldComponent } from './field-component';
 import { optionalLabel } from './optional-label';
 
 type FileUploadProps = ComponentProps<typeof UNSAFE_FileUpload>;
@@ -42,7 +43,7 @@ export function FileInput({
   onChange,
   isRequired,
   ...props
-}: FileFieldProps & { field: FieldWithValue<File[]> }) {
+}: FileFieldProps & { field: ReactFormField<File[]> }) {
   const locale = useFormsLocale();
   const translations = fieldTranslations[locale].file;
   return (
@@ -71,4 +72,8 @@ export function FileInput({
   );
 }
 
-export const FileField = getFormHookHelpers().fieldComponent.strict(FileInput, 'field');
+export const FileField: StrictFieldComponent<FileFieldProps, File[]> =
+  getFormHookHelpers().fieldComponent.strict()({
+    component: FileInput,
+    replaceProperty: 'field',
+  });

@@ -33,14 +33,14 @@
   },
   "devDependencies": {
     "@obosbbl/grunnmuren-react": "workspace:*",
-    "@tanstack/react-form": "2.0.0-alpha.3",
+    "@tanstack/react-form": "2.0.0-alpha.4",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
     "@obosbbl/grunnmuren-react": "workspace:^",
-    "@tanstack/react-form": "2.0.0-alpha.3",
+    "@tanstack/react-form": "2.0.0-alpha.4",
     "react": "^19",
     "zod": "^4"
   }

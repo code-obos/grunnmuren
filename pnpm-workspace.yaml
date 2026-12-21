@@ -9,12 +9,14 @@ skills:
 permissions:
   '@tanstack/react-form':
     skills:
-      - react-form-composition-setup
-      - error-visibility-workflows
-      - schema-driven-forms
-      - reusable-form-policies
-      - type-error-debugging
-      - choosing-form-options-modes
+      - app-forms
+      - arrays
+      - async-initial-values
+      - field-groups
+      - form-context
+      - form-groups
+      - splitting-forms
+      - subscriptions
 
   '@tanstack/react-router':
     skills: true

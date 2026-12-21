@@ -1,8 +1,9 @@
 'use client';
 import { Combobox, type ComboboxProps } from '@obosbbl/grunnmuren-react';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { type ReactFormField, getFormHookHelpers } from '@tanstack/react-form';
 
 import { firstErrorMessage } from '../first-error-message';
+import type { StrictFieldComponent } from './field-component';
 import { optionalLabel } from './optional-label';
 
 export type ComboboxFieldProps = Omit<
@@ -17,7 +18,7 @@ function ComboboxInput({
   onSelectionChange,
   onBlur,
   ...props
-}: ComboboxFieldProps & { field: FieldWithValue<string> }) {
+}: ComboboxFieldProps & { field: ReactFormField<string> }) {
   return (
     <Combobox
       {...props}
@@ -40,4 +41,8 @@ function ComboboxInput({
   );
 }
 
-export const ComboboxField = getFormHookHelpers().fieldComponent.strict(ComboboxInput, 'field');
+export const ComboboxField: StrictFieldComponent<ComboboxFieldProps, string> =
+  getFormHookHelpers().fieldComponent.strict()({
+    component: ComboboxInput,
+    replaceProperty: 'field',
+  });

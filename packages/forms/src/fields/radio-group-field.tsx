@@ -1,9 +1,10 @@
 'use client';
 import { RadioGroup } from '@obosbbl/grunnmuren-react';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { type ReactFormField, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { firstErrorMessage } from '../first-error-message';
+import type { StrictFieldComponent } from './field-component';
 import { optionalLabel } from './optional-label';
 
 export type RadioGroupFieldProps = Omit<
@@ -18,7 +19,7 @@ function RadioGroupInput({
   onChange,
   onBlur,
   ...props
-}: RadioGroupFieldProps & { field: FieldWithValue<string> }) {
+}: RadioGroupFieldProps & { field: ReactFormField<string> }) {
   return (
     <RadioGroup
       {...props}
@@ -41,4 +42,8 @@ function RadioGroupInput({
   );
 }
 
-export const RadioGroupField = getFormHookHelpers().fieldComponent.strict(RadioGroupInput, 'field');
+export const RadioGroupField: StrictFieldComponent<RadioGroupFieldProps, string> =
+  getFormHookHelpers().fieldComponent.strict()({
+    component: RadioGroupInput,
+    replaceProperty: 'field',
+  });

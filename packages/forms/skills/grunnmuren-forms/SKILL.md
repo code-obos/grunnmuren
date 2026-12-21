@@ -21,7 +21,7 @@ Address autocomplete is not in the package (private `@code-obos` dependency): se
 pnpm add @obosbbl/grunnmuren-forms
 ```
 
-Peer deps (add the ones the app lacks): `@tanstack/react-form` (exact `2.0.0-alpha.3`), `@obosbbl/grunnmuren-react` (the version this package was released with or newer: bump it if the install complains), `react` 19, `zod` 4.
+Peer deps (add the ones the app lacks): `@tanstack/react-form` (exact `2.0.0-alpha.4`), `@obosbbl/grunnmuren-react` (the version this package was released with or newer: bump it if the install complains), `react` 19, `zod` 4.
 
 Then run `pnpm approve @obosbbl/grunnmuren-forms` (and approve `@tanstack/react-form` for its skills) so pnpm links the skills into the project. Tailwind must scan the package for class names, see the README.
 
@@ -43,7 +43,7 @@ Create the hook once per app, at module level, in a client module. There is no l
 'use client';
 import { createGrunnmurenFormHook } from '@obosbbl/grunnmuren-forms';
 
-export const { useAppForm, useFormContext, NameFields } = createGrunnmurenFormHook();
+export const { useAppForm, NameFields } = createGrunnmurenFormHook();
 ```
 
 - Never call `createGrunnmurenFormHook` inside a component or render: it creates new component types every render and remounts all fields.
@@ -51,11 +51,11 @@ export const { useAppForm, useFormContext, NameFields } = createGrunnmurenFormHo
 
 ```tsx
 import { createGrunnmurenFormHook } from '@obosbbl/grunnmuren-forms';
+import { getFormHookHelpers, type ReactForm } from '@tanstack/react-form';
 import type { ReactNode } from 'react';
 
-// A Form that adds reCAPTCHA around submit
-function Form({ children }: { children: ReactNode }) {
-  const form = useFormContext();
+// A Form that adds reCAPTCHA around submit. TanStack injects the form into the `form` prop.
+function RecaptchaForm({ form, children }: { form: ReactForm; children: ReactNode }) {
   return (
     <form
       noValidate
@@ -70,15 +70,20 @@ function Form({ children }: { children: ReactNode }) {
   );
 }
 
-export const { useAppForm, useFormContext } = createGrunnmurenFormHook({
+const Form = getFormHookHelpers().formComponent.create({
+  component: RecaptchaForm,
+  replaceProperty: 'form',
+});
+
+export const { useAppForm } = createGrunnmurenFormHook({
   formComponents: { Form },
   // fieldComponents: { MyField },
 });
 ```
 
-`useFormContext` is only valid inside `form.AppForm`, and `Form` is rendered there, so reading it in a form component is fine. (The `useFormContext` above is the one exported from the same module; `Form` only runs at render time.)
+A form component gets the form through the prop named in `replaceProperty`, so there is no `useFormContext` or `form.AppForm`. Render it as `<form.Form>`: outside a registered form component it throws. To share a form with deeper children, pass `form` as a prop or use `getFormHookHelpers().formContext.create(...)` (see the `form-context` skill).
 
-By default errors show after a field's first blur or after a submit attempt (`showAfterBlurOrSubmit`, also exported). Override with `defaultFormOptions: { errorVisibility }` (see the `error-visibility-workflows` skill). Fields never contain visibility logic.
+By default errors show after a field's first blur or after a submit attempt (`showAfterBlurOrSubmit`, also exported). Override with `defaultOptions: { forms: { errorVisibility } }` (see the `app-forms` and `form-groups` skills). Fields never contain visibility logic.
 
 ## Build a complete form
 
@@ -139,24 +144,22 @@ export function ContactForm() {
   });
 
   return (
-    <form.AppForm>
-      <form.Form>
-        <NameFields form={form} />
-        <form.Field name="email">{(field) => <field.EmailField isRequired />}</form.Field>
-        <form.Field name="phone">{(field) => <field.PhoneField isRequired />}</form.Field>
-        <form.Field name="memberNumber">
-          {(field) => <field.TextField label="Medlemsnummer" inputMode="numeric" isRequired />}
-        </form.Field>
-        <form.Field name="attachments">{(field) => <field.FileField allowsMultiple />}</form.Field>
-        <form.Field name="message">
-          {(field) => <field.TextAreaField label="Melding" isRequired />}
-        </form.Field>
-        <form.Field name="acceptTerms">
-          {(field) => <field.CheckboxField>Jeg godtar vilkårene</field.CheckboxField>}
-        </form.Field>
-        <form.SubmitButton>Send</form.SubmitButton>
-      </form.Form>
-    </form.AppForm>
+    <form.Form>
+      <NameFields form={form} />
+      <form.Field name="email">{(field) => <field.EmailField isRequired />}</form.Field>
+      <form.Field name="phone">{(field) => <field.PhoneField isRequired />}</form.Field>
+      <form.Field name="memberNumber">
+        {(field) => <field.TextField label="Medlemsnummer" inputMode="numeric" isRequired />}
+      </form.Field>
+      <form.Field name="attachments">{(field) => <field.FileField allowsMultiple />}</form.Field>
+      <form.Field name="message">
+        {(field) => <field.TextAreaField label="Melding" isRequired />}
+      </form.Field>
+      <form.Field name="acceptTerms">
+        {(field) => <field.CheckboxField>Jeg godtar vilkårene</field.CheckboxField>}
+      </form.Field>
+      <form.SubmitButton>Send</form.SubmitButton>
+    </form.Form>
   );
 }
 ```
@@ -164,12 +167,11 @@ export function ContactForm() {
 Rules:
 
 - Fields are rendered as `<form.Field name="x">{(field) => <field.XxxField />}</form.Field>`. The field component name is checked against the type of `defaultValues.x`: `field.PhoneField` on a boolean is a type error.
-- Wrap everything in `form.AppForm` (provides the form context for `form.Form` and `form.SubmitButton`).
 - `form.Form` renders `<form noValidate>` with prevent-default + `form.handleSubmit()` and a `grid max-w-[500px] gap-6` wrapper. Props: `id`, `className` (replaces the grid class), `children`.
 - `form.SubmitButton` is a Grunnmuren `Button type="submit"` that shows pending while submitting. Props are the Button props minus `type`, `isPending`, `href`.
-- Validation: pass the whole zod object as one validator. Field errors are routed by issue path to the matching field. `triggers` lists when it runs (`'change'`, `'blur'`, ...).
+- Validation: pass the whole zod object as one validator. Field errors are routed by issue path to the matching field, and only there: `form.state.errors` stays empty unless the validator sets `fieldErrorTarget: 'field-and-self'`. `triggers` lists when it runs (`'change'`, `'blur'`, ...).
 - Submit with `validatorOutputs[0]` (parsed output, in validator order), never `value`: `value` is the raw editable state, so it still has spaces and original casing.
-- Server errors: return `createValidationError({ fields: { name: 'message' } })` from `onSubmit`. Throw only for transient failures. For schema-shaped issues use `parseIssues`.
+- Server errors: return `createValidationError({ fields: { name: 'message' } })` from `onSubmit`. Throw only for transient failures. For schema-shaped issues use `parseWithSchema` / `parseWithSchemaAsync` from the `onSubmit` context and return the result's `errors` on failure.
 - `NameFields` (from the hook, see setup) renders first and last name together: `<NameFields form={form} fields={{ firstName: 'guardian.given', lastName: 'guardian.family' }} />`. `fields` is optional when the form has top-level `firstName` and `lastName`. Props: `isRequired` (default `true`), `autoComplete` (`false` drops `given-name`/`family-name`), `firstNameProps`, `lastNameProps`. Both values must be `string`.
 - `FileField` has value `File[]` (`[] as File[]`) and wraps Grunnmuren `UNSAFE_FileUpload`. Pass `acceptedFileTypes`, `allowsMultiple`, `label`, `description`, `buttonText`. Validate with the `file({ locale })` schema (max 3 files, 5 MB each, jpg/png/pdf by default; `maxFiles`, `maxSize`, `acceptedTypes` override). Keep `acceptedFileTypes` in sync with `acceptedTypes`. Actually uploading is up to the app.
 - `email` uses the medlem rules and rejects æøå and `+` on purpose, so addresses work in the member systems. Do not loosen it in the app. It also lowercases and trims, max 102 characters.
@@ -179,7 +181,7 @@ Rules:
 
 Example: `<field.RadioGroupField label="Kontakt meg på"><Radio value="email">E-post</Radio>...</field.RadioGroupField>`, `<field.SelectField label="Fylke"><SelectItem id="oslo">Oslo</SelectItem>...`. Defaults: `contactBy: ''`, `county: ''`, `seats: null as number | null`.
 
-For engine details (form options modes, `validatorOutputs`, error visibility, field groups, arrays, type errors) load the upstream skills instead of guessing: `react-form-composition-setup`, `schema-driven-forms`, `choosing-form-options-modes`, `error-visibility-workflows`, `reusable-form-policies`, `type-error-debugging`.
+For engine details (app forms and shared defaults, error visibility, form context, field groups, form groups, arrays, async initial values, splitting forms, subscriptions) load the upstream skills instead of guessing: `app-forms`, `form-context`, `field-groups`, `form-groups`, `arrays`, `async-initial-values`, `splitting-forms`, `subscriptions`.
 
 ## Custom fields
 
@@ -191,7 +193,7 @@ For an app-specific field, follow the package conventions exactly:
 'use client';
 import { createGrunnmurenFormHook, firstErrorMessage } from '@obosbbl/grunnmuren-forms';
 import { TextField } from '@obosbbl/grunnmuren-react';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { getFormHookHelpers, type ReactFormField } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 type PostalCodeFieldProps = Omit<
@@ -204,7 +206,7 @@ function PostalCodeInput({
   onChange,
   onBlur,
   ...props
-}: PostalCodeFieldProps & { field: FieldWithValue<string> }) {
+}: PostalCodeFieldProps & { field: ReactFormField<string> }) {
   return (
     <TextField
       label="Postnummer"
@@ -228,7 +230,10 @@ function PostalCodeInput({
   );
 }
 
-const PostalCodeField = getFormHookHelpers().fieldComponent.strict(PostalCodeInput, 'field');
+const PostalCodeField = getFormHookHelpers().fieldComponent.strict()({
+  component: PostalCodeInput,
+  replaceProperty: 'field',
+});
 
 export const { useAppForm } = createGrunnmurenFormHook({
   fieldComponents: { PostalCodeField },
@@ -237,7 +242,7 @@ export const { useAppForm } = createGrunnmurenFormHook({
 
 Conventions:
 
-- `fieldComponent.strict(Component, 'field')`: the second argument is the prop that receives the field; the value type of `FieldWithValue<T>` is what TanStack matches against `defaultValues`.
+- `fieldComponent.strict()({ component, replaceProperty: 'field' })`: `replaceProperty` is the prop that receives the field; the value type of `ReactFormField<T>` is what TanStack matches against `defaultValues`.
 - Always `validationBehavior="aria"` (no native browser validation bubbles), `name={field.name}`, `errorMessage={firstErrorMessage(field)}`.
 - `Omit` the props the field controls from the Grunnmuren props, so everything else passes through. Call the form's `handleChange`/`handleBlur` first, then the consumer's `onChange`/`onBlur`.
 - Map between the form state and what React Aria wants in the field (`'' <-> null`, `null <-> NaN`), not in the form.

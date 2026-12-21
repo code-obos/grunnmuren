@@ -1,16 +1,17 @@
 'use client';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { type ReactFormField, getFormHookHelpers } from '@tanstack/react-form';
 import { useId } from 'react';
 
 import { marketFor } from '../locale';
 import { fieldTranslations } from '../translations';
 import { useFormsLocale } from '../use-forms-locale';
 import { DateInput, type DateFieldProps } from './date-field';
+import type { StrictFieldComponent } from './field-component';
 import { TextInput, type TextFieldProps } from './text-field';
 
 const { fieldComponent } = getFormHookHelpers();
 
-type DomainProps = TextFieldProps & { field: FieldWithValue<string> };
+type DomainProps = TextFieldProps & { field: ReactFormField<string> };
 
 // Defaults go first so every prop stays overridable by the consumer.
 function PhoneInput({ field, ...props }: DomainProps) {
@@ -93,7 +94,7 @@ function BirthDateInput({
   className,
   'aria-describedby': describedBy,
   ...props
-}: DateFieldProps & { field: FieldWithValue<string> }) {
+}: DateFieldProps & { field: ReactFormField<string> }) {
   const locale = useFormsLocale();
   const hintId = useId();
   return (
@@ -116,9 +117,32 @@ function BirthDateInput({
   );
 }
 
-export const PhoneField = fieldComponent.strict(PhoneInput, 'field');
-export const EmailField = fieldComponent.strict(EmailInput, 'field');
-export const FirstNameField = fieldComponent.strict(FirstNameInput, 'field');
-export const LastNameField = fieldComponent.strict(LastNameInput, 'field');
-export const NationalIdNumberField = fieldComponent.strict(NationalIdNumberInput, 'field');
-export const BirthDateField = fieldComponent.strict(BirthDateInput, 'field');
+export const PhoneField: StrictFieldComponent<TextFieldProps, string> = fieldComponent.strict()({
+  component: PhoneInput,
+  replaceProperty: 'field',
+});
+export const EmailField: StrictFieldComponent<TextFieldProps, string> = fieldComponent.strict()({
+  component: EmailInput,
+  replaceProperty: 'field',
+});
+export const FirstNameField: StrictFieldComponent<TextFieldProps, string> = fieldComponent.strict()(
+  {
+    component: FirstNameInput,
+    replaceProperty: 'field',
+  },
+);
+export const LastNameField: StrictFieldComponent<TextFieldProps, string> = fieldComponent.strict()({
+  component: LastNameInput,
+  replaceProperty: 'field',
+});
+export const NationalIdNumberField: StrictFieldComponent<TextFieldProps, string> =
+  fieldComponent.strict()({
+    component: NationalIdNumberInput,
+    replaceProperty: 'field',
+  });
+export const BirthDateField: StrictFieldComponent<DateFieldProps, string> = fieldComponent.strict()(
+  {
+    component: BirthDateInput,
+    replaceProperty: 'field',
+  },
+);

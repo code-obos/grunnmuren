@@ -6,7 +6,7 @@ import { StepNavigation, type StepNavigationProps } from './step-navigation';
 import type { FormSteps } from './use-form-steps';
 
 // The group's type parameters are inferred from its name and validators, so the props accept any group
-type AnyFormGroupApi = ReactFormGroupApi<any, any, any, any, any, any>;
+type AnyFormGroupApi = ReactFormGroupApi<any, any, any, any>;
 
 export type StepFormProps = Omit<ComponentProps<'form'>, 'noValidate' | 'children'> & {
   /** The group from `<form.FormGroup name="...">{(group) => ...}</form.FormGroup>`. */

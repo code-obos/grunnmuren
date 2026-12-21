@@ -1,9 +1,10 @@
 'use client';
 import { TextField as GrunnmurenTextField } from '@obosbbl/grunnmuren-react';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { type ReactFormField, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { firstErrorMessage } from '../first-error-message';
+import type { StrictFieldComponent } from './field-component';
 import { optionalLabel } from './optional-label';
 
 export type TextFieldProps = Omit<
@@ -18,7 +19,7 @@ export function TextInput({
   onChange,
   onBlur,
   ...props
-}: TextFieldProps & { field: FieldWithValue<string> }) {
+}: TextFieldProps & { field: ReactFormField<string> }) {
   return (
     <GrunnmurenTextField
       {...props}
@@ -40,4 +41,8 @@ export function TextInput({
   );
 }
 
-export const TextField = getFormHookHelpers().fieldComponent.strict(TextInput, 'field');
+export const TextField: StrictFieldComponent<TextFieldProps, string> =
+  getFormHookHelpers().fieldComponent.strict()({
+    component: TextInput,
+    replaceProperty: 'field',
+  });

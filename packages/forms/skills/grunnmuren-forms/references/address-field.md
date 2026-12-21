@@ -64,7 +64,7 @@ import {
   firstErrorMessage,
   useFormsLocale,
 } from '@obosbbl/grunnmuren-forms';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { getFormHookHelpers, type ReactFormField } from '@tanstack/react-form';
 import { useState } from 'react';
 
 const ADDRESS_KEYS = [
@@ -94,7 +94,7 @@ function AddressInput({
   onSelectionChange,
   onBlur,
   ...props
-}: AddressFieldProps & { field: FieldWithValue<Address | null> }) {
+}: AddressFieldProps & { field: ReactFormField<Address | null> }) {
   const locale = useFormsLocale();
 
   // The autocomplete only reads defaultSelection on mount. When the form changes the value
@@ -132,9 +132,12 @@ function AddressInput({
   );
 }
 
-const AddressField = getFormHookHelpers().fieldComponent.strict(AddressInput, 'field');
+const AddressField = getFormHookHelpers().fieldComponent.strict()({
+  component: AddressInput,
+  replaceProperty: 'field',
+});
 
-export const { useAppForm, useFormContext, NameFields } = createGrunnmurenFormHook({
+export const { useAppForm, NameFields } = createGrunnmurenFormHook({
   fieldComponents: { AddressField },
 });
 ```
@@ -145,7 +148,7 @@ Notes:
 - `key={version}` goes after `{...props}` so a caller cannot override it. The render-phase `setState` is the React-supported "adjust state when a prop changes" pattern.
 - `autoComplete="off"`: browser autofill writes text into the input without picking an option, so the form value stays `null` and the field shows "Velg en adresse fra listen". The autofill popup can also cover the listbox.
 - `onSelectionChange(null)` fires when the user edits the text after picking an address, or clears it. The form then holds `null` until a new address is picked.
-- Wrapping in `getFormHookHelpers().fieldComponent.strict(..., 'field')` makes TanStack check `<field.AddressField>` against `defaultValues.address`, which must be `null as Address | null`.
+- Wrapping in `getFormHookHelpers().fieldComponent.strict()({ component, replaceProperty: 'field' })` makes TanStack check `<field.AddressField>` against `defaultValues.address`, which must be `null as Address | null`.
 
 Use it:
 
