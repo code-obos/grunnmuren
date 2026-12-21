@@ -1,6 +1,6 @@
 # Multi-step forms
 
-One `useAppForm` for the whole flow, one TanStack **form group** per step. Next validates and submits that step's group only (`group.handleSubmit()`), the group's `onSubmit` moves on, and the summary step submits the whole form. Verified against `@tanstack/react-form` `2.0.0-alpha.3`: `form.FormGroup` takes `name`, `validators`, `onSubmit`, `onSubmitInvalid`; `group.handleSubmit()` validates only that group's fields and counts `submissionAttempts` per group, so errors on the other steps stay hidden.
+One `useAppForm` for the whole flow, one TanStack **form group** per step. Next validates and submits that step's group only (`group.handleSubmit()`), the group's `onSubmit` moves on, and the summary step submits the whole form. Verified against `@tanstack/react-form` `2.0.0-alpha.4`: `form.FormGroup` takes `name`, `validators`, `onSubmit`, `onSubmitInvalid`; `group.handleSubmit()` validates only that group's fields and counts `submissionAttempts` per group, so errors on the other steps stay hidden.
 
 ## Pieces (all from `@obosbbl/grunnmuren-forms`)
 
@@ -69,101 +69,95 @@ export function SignupFlow() {
   });
 
   return (
-    <form.AppForm>
-      <div className="flex flex-col gap-8 lg:flex-row">
-        <aside className="shrink-0 lg:w-64">
-          <FormStepper {...stepper} />
-        </aside>
+    <div className="flex flex-col gap-8 lg:flex-row">
+      <aside className="shrink-0 lg:w-64">
+        <FormStepper {...stepper} />
+      </aside>
 
-        <div className="max-w-2xl flex-1">
-          <h2 ref={stepper.headingRef} tabIndex={-1} className="heading-m mb-6 outline-none">
-            {stepper.activeStep.label}
-          </h2>
-          {flowInvalid && (
-            <p role="alert" className="text-red mb-6">
-              Noe mangler eller er feil. Gå gjennom stegene og prøv igjen.
-            </p>
-          )}
+      <div className="max-w-2xl flex-1">
+        <h2 ref={stepper.headingRef} tabIndex={-1} className="heading-m mb-6 outline-none">
+          {stepper.activeStep.label}
+        </h2>
+        {flowInvalid && (
+          <p role="alert" className="text-red mb-6">
+            Noe mangler eller er feil. Gå gjennom stegene og prøv igjen.
+          </p>
+        )}
 
-          {stepper.activeStep.id === 'contact' && (
-            <form.FormGroup
-              name="contact"
-              validators={[{ run: contactSchema, triggers: ['change', 'blur'] }]}
-              onSubmit={() => {
-                trackNextStepWhenValid('contact');
-                stepper.goToNext();
-              }}
-              onSubmitInvalid={() => trackNextStepWhenInvalid('contact')}
-            >
-              {(group) => (
-                <StepForm group={group} steps={stepper}>
-                  <group.Field name="firstName">
-                    {(field) => <field.FirstNameField isRequired />}
-                  </group.Field>
-                  <group.Field name="lastName">
-                    {(field) => <field.LastNameField isRequired />}
-                  </group.Field>
-                  <group.Field name="email">
-                    {(field) => <field.EmailField isRequired />}
-                  </group.Field>
-                </StepForm>
-              )}
-            </form.FormGroup>
-          )}
+        {stepper.activeStep.id === 'contact' && (
+          <form.FormGroup
+            name="contact"
+            validators={[{ run: contactSchema, triggers: ['change', 'blur'] }]}
+            onSubmit={() => {
+              trackNextStepWhenValid('contact');
+              stepper.goToNext();
+            }}
+            onSubmitInvalid={() => trackNextStepWhenInvalid('contact')}
+          >
+            {(group) => (
+              <StepForm group={group} steps={stepper}>
+                <group.Field name="firstName">
+                  {(field) => <field.FirstNameField isRequired />}
+                </group.Field>
+                <group.Field name="lastName">
+                  {(field) => <field.LastNameField isRequired />}
+                </group.Field>
+                <group.Field name="email">{(field) => <field.EmailField isRequired />}</group.Field>
+              </StepForm>
+            )}
+          </form.FormGroup>
+        )}
 
-          {stepper.activeStep.id === 'details' && (
-            <form.FormGroup
-              name="details"
-              validators={[{ run: detailsSchema, triggers: ['change', 'blur'] }]}
-              onSubmit={stepper.goToNext}
-            >
-              {(group) => (
-                <StepForm
-                  group={group}
-                  steps={stepper}
-                  navigation={{ nextLabel: 'Til oppsummering' }}
-                >
-                  <group.Field name="phone">
-                    {(field) => <field.PhoneField isRequired />}
-                  </group.Field>
-                  <group.Field name="birthDate">
-                    {(field) => <field.BirthDateField isRequired />}
-                  </group.Field>
-                </StepForm>
-              )}
-            </form.FormGroup>
-          )}
+        {stepper.activeStep.id === 'details' && (
+          <form.FormGroup
+            name="details"
+            validators={[{ run: detailsSchema, triggers: ['change', 'blur'] }]}
+            onSubmit={stepper.goToNext}
+          >
+            {(group) => (
+              <StepForm
+                group={group}
+                steps={stepper}
+                navigation={{ nextLabel: 'Til oppsummering' }}
+              >
+                <group.Field name="phone">{(field) => <field.PhoneField isRequired />}</group.Field>
+                <group.Field name="birthDate">
+                  {(field) => <field.BirthDateField isRequired />}
+                </group.Field>
+              </StepForm>
+            )}
+          </form.FormGroup>
+        )}
 
-          {stepper.activeStep.id === 'summary' && (
-            <form.Subscribe selector={(state) => state.values}>
-              {(values) => (
-                <form.Form className="grid gap-6">
-                  <SummaryCard title="Kontakt" onEdit={() => stepper.goTo('contact')}>
-                    <SummaryItem
-                      label="Navn"
-                      value={`${values.contact.firstName} ${values.contact.lastName}`}
-                    />
-                    <SummaryItem label="E-post" value={values.contact.email} />
-                  </SummaryCard>
-                  <SummaryCard title="Detaljer" onEdit={() => stepper.goTo('details')}>
-                    <SummaryItem label="Mobil" value={values.details.phone} />
-                    <SummaryItem label="Fødselsdato" value={values.details.birthDate} />
-                  </SummaryCard>
-                  {serverError && (
-                    <p role="alert" className="text-red">
-                      {serverError}
-                    </p>
-                  )}
-                  <div className="flex flex-col gap-3 md:flex-row md:gap-4">
-                    <form.SubmitButton>Send inn</form.SubmitButton>
-                  </div>
-                </form.Form>
-              )}
-            </form.Subscribe>
-          )}
-        </div>
+        {stepper.activeStep.id === 'summary' && (
+          <form.Subscribe selector={(state) => state.values}>
+            {(values) => (
+              <form.Form className="grid gap-6">
+                <SummaryCard title="Kontakt" onEdit={() => stepper.goTo('contact')}>
+                  <SummaryItem
+                    label="Navn"
+                    value={`${values.contact.firstName} ${values.contact.lastName}`}
+                  />
+                  <SummaryItem label="E-post" value={values.contact.email} />
+                </SummaryCard>
+                <SummaryCard title="Detaljer" onEdit={() => stepper.goTo('details')}>
+                  <SummaryItem label="Mobil" value={values.details.phone} />
+                  <SummaryItem label="Fødselsdato" value={values.details.birthDate} />
+                </SummaryCard>
+                {serverError && (
+                  <p role="alert" className="text-red">
+                    {serverError}
+                  </p>
+                )}
+                <div className="flex flex-col gap-3 md:flex-row md:gap-4">
+                  <form.SubmitButton>Send inn</form.SubmitButton>
+                </div>
+              </form.Form>
+            )}
+          </form.Subscribe>
+        )}
       </div>
-    </form.AppForm>
+    </div>
   );
 }
 ```

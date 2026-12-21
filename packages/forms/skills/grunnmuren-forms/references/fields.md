@@ -70,7 +70,7 @@ Pair them with the schema factories below, with the same locale as the provider.
 
 `@obosbbl/grunnmuren-forms`: `createGrunnmurenFormHook`, `showAfterBlurOrSubmit`, `firstErrorMessage(field)`, `useFormsLocale()`, `Checkbox`, `ComboboxItem`, `Radio`, `SelectItem`, types `Locale` (`'nb' | 'sv'`), `Market` (`'no' | 'se'`), `CreateGrunnmurenFormHookOptions`, `FormProps`, `SubmitButtonProps`.
 
-`createGrunnmurenFormHook({ formComponents?, fieldComponents?, defaultFormOptions? })` returns TanStack's `createFormHook` result (`useAppForm`, `useFormContext`, `withForm`, ...) plus `NameFields`. There is no locale option: it comes from `GrunnmurenProvider`. Defaults: `errorVisibility: showAfterBlurOrSubmit` (errors after first blur or a submit attempt).
+`createGrunnmurenFormHook({ formComponents?, fieldComponents?, defaultOptions? })` returns TanStack's `createFormHook` result (`useAppForm`, `appFormOptions`, `defineAppFieldGroup`) plus `NameFields`. `defaultOptions` is TanStack's (`forms`, `fields`, ...). There is no locale option: it comes from `GrunnmurenProvider`. Defaults: `defaultOptions.forms.errorVisibility: showAfterBlurOrSubmit` (errors after first blur or a submit attempt), unless you pass your own.
 
 ## Schema factories (`@obosbbl/grunnmuren-forms/schemas`)
 

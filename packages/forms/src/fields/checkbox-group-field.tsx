@@ -1,9 +1,10 @@
 'use client';
 import { CheckboxGroup } from '@obosbbl/grunnmuren-react';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { type ReactFormField, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { firstErrorMessage } from '../first-error-message';
+import type { StrictFieldComponent } from './field-component';
 import { optionalLabel } from './optional-label';
 
 export type CheckboxGroupFieldProps = Omit<
@@ -18,7 +19,7 @@ function CheckboxGroupInput({
   onChange,
   onBlur,
   ...props
-}: CheckboxGroupFieldProps & { field: FieldWithValue<string[]> }) {
+}: CheckboxGroupFieldProps & { field: ReactFormField<string[]> }) {
   return (
     <CheckboxGroup
       {...props}
@@ -40,7 +41,8 @@ function CheckboxGroupInput({
   );
 }
 
-export const CheckboxGroupField = getFormHookHelpers().fieldComponent.strict(
-  CheckboxGroupInput,
-  'field',
-);
+export const CheckboxGroupField: StrictFieldComponent<CheckboxGroupFieldProps, string[]> =
+  getFormHookHelpers().fieldComponent.strict()({
+    component: CheckboxGroupInput,
+    replaceProperty: 'field',
+  });

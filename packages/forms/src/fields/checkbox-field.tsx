@@ -1,9 +1,10 @@
 'use client';
 import { Checkbox } from '@obosbbl/grunnmuren-react';
-import { type FieldWithValue, getFormHookHelpers } from '@tanstack/react-form';
+import { type ReactFormField, getFormHookHelpers } from '@tanstack/react-form';
 import type { ComponentProps } from 'react';
 
 import { firstErrorMessage } from '../first-error-message';
+import type { StrictFieldComponent } from './field-component';
 
 export type CheckboxFieldProps = Omit<
   ComponentProps<typeof Checkbox>,
@@ -15,7 +16,7 @@ function CheckboxInput({
   onChange,
   onBlur,
   ...props
-}: CheckboxFieldProps & { field: FieldWithValue<boolean> }) {
+}: CheckboxFieldProps & { field: ReactFormField<boolean> }) {
   return (
     <Checkbox
       {...props}
@@ -35,4 +36,8 @@ function CheckboxInput({
   );
 }
 
-export const CheckboxField = getFormHookHelpers().fieldComponent.strict(CheckboxInput, 'field');
+export const CheckboxField: StrictFieldComponent<CheckboxFieldProps, boolean> =
+  getFormHookHelpers().fieldComponent.strict()({
+    component: CheckboxInput,
+    replaceProperty: 'field',
+  });

@@ -2,6 +2,7 @@ import { GrunnmurenProvider } from '@obosbbl/grunnmuren-react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { z } from 'zod';
 
 import { createGrunnmurenFormHook } from '../create-grunnmuren-form-hook';
 import { Checkbox, ComboboxItem, Radio, SelectItem } from '../index';
@@ -19,28 +20,26 @@ function renderDomain(locale: Locale | null, name: FieldName) {
       defaultValues: { phone: '', email: '', first: '', last: '', id: '', birth: '' },
     });
     return (
-      <form.AppForm>
-        <form.Form>
-          <form.Field name={name}>
-            {(field) => {
-              switch (name) {
-                case 'phone':
-                  return <field.PhoneField />;
-                case 'email':
-                  return <field.EmailField />;
-                case 'first':
-                  return <field.FirstNameField />;
-                case 'last':
-                  return <field.LastNameField />;
-                case 'id':
-                  return <field.NationalIdNumberField />;
-                case 'birth':
-                  return <field.BirthDateField />;
-              }
-            }}
-          </form.Field>
-        </form.Form>
-      </form.AppForm>
+      <form.Form>
+        <form.Field name={name}>
+          {(field) => {
+            switch (name) {
+              case 'phone':
+                return <field.PhoneField />;
+              case 'email':
+                return <field.EmailField />;
+              case 'first':
+                return <field.FirstNameField />;
+              case 'last':
+                return <field.LastNameField />;
+              case 'id':
+                return <field.NationalIdNumberField />;
+              case 'birth':
+                return <field.BirthDateField />;
+            }
+          }}
+        </form.Field>
+      </form.Form>
     );
   }
   return renderToStaticMarkup(locale ? withLocale(locale, <Test />) : <Test />);
@@ -215,7 +214,7 @@ test('generic fields render for every value kind', () => {
       },
     });
     return (
-      <form.AppForm>
+      <>
         <form.Field name="text">{(f) => <f.TextField label="Tekst" />}</form.Field>
         <form.Field name="area">{(f) => <f.TextAreaField label="Område" />}</form.Field>
         <form.Field name="count">{(f) => <f.NumberField label="Antall" />}</form.Field>
@@ -251,7 +250,7 @@ test('generic fields render for every value kind', () => {
         </form.Field>
         <form.Field name="date">{(f) => <f.DateField label="Dato" />}</form.Field>
         <form.SubmitButton>Send</form.SubmitButton>
-      </form.AppForm>
+      </>
     );
   }
   const html = renderToStaticMarkup(withLocale('nb', <Test />));
@@ -283,11 +282,9 @@ test('consumer overrides a field component and a form component', () => {
   function Test() {
     const form = useAppForm({ defaultValues: { phone: '' } });
     return (
-      <form.AppForm>
-        <form.Form>
-          <form.Field name="phone">{(f) => <f.PhoneField />}</form.Field>
-        </form.Form>
-      </form.AppForm>
+      <form.Form>
+        <form.Field name="phone">{(f) => <f.PhoneField />}</form.Field>
+      </form.Form>
     );
   }
   const html = renderToStaticMarkup(<Test />);
@@ -466,11 +463,9 @@ test('Form: passes <form> attributes and chains onSubmit', () => {
   function Test() {
     const form = useAppForm({ defaultValues: { text: '' } });
     return (
-      <form.AppForm>
-        <form.Form aria-label="Skjema" id="f" onSubmit={() => {}} className="grid gap-2">
-          x
-        </form.Form>
-      </form.AppForm>
+      <form.Form aria-label="Skjema" id="f" onSubmit={() => {}} className="grid gap-2">
+        x
+      </form.Form>
     );
   }
   const html = renderToStaticMarkup(<Test />);
@@ -486,11 +481,7 @@ test('Form: defaults to a single column, max 500px', () => {
   const { useAppForm } = hook;
   function Test() {
     const form = useAppForm({ defaultValues: { text: '' } });
-    return (
-      <form.AppForm>
-        <form.Form>x</form.Form>
-      </form.AppForm>
-    );
+    return <form.Form>x</form.Form>;
   }
   expect(renderToStaticMarkup(<Test />)).toContain('<div class="grid max-w-[500px] gap-6">');
 });
@@ -504,4 +495,24 @@ test.each([
 
 test('required fields get no optional suffix', () => {
   expect(renderDomain('nb', 'first')).not.toContain('valgfritt');
+});
+
+test('a form-level schema puts its errors on the field, not on the form', async () => {
+  const { useAppForm } = hook;
+  let form!: ReturnType<typeof useNameForm>;
+  function useNameForm() {
+    return useAppForm({
+      defaultValues: { name: '' },
+      validators: [{ run: z.object({ name: z.string().min(1, 'Påkrevd') }), triggers: [] }],
+    });
+  }
+  function Test() {
+    form = useNameForm();
+    return null;
+  }
+  renderToStaticMarkup(<Test />);
+  const [result] = await form.handleSubmit();
+  // Since alpha.4 the issue only goes to the field, `form.state.errors` stays empty
+  expect(result).toMatchObject({ form: [], fields: { name: [{ message: 'Påkrevd' }] } });
+  expect(form.state.errors).toEqual([]);
 });

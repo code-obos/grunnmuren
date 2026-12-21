@@ -1,10 +1,11 @@
 'use client';
 import {
-  type AnyReactFormApi,
   createErrorVisibility,
   createFormHook,
-  type DefaultFormOptions,
+  type CreateFormHookOptions,
   type ReactComponentTree,
+  type ReactFormComponents,
+  type TanStackFormDefaultOptions,
 } from '@tanstack/react-form';
 
 import { CheckboxField } from './fields/checkbox-field';
@@ -26,7 +27,7 @@ import { RadioGroupField } from './fields/radio-group-field';
 import { SelectField } from './fields/select-field';
 import { TextAreaField } from './fields/text-area-field';
 import { TextField } from './fields/text-field';
-import { createFormComponents } from './form-components';
+import { Form, SubmitButton } from './form-components';
 
 /** Same as react-hook-form's `onTouched`: errors show after first blur or a submit attempt. */
 export const showAfterBlurOrSubmit = createErrorVisibility(
@@ -70,46 +71,44 @@ interface DefaultFieldComponents {
   BirthDateField: typeof BirthDateField;
   FileField: typeof FileField;
 }
-type DefaultFormComponents = ReturnType<typeof createFormComponents>;
+interface DefaultFormComponents {
+  Form: typeof Form;
+  SubmitButton: typeof SubmitButton;
+}
+const defaultFormComponents: DefaultFormComponents = { Form, SubmitButton };
 /** Consumer components replace same-named defaults and keep their own types. */
 type Overridden<TDefaults, TExtra> = Omit<TDefaults, keyof TExtra> & TExtra;
 
 export type CreateGrunnmurenFormHookOptions<
-  TFormComponents extends ReactComponentTree,
+  TFormComponents extends ReactFormComponents,
   TFieldComponents extends ReactComponentTree,
 > = {
   /** Extra form components, or replacements for `Form` and `SubmitButton`. */
   formComponents?: TFormComponents;
   /** Extra field components, or replacements for the built-in ones. */
   fieldComponents?: TFieldComponents;
-  defaultFormOptions?: DefaultFormOptions;
+  /** TanStack's `defaultOptions`. `forms.errorVisibility` defaults to `showAfterBlurOrSubmit`. */
+  defaultOptions?: TanStackFormDefaultOptions;
 };
 
 /** Call once at module level, never inside a component. The locale comes from GrunnmurenProvider. */
 export function createGrunnmurenFormHook<
-  const TFormComponents extends ReactComponentTree = Record<never, never>,
+  const TFormComponents extends ReactFormComponents = Record<never, never>,
   const TFieldComponents extends ReactComponentTree = Record<never, never>,
 >(options: CreateGrunnmurenFormHookOptions<TFormComponents, TFieldComponents> = {}) {
-  // Assigned after createFormHook; it is only read while rendering.
-  let readFormContext: () => AnyReactFormApi = () => {
-    throw new Error('createGrunnmurenFormHook: form context read before the hook was created');
-  };
-
-  const hook = createFormHook({
-    fieldComponents: {
-      ...defaultFieldComponents,
-      ...options.fieldComponents,
-    } as unknown as Overridden<DefaultFieldComponents, TFieldComponents>,
-    formComponents: {
-      ...createFormComponents(() => readFormContext()),
-      ...options.formComponents,
-    } as unknown as Overridden<DefaultFormComponents, TFormComponents>,
-    defaultFormOptions: {
-      errorVisibility: showAfterBlurOrSubmit,
-      ...options.defaultFormOptions,
+  // Cast once: TanStack can't check consumer components against the defaults while they are still generic.
+  const hookOptions = {
+    fieldComponents: { ...defaultFieldComponents, ...options.fieldComponents },
+    formComponents: { ...defaultFormComponents, ...options.formComponents },
+    defaultOptions: {
+      ...options.defaultOptions,
+      forms: { errorVisibility: showAfterBlurOrSubmit, ...options.defaultOptions?.forms },
     },
-  });
+  } as unknown as CreateFormHookOptions<
+    Overridden<DefaultFormComponents, TFormComponents>,
+    Overridden<DefaultFieldComponents, TFieldComponents>
+  >;
+  const hook = createFormHook(hookOptions);
 
-  readFormContext = hook.useFormContext;
   return { ...hook, NameFields: createNameFields(hook.defineAppFieldGroup) };
 }

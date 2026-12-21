@@ -14,7 +14,7 @@ npm install @obosbbl/grunnmuren-forms
 pnpm add @obosbbl/grunnmuren-forms
 ```
 
-Peer dependencies, add the ones your app lacks: `@obosbbl/grunnmuren-react` (the version this package was released with or newer, so keep it updated), `@tanstack/react-form` (exactly `2.0.0-alpha.3`), `react` (`^19`) and `zod` (`^4`).
+Peer dependencies, add the ones your app lacks: `@obosbbl/grunnmuren-react` (the version this package was released with or newer, so keep it updated), `@tanstack/react-form` (exactly `2.0.0-alpha.4`), `react` (`^19`) and `zod` (`^4`).
 
 ### Tailwind
 
@@ -71,13 +71,11 @@ export function SignupForm() {
   });
 
   return (
-    <form.AppForm>
-      <form.Form>
-        <form.Field name="email">{(field) => <field.EmailField isRequired />}</form.Field>
-        <form.Field name="phone">{(field) => <field.PhoneField isRequired />}</form.Field>
-        <form.SubmitButton>Send</form.SubmitButton>
-      </form.Form>
-    </form.AppForm>
+    <form.Form>
+      <form.Field name="email">{(field) => <field.EmailField isRequired />}</form.Field>
+      <form.Field name="phone">{(field) => <field.PhoneField isRequired />}</form.Field>
+      <form.SubmitButton>Send</form.SubmitButton>
+    </form.Form>
   );
 }
 ```
