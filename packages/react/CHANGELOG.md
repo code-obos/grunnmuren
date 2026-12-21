@@ -1,5 +1,12 @@
 # @obosbbl/grunnmuren-react
 
+## 3.16.1
+
+### Patch Changes
+
+- 61927ad: FileUpload: the remove button label now includes the file name, and added or removed files are announced to screen readers.
+- 36b91cc: Fix `UNSAFE_FileUpload` not clearing its file list when the form is reset, and a removed invalid file keeping the field invalid.
+
 ## 3.16.0
 
 ### Minor Changes
