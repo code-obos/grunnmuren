@@ -48,6 +48,20 @@
   --breakpoint-4xl: 120rem;
 }
 
+/* Keep the 16px rem basis for spacing; increase only the inherited text size on desktop. */
+@media (min-width: 48rem) {
+  :root {
+    --text-base: 1.125rem;
+  }
+
+  :where(:root, [data-theme]) {
+    --gm-paragraph-font-size: 1.125rem;
+    --gm-paragraph-medium-font-size: 1.125rem;
+    --gm-button-font-size: 1.125rem;
+    --gm-button-link-sm-font-size: 1.125rem;
+  }
+}
+
 @layer base {
   @font-face {
     font-family: OBOSText;
@@ -91,6 +105,12 @@
 
   html {
     @apply font-text text-neutral-text-default font-normal antialiased;
+  }
+
+  @media (min-width: 48rem) {
+    body {
+      font-size: 1.125rem;
+    }
   }
 
   /*
