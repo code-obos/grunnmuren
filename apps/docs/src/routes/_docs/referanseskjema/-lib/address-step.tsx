@@ -85,8 +85,8 @@ export function AddressStep({ onNext, onPrevious, sampleData }: StepProps) {
             <strong>Label:</strong> "Adresse" (NO) / "Adress" (SE)
           </li>
           <li className="wrap-break-word">
-            <strong>Autofullforing:</strong> Bruker obos.no/api/nettsted/suggest/address med
-            country_code param for NO/SE
+            <strong>Autofullforing:</strong> Bruker obos.no/api/suggest/address med country_code
+            param for NO/SE
           </li>
           <li>
             <strong>c/o:</strong> "Bruk c/o adresse" (NO) / "Anvand c/o-adress" (SE)
