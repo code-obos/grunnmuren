@@ -17,7 +17,7 @@ on: # Define which events trigger this workflow
       - pnpm-lock.yaml
       - package.json
       - tsconfig.json
-      - .storybook
+      - .storybook/**
 
 concurrency:
   group: ${{ github.ref }}

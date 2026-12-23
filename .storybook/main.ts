@@ -9,6 +9,14 @@ const config: StorybookConfig = {
     '../packages/forms/src/**/*.stories.@(ts|tsx)',
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-vitest'],
+  // Shows the stories from grunnmuren-extended in the sidebar. Storybook checks that the site is up
+  // when it builds, and if it isn't, the section doesn't load until the next build.
+  refs: {
+    'grunnmuren-extended': {
+      title: 'Grunnmuren extended',
+      url: 'https://code-obos.github.io/grunnmuren-extended',
+    },
+  },
 
   framework: {
     name: '@storybook/react-vite',
