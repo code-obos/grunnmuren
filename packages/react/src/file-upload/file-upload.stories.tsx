@@ -300,7 +300,7 @@ export const Controlled = {
     const [files, setFiles] = useState<File[]>([]);
     return (
       <div className="w-72 max-w-full p-4">
-        <FileUpload files={files} onChange={setFiles} allowsMultiple>
+        <FileUpload value={files} onChange={setFiles} allowsMultiple>
           <Label>Last opp filer</Label>
           <Description>Du kan laste opp flere filer.</Description>
           <Button>Velg filer</Button>
@@ -457,6 +457,41 @@ export const FormReset = {
     // Both the visible list and the native input (what gets submitted) must be emptied
     await waitFor(() => expect(canvas.queryByText('a.png')).not.toBeInTheDocument());
     await expect(input.files).toHaveLength(0);
+  },
+};
+
+export const FormResetToDefaultValue = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <RACForm className="flex w-72 max-w-full flex-col items-start gap-4 p-4">
+      <FileUpload
+        name="file"
+        allowsMultiple
+        defaultValue={[new File(['a'], 'a.png', { type: 'image/png' })]}
+      >
+        <Label>Last opp filer</Label>
+        <Button variant="secondary">Velg filer</Button>
+      </FileUpload>
+      <Button type="reset">Nullstill</Button>
+    </RACForm>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) {
+      throw new Error('FileUpload did not render a file input');
+    }
+
+    await canvas.findByText('a.png');
+    pickFiles(input, [new File(['b'], 'b.png', { type: 'image/png' })]);
+    await canvas.findByText('b.png');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Nullstill' }));
+
+    // A reset goes back to the files the component started with, not to an empty list
+    await waitFor(() => expect(canvas.queryByText('b.png')).not.toBeInTheDocument());
+    await expect(canvas.getByText('a.png')).toBeInTheDocument();
+    await expect(input.files).toHaveLength(1);
   },
 };
 
