@@ -13,6 +13,8 @@ import { ErrorMessageOrFieldError } from '../label/error-messsage-or-field-error
 
 const defaultClasses = cx([
   'group relative left-0 -mx-2.5 inline-flex max-w-fit cursor-pointer items-start gap-4 p-2.5 leading-7',
+  // The padding is there to make the click area bigger. Pull up what comes below, so the visible gap is the same as in the other fields
+  'not-last:-mb-2.5',
 ]);
 
 // Pulling this out into it's own component. Will probably export it in the future
@@ -69,9 +71,6 @@ function Checkbox(props: CheckboxProps) {
     description,
     errorMessage,
     isInvalid: _isInvalid,
-    onHoverChange,
-    onHoverEnd,
-    onHoverStart,
     ref,
     render,
     slot,
@@ -83,22 +82,24 @@ function Checkbox(props: CheckboxProps) {
   // for errors from the form or the browser to show
   const isInvalid = !!errorMessage || _isInvalid;
 
-  // DOM props (data attributes, event handlers and so on) belong on the clickable label, not on the wrapper.
+  // DOM props (data attributes, event handlers and so on) belong on the clickable label, so keep them off the wrapper.
   // id and onClick are for the input, and the field passes them on.
-  const { id: _id, onClick: _onClick, ...labelProps } = filterDOMProps(restProps, { global: true });
+  const { id: _id, onClick: _onClick, ...domProps } = filterDOMProps(restProps, { global: true });
   const fieldProps = Object.fromEntries(
-    Object.entries(restProps).filter(([key]) => !(key in labelProps)),
+    Object.entries(restProps).filter(([key]) => !(key in domProps)),
   );
 
   return (
     // An explicit null slot opts out of context, as a table header only accepts checkboxes with a slot
-    <CheckboxField {...fieldProps} isInvalid={isInvalid} slot={slot ?? null}>
+    <CheckboxField
+      {...fieldProps}
+      className="flex flex-col gap-2"
+      isInvalid={isInvalid}
+      slot={slot ?? null}
+    >
       <CheckboxButton
-        {...labelProps}
+        {...restProps}
         className={cx(className, defaultClasses)}
-        onHoverChange={onHoverChange}
-        onHoverEnd={onHoverEnd}
-        onHoverStart={onHoverStart}
         ref={ref}
         render={render}
         style={style}
@@ -106,12 +107,8 @@ function Checkbox(props: CheckboxProps) {
         <CheckmarkBox />
         {children}
       </CheckboxButton>
-      {description && (
-        <Description className="block" elementType="div">
-          {description}
-        </Description>
-      )}
-      <ErrorMessageOrFieldError className="mt-2 block" errorMessage={errorMessage} />
+      {description && <Description>{description}</Description>}
+      <ErrorMessageOrFieldError errorMessage={errorMessage} />
     </CheckboxField>
   );
 }
