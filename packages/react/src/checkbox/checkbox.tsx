@@ -1,14 +1,15 @@
 import { Check as CheckIcon } from '@obosbbl/grunnmuren-icons-react';
 import { cx } from 'cva';
 import type { Ref } from 'react';
-import { useId } from 'react';
 import {
-  CheckboxContext,
-  Checkbox as RACCheckbox,
+  CheckboxButton,
+  CheckboxField,
   type CheckboxProps as RACCheckboxProps,
 } from 'react-aria-components/Checkbox';
+import { filterDOMProps } from 'react-aria/filterDOMProps';
 
-import { ErrorMessage } from '../label/error-message';
+import { Description } from '../label/description';
+import { ErrorMessageOrFieldError } from '../label/error-messsage-or-field-error';
 
 const defaultClasses = cx([
   'group relative left-0 -mx-2.5 inline-flex max-w-fit cursor-pointer items-start gap-4 p-2.5 leading-7',
@@ -68,42 +69,50 @@ function Checkbox(props: CheckboxProps) {
     description,
     errorMessage,
     isInvalid: _isInvalid,
+    onHoverChange,
+    onHoverEnd,
+    onHoverStart,
+    ref,
+    render,
+    slot,
+    style,
     ...restProps
   } = props;
 
-  const id = useId();
-
-  const descriptionId = `desc${id}`;
-  const errorMessageId = `error${id}`;
-
+  // providing a value for isInvalid makes the validation state "controlled", so it has to stay undefined
+  // for errors from the form or the browser to show
   const isInvalid = !!errorMessage || _isInvalid;
 
-  return (
-    <div>
-      <CheckboxContext.Provider
-        value={{
-          'aria-describedby': description ? descriptionId : undefined,
-          'aria-errormessage': errorMessage ? errorMessageId : undefined,
-        }}
-      >
-        <RACCheckbox {...restProps} className={cx(className, defaultClasses)} isInvalid={isInvalid}>
-          <CheckmarkBox />
-          {children}
-        </RACCheckbox>
+  // DOM props (data attributes, event handlers and so on) belong on the clickable label, not on the wrapper.
+  // id and onClick are for the input, and the field passes them on.
+  const { id: _id, onClick: _onClick, ...labelProps } = filterDOMProps(restProps, { global: true });
+  const fieldProps = Object.fromEntries(
+    Object.entries(restProps).filter(([key]) => !(key in labelProps)),
+  );
 
-        {description && (
-          // {/* Use a div instead of the Description component to avoid infinite re-render loops in React until this bug in RAC is fixed: https://github.com/adobe/react-spectrum/issues/6229 */}
-          <div id={descriptionId} slot="description" className="description block">
-            {description}
-          </div>
-        )}
-        {errorMessage && (
-          <ErrorMessage className="mt-2 block" id={errorMessageId}>
-            {errorMessage}
-          </ErrorMessage>
-        )}
-      </CheckboxContext.Provider>
-    </div>
+  return (
+    // An explicit null slot opts out of context, as a table header only accepts checkboxes with a slot
+    <CheckboxField {...fieldProps} isInvalid={isInvalid} slot={slot ?? null}>
+      <CheckboxButton
+        {...labelProps}
+        className={cx(className, defaultClasses)}
+        onHoverChange={onHoverChange}
+        onHoverEnd={onHoverEnd}
+        onHoverStart={onHoverStart}
+        ref={ref}
+        render={render}
+        style={style}
+      >
+        <CheckmarkBox />
+        {children}
+      </CheckboxButton>
+      {description && (
+        <Description className="block" elementType="div">
+          {description}
+        </Description>
+      )}
+      <ErrorMessageOrFieldError className="mt-2 block" errorMessage={errorMessage} />
+    </CheckboxField>
   );
 }
 
