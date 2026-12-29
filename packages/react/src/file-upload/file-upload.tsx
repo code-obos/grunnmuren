@@ -40,7 +40,7 @@ type FileUploadProps = Omit<FileTriggerProps, 'onSelect'> & {
   validate?: (files: File) => true | string;
   isRequired?: boolean;
   isInvalid?: boolean;
-  errorMessage?: string;
+  errorMessage?: ReactNode;
 };
 
 type Translation = {

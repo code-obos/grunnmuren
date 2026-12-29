@@ -352,6 +352,36 @@ export const Validation = {
   },
 };
 
+export const ErrorMessageWithLink = {
+  render: () => {
+    return (
+      <div className="w-72 max-w-full p-4">
+        <FileUpload
+          errorMessage={
+            <>
+              Vi kunne ikke lese filen. <a href="#">Se hvilke filer du kan laste opp</a>
+            </>
+          }
+        >
+          <Label>Last opp fil</Label>
+          <Button>Velg fil</Button>
+        </FileUpload>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole('link', { name: 'Se hvilke filer du kan laste opp' }),
+    ).toBeVisible();
+    await expect(canvasElement.querySelector('input[type="file"]')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+  },
+};
+
 export const InForm = () => (
   <form
     className="flex w-72 max-w-full flex-col items-start gap-4 p-4"
