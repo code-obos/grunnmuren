@@ -65,6 +65,7 @@
     "otlp-logger": "2.1.1",
     "react-docgen-typescript": "2.4.0",
     "tailwindcss": "catalog:",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.4.6",
     "vite-tsconfig-paths": "6.1.1"
   }
