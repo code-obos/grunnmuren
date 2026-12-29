@@ -51,7 +51,11 @@ const inputVariants = cva({
       left: '',
     },
     autoWidth: {
-      true: 'max-w-fit',
+      true: [
+        'max-w-fit',
+        // An empty date input has no content in Safari on iOS, so without a min-width it collapses to just its padding
+        '[&::-webkit-date-and-time-value]:min-w-[10ch]',
+      ],
       false: '',
     },
   },
