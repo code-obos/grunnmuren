@@ -6,7 +6,7 @@ import {
   generateRole,
   toThemeName,
 } from '@obosbbl/grunnmuren-tailwind/theme';
-import { type SetStateAction, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import {
   exportPath,
@@ -363,9 +363,7 @@ export const useThemeBuilder = () => {
       families.find(({ family }) => family === fonts[role]?.family)?.files ?? [],
     fontFiles,
     fontFamilies,
-    // FileUpload hands over the files or an update, like a state setter
-    setFontFiles: (role: FontRole, files: SetStateAction<Array<File>>) => {
-      const next = typeof files === 'function' ? files(fontFiles[role]) : files;
+    setFontFiles: (role: FontRole, next: Array<File>) => {
       for (const file of fontFiles[role]) {
         if (!next.includes(file)) {
           fontUrls.revoke(file);

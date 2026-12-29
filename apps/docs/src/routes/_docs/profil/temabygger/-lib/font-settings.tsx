@@ -80,7 +80,7 @@ const FontRoleSettings = ({ builder, role }: { builder: ThemeBuilder; role: Font
         <p className="description">{ROLE_DESCRIPTIONS[role]}</p>
       </div>
       <FileUpload
-        files={builder.fontFiles[role]}
+        value={builder.fontFiles[role]}
         onChange={(files) => builder.setFontFiles(role, files)}
         acceptedFileTypes={FONT_FILE_TYPES}
         allowsMultiple
