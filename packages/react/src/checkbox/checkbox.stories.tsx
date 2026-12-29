@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { Form } from 'react-aria-components/Form';
+import { expect } from 'storybook/test';
 
 import { Button } from '../button/button';
 import { Checkbox, type CheckboxProps } from './checkbox';
@@ -111,5 +113,22 @@ export const Controlled: Story = {
   render: ControlledTemplate,
   args: {
     ...defaultProps,
+  },
+};
+
+/** Errors from the form, for example from a server action, show up without setting `errorMessage` */
+export const WithFormValidationErrors: Story = {
+  render: (args) => (
+    <Form validationErrors={{ terms: 'Du må godta vilkårene' }}>
+      <Checkbox {...args} />
+    </Form>
+  ),
+  args: {
+    ...defaultProps,
+    name: 'terms',
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Du må godta vilkårene')).toBeVisible();
+    await expect(canvas.getByRole('checkbox')).toHaveAccessibleDescription('Du må godta vilkårene');
   },
 };
