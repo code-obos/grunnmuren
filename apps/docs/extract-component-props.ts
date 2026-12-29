@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 import { marked } from 'marked';
-import { type ParserOptions, type PropItem, withDefaultConfig } from 'react-docgen-typescript';
+import { type ParserOptions, type PropItem, withCompilerOptions } from 'react-docgen-typescript';
 
 const ignoreParents = [
   'DOMProps',
@@ -39,14 +39,17 @@ const options: ParserOptions = {
   },
 };
 
-const components = withDefaultConfig({
-  ...options,
-}).parse(['./node_modules/@obosbbl/grunnmuren-react/src/index.ts']);
+// TypeScript 6 defaults to strict, which would add `| undefined` to every optional prop
+const parser = withCompilerOptions(
+  // 2 is ts.JsxEmit.React
+  { jsx: 2, strict: false },
+  options,
+);
+
+const components = parser.parse(['./node_modules/@obosbbl/grunnmuren-react/src/index.ts']);
 
 // see re-exports-props.ts
-const propFixes = withDefaultConfig({
-  ...options,
-}).parse(['./re-exports-props.ts']);
+const propFixes = parser.parse(['./re-exports-props.ts']);
 
 for (const componentToFix of Object.values(propFixes)) {
   const toUpdate = components.find((c) => c.displayName === componentToFix.displayName);
